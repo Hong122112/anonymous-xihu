@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>匿名溪湖 • 匿名投稿與 Instagram 分享</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: translateY(-8px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased selection:bg-rose-200 selection:text-rose-900">
+
+    <!-- ==================== 全域通知容器 (Toast) ==================== -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[90vw] max-w-sm pointer-events-none"></div>
+
+    <!-- ==================== 前台視圖：匿名投稿與精選問答牆 ==================== -->
+    <div id="view-frontend" class="min-h-screen pb-16">
+        <!-- 頂部品牌主視覺橫幅 -->
+        <header class="relative overflow-hidden bg-gradient-to-br from-rose-500 via-pink-600 to-indigo-600 text-white rounded-b-[2rem] shadow-lg">
+            <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(circle at 20% 20%, #fff 0%, transparent 45%), radial-gradient(circle at 80% 80%, #fde047 0%, transparent 45%);"></div>
+
+            <div class="relative max-w-2xl mx-auto px-4 pt-4 pb-8">
+                <!-- 頂部工具列 -->
+                <div class="flex items-center justify-between gap-2 mb-6">
+                    <button id="front-sync-badge" type="button" class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-black/20 hover:bg-black/30 backdrop-blur-md text-white/95 px-3 py-1.5 rounded-full transition">
+                        <span id="front-sync-dot" class="w-2 h-2 rounded-full bg-sky-300 animate-pulse"></span>
+                        <span id="front-sync-text">連線雲端中...</span>
+                    </button>
+
+                    <div class="flex items-center gap-2">
+                        <button id="btn-copy-link-front" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 transition text-xs font-bold backdrop-blur-md">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244"/></svg>
+                            <span>分享連結</span>
+                        </button>
+                        <button id="btn-open-admin" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/40 hover:bg-slate-900/60 active:scale-95 transition text-xs font-bold backdrop-blur-md border border-white/20">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/></svg>
+                            <span>版主後台</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 橫幅主標題與簡介 -->
+                <div class="text-center space-y-2.5">
+                    <div id="front-avatar" class="w-16 h-16 mx-auto rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-3xl shadow-inner">🌊</div>
+                    <h1 id="front-sitename" class="text-3xl sm:text-4xl font-black tracking-tight drop-shadow-sm">匿名溪湖</h1>
+                    <p id="front-bio" class="text-sm sm:text-base text-white/90 font-medium max-w-md mx-auto leading-relaxed">說出你不敢說的心裡話，完全匿名・安心樹洞</p>
+                    <div class="pt-1">
+                        <span id="front-ig-handle" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold tracking-wide">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                            <span>@anonymous_xihu</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主內容容器 -->
+        <main class="max-w-2xl mx-auto px-4 -mt-4 relative z-10">
+            <!-- 雲端連線異常診斷提示列 -->
+            <div id="cloud-error-banner" class="hidden mb-4 bg-rose-50 border border-rose-200 rounded-2xl p-4 shadow-sm animate-pop-in">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="space-y-1">
+                        <p class="text-xs font-extrabold text-rose-700 flex items-center gap-1.5">
+                            <span>⚠️ Firebase 雲端連線診斷</span>
+                            <code id="cloud-error-code" class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px]"></code>
+                        </p>
+                        <p id="cloud-error-hint" class="text-xs text-rose-800/90 leading-relaxed"></p>
+                    </div>
+                    <button id="btn-retry-cloud" type="button" class="shrink-0 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition active:scale-95">
+                        重試連線
+                    </button>
+                </div>
+            </div>
+
+            <!-- 前台雙分頁切換 -->
+            <div class="bg-white p-1.5 rounded-2xl shadow-md border border-slate-100 grid grid-cols-2 gap-1.5 mb-5">
+                <button id="tab-front-submit" type="button" class="py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-rose-500 text-white shadow-sm">
+                    <span>✉️ 我要匿名投稿</span>
+                </button>
+                <button id="tab-front-featured" type="button" class="py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+                    <span>✨ 精選問答牆</span>
+                    <span id="front-featured-count" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-600">0</span>
+                </button>
+            </div>
+
+            <!-- 分頁一：匿名投稿表單 -->
+            <section id="panel-front-submit" class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+                <!-- 暫停投稿提示 -->
+                <div id="closed-banner" class="hidden text-center py-8 px-4">
+                    <div class="text-4xl mb-3">🌙</div>
+                    <h2 class="text-lg font-extrabold text-slate-800 mb-1">目前暫停接收匿名投稿</h2>
+                    <p class="text-sm text-slate-500">版主正在整理大家的訊息中，可以先逛逛「精選問答牆」喔！</p>
+                </div>
+
+                <!-- 投稿表單 -->
+                <form id="submission-form" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">選擇主題標籤</label>
+                        <div id="tag-selector" class="flex flex-wrap gap-2">
+                            <button type="button" data-tag="心情樹洞" class="tag-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-rose-500 text-white border-rose-500 shadow-sm">心情樹洞</button>
+                            <button type="button" data-tag="校園日常" class="tag-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">校園日常</button>
+                            <button type="button" data-tag="感情煩惱" class="tag-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">感情煩惱</button>
+                            <button type="button" data-tag="純粹想問" class="tag-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">純粹想問</button>
+                            <button type="button" data-tag="偷偷告白" class="tag-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">偷偷告白</button>
+                            <button type="button" data-tag="在地大小事" class="tag-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">在地大小事</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="question-input" class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">想對匿名溪湖說什麼？</label>
+                            <button id="btn-random-prompt" type="button" class="text-xs font-bold text-rose-500 hover:text-rose-600 active:scale-95 transition flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-rose-50">
+                                <span>🎲 幫我想個問題</span>
+                            </button>
+                        </div>
+                        <textarea
+                            id="question-input"
+                            rows="5"
+                            maxlength="500"
+                            placeholder="在這裡寫下你的提問、秘密或告白... 不會紀錄任何個人身分資訊 🔒"
+                            class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-rose-400 focus:ring-4 focus:ring-rose-100 p-4 text-sm sm:text-base text-slate-800 placeholder:text-slate-400 outline-none transition resize-none leading-relaxed"
+                        ></textarea>
+                        <div class="flex items-center justify-between mt-1.5 px-1">
+                            <span class="text-[11px] text-slate-400 font-medium">🔒 全程匿名加密傳輸，請友善發言</span>
+                            <span id="char-count" class="text-[11px] font-bold text-slate-400">0 / 500</span>
+                        </div>
+                    </div>
+
+                    <button id="btn-submit-question" type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-600 to-indigo-600 hover:opacity-95 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-rose-500/25 transition flex items-center justify-center gap-2">
+                        <span>送出匿名訊息</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5"/></svg>
+                    </button>
+                </form>
+
+                <!-- 送出成功畫面 -->
+                <div id="submission-success" class="hidden text-center py-8 px-4 space-y-4 animate-pop-in">
+                    <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl">💌</div>
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-800">已安全送出！</h2>
+                        <p class="text-sm text-slate-500 mt-1">你的匿名訊息已送達「匿名溪湖」版主收件匣，敬請留意 Instagram 限時動態與精選問答牆回覆 ✨</p>
+                    </div>
+                    <button id="btn-submit-another" type="button" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition active:scale-95">
+                        <span>再問一個問題</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 分頁二：精選問答牆 -->
+            <section id="panel-front-featured" class="hidden space-y-4">
+                <div id="featured-list" class="space-y-4"></div>
+                <div id="featured-empty" class="hidden bg-white rounded-3xl border border-slate-200/80 p-10 text-center">
+                    <div class="text-4xl mb-3">✨</div>
+                    <h3 class="text-base font-extrabold text-slate-800">目前還沒有精選問答</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">快去送出第一則匿名提問，版主精選後就會出現在這裡喔！</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== 後台視圖：版主管理中心 ==================== -->
+    <div id="view-admin" class="hidden min-h-screen pb-16 bg-slate-100/80">
+        <!-- 後台頂部導覽列 -->
+        <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
+            <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base font-extrabold text-slate-800 leading-tight truncate">版主管理後台</h1>
+                        <span id="storage-mode-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 shrink-0">連線雲端中...</span>
+                    </div>
+                    <p id="admin-header-sitename" class="text-[11px] text-slate-500 font-medium truncate">匿名溪湖</p>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button id="btn-manual-refresh" type="button" title="重新同步" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                    </button>
+                    <button id="btn-copy-link-admin" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition active:scale-95">
+                        複製投稿連結
+                    </button>
+                    <button id="btn-back-front" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-95">
+                        回前台
+                    </button>
+                    <button id="btn-admin-logout" type="button" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition active:scale-95">
+                        登出
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+            <!-- 數據總覽卡片 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                    <p class="text-[11px] font-bold text-slate-400">總匿名投稿</p>
+                    <p id="stat-total" class="text-2xl font-black text-slate-800 mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                    <p class="text-[11px] font-bold text-rose-500">尚未閱讀</p>
+                    <p id="stat-unread" class="text-2xl font-black text-rose-600 mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                    <p class="text-[11px] font-bold text-amber-500">精選問答牆</p>
+                    <p id="stat-featured" class="text-2xl font-black text-amber-600 mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                    <p class="text-[11px] font-bold text-emerald-500">已撰寫回覆</p>
+                    <p id="stat-replied" class="text-2xl font-black text-emerald-600 mt-1">0</p>
+                </div>
+            </div>
+
+            <!-- 後台主分頁切換 -->
+            <div class="bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm grid grid-cols-2 gap-1.5">
+                <button id="tab-admin-inbox" type="button" class="py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-slate-900 text-white">
+                    <span>📥 匿名收件匣</span>
+                    <span id="admin-unread-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500 text-white">0</span>
+                </button>
+                <button id="tab-admin-settings" type="button" class="py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+                    <span>⚙️ 版主與密碼設定</span>
+                </button>
+            </div>
+
+            <!-- 後台分頁一：匿名收件匣 -->
+            <section id="panel-admin-inbox" class="space-y-4">
+                <!-- 搜尋與篩選列 -->
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-2.5">
+                    <div class="relative flex-1">
+                        <input id="admin-search-input" type="text" placeholder="搜尋提問內容或回覆關鍵字..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm outline-none focus:bg-white focus:border-rose-400">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <select id="admin-filter-status" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 outline-none focus:border-rose-400">
+                            <option value="all">全部狀態</option>
+                            <option value="unread">未讀提問</option>
+                            <option value="featured">已設為精選</option>
+                            <option value="replied">已回覆</option>
+                        </select>
+                        <select id="admin-filter-tag" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 outline-none focus:border-rose-400">
+                            <option value="all">全部標籤</option>
+                            <option value="心情樹洞">心情樹洞</option>
+                            <option value="校園日常">校園日常</option>
+                            <option value="感情煩惱">感情煩惱</option>
+                            <option value="純粹想問">純粹想問</option>
+                            <option value="偷偷告白">偷偷告白</option>
+                            <option value="在地大小事">在地大小事</option>
+                        </select>
+                        <button id="btn-add-test-q" type="button" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-bold transition whitespace-nowrap">
+                            + 測試提問
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 收件匣列表 -->
+                <div id="admin-inbox-list" class="space-y-3"></div>
+
+                <!-- 空狀態 -->
+                <div id="admin-inbox-empty" class="hidden bg-white rounded-3xl border border-slate-200/80 p-10 text-center">
+                    <div class="text-4xl mb-2">📭</div>
+                    <h3 class="text-base font-extrabold text-slate-800">沒有符合條件的匿名提問</h3>
+                    <p class="text-xs text-slate-500 mt-1">試著切換篩選條件，或點擊上方「+ 測試提問」建立一筆範例。</p>
+                </div>
+            </section>
+
+            <!-- 後台分頁二：版主與密碼設定 -->
+            <section id="panel-admin-settings" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- 基本資料表單 -->
+                <form id="settings-form" class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+                    <h2 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                        <span>🎨 網站外觀與版主資訊</span>
+                    </h2>
+
+                    <div>
+                        <label for="set-name" class="block text-xs font-bold text-slate-500 mb-1">網站 / 橫幅名稱</label>
+                        <input id="set-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium outline-none focus:bg-white focus:border-rose-400">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="col-span-2">
+                            <label for="set-ig-handle" class="block text-xs font-bold text-slate-500 mb-1">Instagram 帳號（顯示於分享圖）</label>
+                            <input id="set-ig-handle" type="text" placeholder="@anonymous_xihu" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium outline-none focus:bg-white focus:border-rose-400">
+                        </div>
+                        <div>
+                            <label for="set-avatar" class="block text-xs font-bold text-slate-500 mb-1">頭像 Emoji</label>
+                            <input id="set-avatar" type="text" maxlength="4" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center text-lg outline-none focus:bg-white focus:border-rose-400">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="set-bio" class="block text-xs font-bold text-slate-500 mb-1">前台簡介標語</label>
+                        <textarea id="set-bio" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400 resize-none"></textarea>
+                    </div>
+
+                    <label class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
+                        <div>
+                            <p class="text-xs font-extrabold text-slate-800">開放接收匿名投稿</p>
+                            <p class="text-[11px] text-slate-500">關閉後前台將暫時隱藏投稿表單</p>
+                        </div>
+                        <input id="set-is-open" type="checkbox" class="w-5 h-5 accent-rose-500 rounded cursor-pointer">
+                    </label>
+
+                    <button type="submit" class="w-full py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-extrabold shadow-md shadow-rose-500/20 transition active:scale-[0.99]">
+                        儲存網站設定
+                    </button>
+                </form>
+
+                <!-- 獨立修改密碼表單 -->
+                <form id="password-form" class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+                    <h2 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                        <span>🔒 修改後台登入密碼</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 leading-relaxed">密碼將直接同步儲存至雲端設定，變更後下次登入需使用新密碼。</p>
+
+                    <div>
+                        <label for="pwd-current" class="block text-xs font-bold text-slate-500 mb-1">目前密碼</label>
+                        <input id="pwd-current" type="password" required placeholder="請輸入目前密碼（預設 admin1234）" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400">
+                    </div>
+
+                    <div>
+                        <label for="pwd-new" class="block text-xs font-bold text-slate-500 mb-1">新密碼（至少 4 碼）</label>
+                        <input id="pwd-new" type="password" required minlength="4" placeholder="請輸入新密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400">
+                    </div>
+
+                    <div>
+                        <label for="pwd-confirm" class="block text-xs font-bold text-slate-500 mb-1">確認新密碼</label>
+                        <input id="pwd-confirm" type="password" required minlength="4" placeholder="再次輸入新密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400">
+                    </div>
+
+                    <p id="pwd-error-msg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl"></p>
+
+                    <button type="submit" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition active:scale-[0.99]">
+                        更新後台密碼
+                    </button>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== 彈窗 1：版主登入驗證 ==================== -->
+    <div id="modal-admin-login" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl animate-pop-in space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-extrabold text-slate-800">🔐 版主後台登入</h2>
+                <button id="btn-close-login" type="button" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">✕</button>
+            </div>
+            <p class="text-xs text-slate-500">請輸入管理密碼以檢視匿名投稿、管理精選與產生 IG 分享圖。（預設密碼：<code class="px-1.5 py-0.5 rounded bg-slate-100 text-rose-600 font-bold">admin1234</code>）</p>
+            <form id="admin-login-form" class="space-y-3">
+                <input id="admin-password-input" type="password" required placeholder="請輸入版主密碼" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400 focus:ring-4 focus:ring-rose-100">
+                <p id="admin-login-error" class="hidden text-xs font-bold text-rose-600">密碼不正確，請重新輸入。</p>
+                <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-indigo-600 text-white text-sm font-extrabold shadow-md active:scale-[0.99] transition">
+                    登入後台
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 彈窗 2：撰寫 / 編輯版主回覆 ==================== -->
+    <div id="modal-reply" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl animate-pop-in space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-base font-extrabold text-slate-800">💬 撰寫版主回覆</h2>
+                <button id="btn-close-reply" type="button" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">✕</button>
+            </div>
+            <div id="reply-question-preview" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed max-h-32 overflow-y-auto"></div>
+            <textarea id="reply-textarea" rows="4" placeholder="寫下你的公開回覆（也會同步顯示於精選問答牆與 IG 分享圖）..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400 resize-none"></textarea>
+            <label class="flex items-center gap-2.5 text-xs font-bold text-slate-700 cursor-pointer select-none">
+                <input id="reply-feature-checkbox" type="checkbox" class="w-4 h-4 accent-amber-500 rounded">
+                <span>⭐ 同時設為精選（顯示於前台精選問答牆）</span>
+            </label>
+            <div class="flex gap-2 pt-1">
+                <button id="btn-cancel-reply" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">取消</button>
+                <button id="btn-save-reply" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-extrabold shadow-sm">儲存回覆</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 彈窗 3：確認刪除提問 ==================== -->
+    <div id="modal-delete" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-xs p-6 shadow-2xl animate-pop-in text-center space-y-4">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl">🗑️</div>
+            <div>
+                <h3 class="text-base font-extrabold text-slate-800">確定要刪除這則提問？</h3>
+                <p class="text-xs text-slate-500 mt-1">刪除後將從雲端永久移除，無法復原。</p>
+            </div>
+            <div class="flex gap-2">
+                <button id="btn-cancel-delete" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">取消</button>
+                <button id="btn-confirm-delete" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">確認刪除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 彈窗 4：Instagram 高畫質分享卡片生成器 ==================== -->
+    <div id="modal-ig-share" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl w-full max-w-3xl p-4 sm:p-6 shadow-2xl animate-pop-in my-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 class="text-base sm:text-lg font-extrabold text-slate-800">📸 Instagram 分享卡片生成器</h2>
+                    <p class="text-[11px] text-slate-500">即時高解析度渲染，下載後可直接發佈至 IG 限時動態或貼文</p>
+                </div>
+                <button id="btn-close-ig" type="button" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+                <!-- 左側：Canvas 預覽區 -->
+                <div class="md:col-span-6 flex items-center justify-center bg-slate-100 rounded-2xl p-3 border border-slate-200">
+                    <canvas id="ig-canvas" class="max-h-[58vh] w-auto max-w-full rounded-xl shadow-lg"></canvas>
+                </div>
+
+                <!-- 右側：樣式設定區 -->
+                <div class="md:col-span-6 space-y-4">
+                    <!-- 比例切換 -->
+                    <div>
+                        <p class="text-xs font-extrabold text-slate-500 mb-2">版面比例</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="ig-ratio-916" type="button" class="py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-rose-500 bg-rose-50 text-rose-600 transition">
+                                📱 9:16 限時動態
+                            </button>
+                            <button id="ig-ratio-11" type="button" class="py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">
+                                🟦 1:1 正方形貼文
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 背景主題 -->
+                    <div>
+                        <p class="text-xs font-extrabold text-slate-500 mb-2">背景質感主題</p>
+                        <div id="ig-theme-picker" class="grid grid-cols-3 gap-2">
+                            <button type="button" data-theme="sunset" class="ig-theme-btn p-2 rounded-xl border-2 border-rose-500 text-xs font-bold text-white shadow-sm" style="background: linear-gradient(135deg,#FF512F,#DD2476);">漸層夕陽</button>
+                            <button type="button" data-theme="aurora" class="ig-theme-btn p-2 rounded-xl border-2 border-transparent text-xs font-bold text-white shadow-sm" style="background: linear-gradient(135deg,#4FACFE,#7B2CBF);">極光紫藍</button>
+                            <button type="button" data-theme="milk" class="ig-theme-btn p-2 rounded-xl border-2 border-slate-200 text-xs font-bold text-stone-700 shadow-sm" style="background: linear-gradient(135deg,#FAF7F2,#EAE0D0);">極簡奶白</button>
+                            <button type="button" data-theme="midnight" class="ig-theme-btn p-2 rounded-xl border-2 border-transparent text-xs font-bold text-amber-200 shadow-sm" style="background: linear-gradient(135deg,#0F172A,#312E81);">午夜黑金</button>
+                            <button type="button" data-theme="matcha" class="ig-theme-btn p-2 rounded-xl border-2 border-transparent text-xs font-bold text-emerald-950 shadow-sm" style="background: linear-gradient(135deg,#D4E7C5,#99BC85);">抹茶清新</button>
+                            <button type="button" data-theme="pastel" class="ig-theme-btn p-2 rounded-xl border-2 border-transparent text-xs font-bold text-purple-900 shadow-sm" style="background: linear-gradient(135deg,#FBC2EB,#A6C1EE);">粉彩夢幻</button>
+                        </div>
+                    </div>
+
+                    <!-- 顯示項目開關 -->
+                    <div class="space-y-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                        <label class="flex items-center justify-between text-xs font-bold text-slate-700 cursor-pointer">
+                            <span>顯示版主回覆氣泡</span>
+                            <input id="ig-toggle-reply" type="checkbox" checked class="w-4 h-4 accent-rose-500">
+                        </label>
+                        <label class="flex items-center justify-between text-xs font-bold text-slate-700 cursor-pointer">
+                            <span>顯示主題分類標籤</span>
+                            <input id="ig-toggle-tag" type="checkbox" checked class="w-4 h-4 accent-rose-500">
+                        </label>
+                        <label class="flex items-center justify-between text-xs font-bold text-slate-700 cursor-pointer">
+                            <span>顯示底部 IG 帳號浮水印</span>
+                            <input id="ig-toggle-watermark" type="checkbox" checked class="w-4 h-4 accent-rose-500">
+                        </label>
+                    </div>
+
+                    <!-- 匯出與分享按鈕 -->
+                    <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                        <button id="btn-download-ig" type="button" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-600 to-indigo-600 text-white text-xs sm:text-sm font-extrabold shadow-md active:scale-[0.99] transition">
+                            ⬇️ 下載高畫質 PNG
+                        </button>
+                        <button id="btn-native-share-ig" type="button" class="py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition active:scale-[0.99]">
+                            📤 系統分享至 IG
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 核心腳本（純雲端即時同步 + 連線診斷 + 單次共鳴防重 + IG 圖片生成） ==================== -->
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            updateDoc,
+            deleteDoc,
+            onSnapshot,
+            collection
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        (function () {
+            'use strict';
+
+            // 1. 常數與預設資料（使用固定 appId，確保預覽與 GitHub Pages 共用同一份雲端資料）
+            const appId = 'anonymous-xihu-prod';
+
+            // 專屬 Firebase 雲端資料庫設定 (xihu-c0cd4)
+            const CUSTOM_FIREBASE_CONFIG = {
+                apiKey: "AIzaSyBtwXUf7mZOarAA-I2G551SFGUbnGF26u4",
+                authDomain: "xihu-c0cd4.firebaseapp.com",
+                projectId: "xihu-c0cd4",
+                storageBucket: "xihu-c0cd4.firebasestorage.app",
+                messagingSenderId: "381554619241",
+                appId: "1:381554619241:web:c3f4b9f49644886b3403f8",
+                measurementId: "G-TJMCQTC2LE"
+            };
+
+            const DEFAULT_SETTINGS = {
+                siteName: '匿名溪湖',
+                igHandle: '@anonymous_xihu',
+                avatar: '🌊',
+                bio: '說出你不敢說的心裡話，完全匿名・安心樹洞',
+                isOpen: true,
+                adminPassword: 'admin1234'
+            };
+
+            const RANDOM_PROMPTS = [
+                '最近在溪湖最推薦的隱藏版美食是哪一間？',
+                '其實我一直很想謝謝某個人，但總是說不出口...',
+                '大家心情不好的時候，都會去哪裡散心或做什麼事？',
+                '想偷偷告白：每天看到你的笑容都覺得好療癒！',
+                '如果可以回到三年前，你最想對當時的自己說什麼？',
+                '最近覺得壓力有點大，可以給我一句鼓勵的話嗎？',
+                '版主平常大概都幾點睡覺呀？經營匿名版會很累嗎？',
+                '有人也是晚上特別容易胡思亂想的嗎？'
+            ];
+
+            const IG_THEMES = {
+                sunset: {
+                    bg: ['#FF512F', '#DD2476', '#7B2CBF'],
+                    cardBg: '#FFFFFF',
+                    cardBorder: 'rgba(255,255,255,0.6)',
+                    headerText: '#FFFFFF',
+                    tagBg: '#FFF1F2',
+                    tagText: '#E11D48',
+                    questionText: '#1E293B',
+                    replyBg: '#FFF1F2',
+                    replyText: '#334155',
+                    watermarkText: 'rgba(255,255,255,0.92)'
+                },
+                aurora: {
+                    bg: ['#0EA5E9', '#6366F1', '#7E22CE'],
+                    cardBg: '#FFFFFF',
+                    cardBorder: 'rgba(255,255,255,0.5)',
+                    headerText: '#FFFFFF',
+                    tagBg: '#EEF2FF',
+                    tagText: '#4F46E5',
+                    questionText: '#0F172A',
+                    replyBg: '#F0F9FF',
+                    replyText: '#1E293B',
+                    watermarkText: 'rgba(255,255,255,0.92)'
+                },
+                milk: {
+                    bg: ['#FAF7F2', '#F0E7D8', '#E6D8C3'],
+                    cardBg: '#FFFFFF',
+                    cardBorder: '#E7DDD0',
+                    headerText: '#57534E',
+                    tagBg: '#F5F5F4',
+                    tagText: '#78716C',
+                    questionText: '#292524',
+                    replyBg: '#FAF7F2',
+                    replyText: '#44403C',
+                    watermarkText: '#78716C'
+                },
+                midnight: {
+                    bg: ['#0F172A', '#1E1B4B', '#312E81'],
+                    cardBg: '#1E293B',
+                    cardBorder: 'rgba(251,191,36,0.35)',
+                    headerText: '#FDE68A',
+                    tagBg: 'rgba(251,191,36,0.16)',
+                    tagText: '#FCD34D',
+                    questionText: '#F8FAFC',
+                    replyBg: 'rgba(15,23,42,0.75)',
+                    replyText: '#E2E8F0',
+                    watermarkText: 'rgba(253,230,138,0.88)'
+                },
+                matcha: {
+                    bg: ['#D4E7C5', '#B6D7A8', '#8EB67E'],
+                    cardBg: '#FFFFFF',
+                    cardBorder: 'rgba(255,255,255,0.7)',
+                    headerText: '#14532D',
+                    tagBg: '#ECFDF5',
+                    tagText: '#047857',
+                    questionText: '#1E293B',
+                    replyBg: '#F0FDF4',
+                    replyText: '#166534',
+                    watermarkText: '#14532D'
+                },
+                pastel: {
+                    bg: ['#FBC2EB', '#D8B4FE', '#A6C1EE'],
+                    cardBg: '#FFFFFF',
+                    cardBorder: 'rgba(255,255,255,0.8)',
+                    headerText: '#581C87',
+                    tagBg: '#FAF5FF',
+                    tagText: '#9333EA',
+                    questionText: '#1E293B',
+                    replyBg: '#FDF4FF',
+                    replyText: '#4C1D95',
+                    watermarkText: '#4C1D95'
+                }
+            };
+
+            // 2. 狀態與雲端實例
+            let db = null;
+            let auth = null;
+            let currentUser = null;
+            let unsubSettings = null;
+            let unsubQuestions = null;
+            let unsubLikes = null;
+
+            const state = {
+                view: 'frontend',
+                frontTab: 'submit',
+                adminTab: 'inbox',
+                isAdminAuthed: false,
+                storageMode: 'connecting',
+                lastError: null,
+                selectedTag: '心情樹洞',
+                searchQuery: '',
+                filterStatus: 'all',
+                filterTag: 'all',
+                settings: { ...DEFAULT_SETTINGS },
+                submissions: [],
+                likedIds: new Set(),
+                activeReplyId: null,
+                activeDeleteId: null,
+                igShare: {
+                    item: null,
+                    ratio: '9:16',
+                    theme: 'sunset',
+                    showReply: true,
+                    showTag: true,
+                    showWatermark: true
+                }
+            };
+
+            // 3. 通用輔助函式
+            const $ = (id) => document.getElementById(id);
+
+            function on(id, event, handler) {
+                const el = $(id);
+                if (el) el.addEventListener(event, handler);
+            }
+
+            function escapeHTML(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function generateId() {
+                return 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+            }
+
+            function formatTime(ts) {
+                if (!ts) return '剛剛';
+                const d = new Date(Number(ts));
+                if (Number.isNaN(d.getTime())) return '剛剛';
+                const pad = (n) => String(n).padStart(2, '0');
+                return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            }
+
+            function normalizeQuestion(raw, fallbackId) {
+                const item = raw || {};
+                return {
+                    id: item.id || fallbackId || generateId(),
+                    tag: item.tag || '心情樹洞',
+                    question: String(item.question || '').trim(),
+                    reply: String(item.reply || '').trim(),
+                    isRead: Boolean(item.isRead),
+                    isFeatured: Boolean(item.isFeatured || item.isPublic || item.isStarred),
+                    likes: Number(item.likes) || 0,
+                    createdAt: Number(item.createdAt) || Date.now()
+                };
+            }
+
+            function showToast(message, type = 'info') {
+                const container = $('toast-container');
+                if (!container) return;
+                const colors = {
+                    success: 'bg-emerald-600 text-white',
+                    error: 'bg-rose-600 text-white',
+                    info: 'bg-slate-900 text-white'
+                };
+                const toast = document.createElement('div');
+                toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-bold text-center animate-pop-in ${colors[type] || colors.info}`;
+                toast.textContent = message;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(-6px)';
+                    setTimeout(() => toast.remove(), 260);
+                }, 3200);
+            }
+
+            async function copyTextToClipboard(text) {
+                try {
+                    if (navigator.clipboard && window.isSecureContext) {
+                        await navigator.clipboard.writeText(text);
+                    } else {
+                        const ta = document.createElement('textarea');
+                        ta.value = text;
+                        ta.style.position = 'fixed';
+                        ta.style.opacity = '0';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand('copy');
+                        ta.remove();
+                    }
+                    showToast('已複製投稿連結，快貼到 IG 個人簡介吧 🔗', 'success');
+                } catch (err) {
+                    console.warn('複製連結失敗:', err);
+                    showToast('無法自動複製，請手動複製網址列連結', 'error');
+                }
+            }
+
+            // 4. 雲端初始化與即時監聽
+            function getDiagnosticInfo(err) {
+                const code = err?.code || 'unknown';
+                const rawMsg = err?.message || String(err || '');
+
+                if (code === 'auth/configuration-not-found' || code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') {
+                    return {
+                        code,
+                        hint: '請前往 Firebase Console → 建構 → Authentication → 點擊「開始使用」→ 在 Sign-in method 啟用「匿名 (Anonymous)」登入並儲存。'
+                    };
+                }
+                if (code === 'permission-denied') {
+                    return {
+                        code,
+                        hint: 'Firestore 資料庫安全規則阻擋了存取！請前往 Firebase Console → Firestore Database →「規則 (Rules)」貼上允許 request.auth != null 的規則並點擊「發佈」。'
+                    };
+                }
+                if (code === 'not-found' || code === 'failed-precondition' || rawMsg.includes('does not exist')) {
+                    return {
+                        code,
+                        hint: '尚未建立 Firestore 資料庫！請前往 Firebase Console → 建構 → Firestore Database → 點擊「建立資料庫」（位置選 asia-east1）。'
+                    };
+                }
+                if (code === 'auth/unauthorized-domain') {
+                    return {
+                        code,
+                        hint: '目前網址網域尚未加入 Firebase 授權名單，請至 Authentication → Settings → Authorized domains 新增此網域。'
+                    };
+                }
+                if (code === 'auth/network-request-failed' || code === 'unavailable') {
+                    return {
+                        code,
+                        hint: '無法連線至 Firebase 伺服器，請檢查網路連線或確認瀏覽器未封鎖 googleapis.com 連線。'
+                    };
+                }
+                return {
+                    code,
+                    hint: `連線發生錯誤（${rawMsg}）。請確認 Firebase Console 已開啟 Authentication 匿名登入並建立 Firestore Database。`
+                };
+            }
+
+            function renderErrorBanner() {
+                const banner = $('cloud-error-banner');
+                const codeEl = $('cloud-error-code');
+                const hintEl = $('cloud-error-hint');
+                if (!banner || !codeEl || !hintEl) return;
+
+                if (state.storageMode === 'error' && state.lastError) {
+                    codeEl.textContent = state.lastError.code;
+                    hintEl.textContent = state.lastError.hint;
+                    banner.classList.remove('hidden');
+                } else {
+                    banner.classList.add('hidden');
+                }
+            }
+
+            async function initCloud() {
+                try {
+                    state.storageMode = 'connecting';
+                    state.lastError = null;
+                    renderSyncBadge();
+                    renderErrorBanner();
+
+                    if (unsubSettings) { unsubSettings(); unsubSettings = null; }
+                    if (unsubQuestions) { unsubQuestions(); unsubQuestions = null; }
+                    if (unsubLikes) { unsubLikes(); unsubLikes = null; }
+
+                    const app = getApps().length > 0 ? getApps()[0] : initializeApp(CUSTOM_FIREBASE_CONFIG);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                    if (!currentUser) throw new Error('雲端身分驗證失敗');
+
+                    state.storageMode = 'cloud';
+                    state.lastError = null;
+                    renderSyncBadge();
+                    renderErrorBanner();
+
+                    // 監聽網站設定與版主密碼
+                    const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'siteConfig');
+                    unsubSettings = onSnapshot(
+                        settingsRef,
+                        (snap) => {
+                            if (snap.exists()) {
+                                state.settings = { ...DEFAULT_SETTINGS, ...snap.data() };
+                            } else {
+                                state.settings = { ...DEFAULT_SETTINGS };
+                            }
+                            renderAll();
+                        },
+                        (err) => {
+                            console.warn('監聽網站設定失敗:', err);
+                            handleCloudError(err);
+                        }
+                    );
+
+                    // 監聽所有匿名提問
+                    const questionsCol = collection(db, 'artifacts', appId, 'public', 'data', 'questions');
+                    unsubQuestions = onSnapshot(
+                        questionsCol,
+                        (snapshot) => {
+                            const items = [];
+                            snapshot.forEach((docSnap) => {
+                                items.push(normalizeQuestion(docSnap.data(), docSnap.id));
+                            });
+                            items.sort((a, b) => b.createdAt - a.createdAt);
+                            state.submissions = items;
+                            state.storageMode = 'cloud';
+                            state.lastError = null;
+                            renderErrorBanner();
+                            renderAll();
+                        },
+                        (err) => {
+                            console.warn('監聽提問列表失敗:', err);
+                            handleCloudError(err);
+                        }
+                    );
+
+                    // 監聽訪客個人共鳴紀錄（防重複點擊）
+                    const likesRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'preferences', 'likes');
+                    unsubLikes = onSnapshot(
+                        likesRef,
+                        (snap) => {
+                            if (snap.exists() && Array.isArray(snap.data().ids)) {
+                                state.likedIds = new Set(snap.data().ids);
+                            } else {
+                                state.likedIds = new Set();
+                            }
+                            renderFrontend();
+                        },
+                        (err) => {
+                            console.warn('監聽共鳴紀錄失敗:', err);
+                        }
+                    );
+                } catch (err) {
+                    console.warn('雲端初始化失敗:', err);
+                    handleCloudError(err);
+                }
+            }
+
+            function handleCloudError(err) {
+                state.storageMode = 'error';
+                state.lastError = getDiagnosticInfo(err);
+                renderSyncBadge();
+                renderErrorBanner();
+                showToast(`雲端異常 (${state.lastError.code})，請查看上方診斷提示`, 'error');
+            }
+
+            // 5. 雲端讀寫操作
+            function ensureCloudReady() {
+                if (!currentUser || !db || state.storageMode !== 'cloud') {
+                    showToast('雲端尚未連線完成，請先依照上方診斷提示完成 Firebase 設定', 'error');
+                    return false;
+                }
+                return true;
+            }
+
+            async function createQuestion(tag, text) {
+                if (!ensureCloudReady()) return null;
+                const id = generateId();
+                const newItem = normalizeQuestion({
+                    id,
+                    tag,
+                    question: text,
+                    reply: '',
+                    isRead: false,
+                    isFeatured: false,
+                    likes: 0,
+                    createdAt: Date.now()
+                }, id);
+                try {
+                    const qRef = doc(db, 'artifacts', appId, 'public', 'data', 'questions', id);
+                    await setDoc(qRef, newItem);
+                    return newItem;
+                } catch (err) {
+                    console.warn('新增提問失敗:', err);
+                    handleCloudError(err);
+                    return null;
+                }
+            }
+
+            async function updateQuestion(id, patch) {
+                if (!ensureCloudReady()) return false;
+                try {
+                    const qRef = doc(db, 'artifacts', appId, 'public', 'data', 'questions', id);
+                    await updateDoc(qRef, patch);
+                    return true;
+                } catch (err) {
+                    console.warn('更新提問失敗:', err);
+                    handleCloudError(err);
+                    return false;
+                }
+            }
+
+            async function deleteQuestion(id) {
+                if (!ensureCloudReady()) return false;
+                try {
+                    const qRef = doc(db, 'artifacts', appId, 'public', 'data', 'questions', id);
+                    await deleteDoc(qRef);
+                    if (state.likedIds.has(id)) {
+                        state.likedIds.delete(id);
+                        const likesRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'preferences', 'likes');
+                        await setDoc(likesRef, { ids: Array.from(state.likedIds) }, { merge: true });
+                    }
+                    return true;
+                } catch (err) {
+                    console.warn('刪除提問失敗:', err);
+                    handleCloudError(err);
+                    return false;
+                }
+            }
+
+            async function saveSettings(patch) {
+                if (!ensureCloudReady()) return false;
+                try {
+                    const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'siteConfig');
+                    await setDoc(settingsRef, patch, { merge: true });
+                    return true;
+                } catch (err) {
+                    console.warn('儲存設定失敗:', err);
+                    handleCloudError(err);
+                    return false;
+                }
+            }
+
+            async function recordUserLike(id, nextLikesCount) {
+                if (!ensureCloudReady()) return false;
+                try {
+                    state.likedIds.add(id);
+                    const likesRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'preferences', 'likes');
+                    const qRef = doc(db, 'artifacts', appId, 'public', 'data', 'questions', id);
+                    await Promise.all([
+                        setDoc(likesRef, { ids: Array.from(state.likedIds) }, { merge: true }),
+                        updateDoc(qRef, { likes: nextLikesCount })
+                    ]);
+                    return true;
+                } catch (err) {
+                    state.likedIds.delete(id);
+                    console.warn('更新共鳴失敗:', err);
+                    handleCloudError(err);
+                    return false;
+                }
+            }
+
+            // 6. 介面渲染函式
+            function switchView(viewName) {
+                state.view = viewName;
+                $('view-frontend')?.classList.toggle('hidden', viewName !== 'frontend');
+                $('view-admin')?.classList.toggle('hidden', viewName !== 'admin');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                renderAll();
+            }
+
+            function renderSyncBadge() {
+                const dot = $('front-sync-dot');
+                const txt = $('front-sync-text');
+                const adminBadge = $('storage-mode-badge');
+                if (!dot || !txt || !adminBadge) return;
+
+                if (state.storageMode === 'cloud') {
+                    dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                    txt.textContent = '雲端同步中';
+                    adminBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0';
+                    adminBadge.textContent = '雲端同步中';
+                } else if (state.storageMode === 'error') {
+                    dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+                    txt.textContent = '雲端連線異常（點此重試）';
+                    adminBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 shrink-0';
+                    adminBadge.textContent = '雲端連線異常';
+                } else {
+                    dot.className = 'w-2 h-2 rounded-full bg-sky-300 animate-pulse';
+                    txt.textContent = '連線雲端中...';
+                    adminBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 shrink-0';
+                    adminBadge.textContent = '連線雲端中...';
+                }
+            }
+
+            function renderFrontend() {
+                const s = state.settings;
+                document.title = `${s.siteName || '匿名溪湖'} • 匿名投稿與 Instagram 分享`;
+                if ($('front-avatar')) $('front-avatar').textContent = s.avatar || '🌊';
+                if ($('front-sitename')) $('front-sitename').textContent = s.siteName || '匿名溪湖';
+                if ($('front-bio')) $('front-bio').textContent = s.bio || '';
+                const igSpan = $('front-ig-handle')?.querySelector('span');
+                if (igSpan) igSpan.textContent = s.igHandle || '@anonymous_xihu';
+
+                const isOpen = s.isOpen !== false;
+                $('closed-banner')?.classList.toggle('hidden', isOpen);
+                if (!isOpen) {
+                    $('submission-form')?.classList.add('hidden');
+                    $('submission-success')?.classList.add('hidden');
+                } else if ($('submission-success')?.classList.contains('hidden')) {
+                    $('submission-form')?.classList.remove('hidden');
+                }
+
+                const isSubmit = state.frontTab === 'submit';
+                $('panel-front-submit')?.classList.toggle('hidden', !isSubmit);
+                $('panel-front-featured')?.classList.toggle('hidden', isSubmit);
+
+                const tabSubmit = $('tab-front-submit');
+                const tabFeatured = $('tab-front-featured');
+                if (tabSubmit && tabFeatured) {
+                    tabSubmit.className = isSubmit
+                        ? 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-rose-500 text-white shadow-sm'
+                        : 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100';
+                    tabFeatured.className = !isSubmit
+                        ? 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-rose-500 text-white shadow-sm'
+                        : 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100';
+                }
+
+                const featuredItems = state.submissions.filter(item => item.isFeatured);
+                if ($('front-featured-count')) $('front-featured-count').textContent = String(featuredItems.length);
+
+                const listEl = $('featured-list');
+                const emptyEl = $('featured-empty');
+                if (!listEl || !emptyEl) return;
+
+                if (featuredItems.length === 0) {
+                    listEl.innerHTML = '';
+                    emptyEl.classList.remove('hidden');
+                    return;
+                }
+
+                emptyEl.classList.add('hidden');
+                listEl.innerHTML = featuredItems.map(item => {
+                    const hasLiked = state.likedIds.has(item.id);
+                    const likeBtnClass = hasLiked
+                        ? 'bg-rose-500 text-white border-rose-500 shadow-sm'
+                        : 'bg-rose-50 hover:bg-rose-100 text-rose-600 border-rose-200';
+                    const likeLabel = hasLiked ? '❤️ 已共鳴' : '🤍 共鳴';
+
+                    const replyBlock = item.reply
+                        ? `<div class="mt-3.5 p-3.5 rounded-2xl bg-gradient-to-br from-rose-50 to-indigo-50/60 border border-rose-100">
+                               <div class="flex items-center gap-1.5 text-[11px] font-extrabold text-rose-600 mb-1">
+                                   <span>${escapeHTML(s.avatar || '🌊')}</span>
+                                   <span>${escapeHTML(s.siteName || '匿名溪湖')} 版主回覆</span>
+                               </div>
+                               <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">${escapeHTML(item.reply)}</p>
+                           </div>`
+                        : '';
+
+                    return `
+                        <article class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm">
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-50 text-rose-600">#${escapeHTML(item.tag)}</span>
+                                <span class="text-[11px] text-slate-400 font-medium">${formatTime(item.createdAt)}</span>
+                            </div>
+                            <p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed whitespace-pre-wrap">${escapeHTML(item.question)}</p>
+                            ${replyBlock}
+                            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                                <span class="text-[11px] text-slate-400 font-medium">匿名投稿 • 精選收錄</span>
+                                <button type="button" data-action="like" data-id="${escapeHTML(item.id)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold transition active:scale-95 ${likeBtnClass}">
+                                    <span>${likeLabel}</span>
+                                    <span>${item.likes || 0}</span>
+                                </button>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            function renderAdmin() {
+                if ($('admin-header-sitename')) $('admin-header-sitename').textContent = state.settings.siteName || '匿名溪湖';
+
+                const total = state.submissions.length;
+                const unread = state.submissions.filter(i => !i.isRead).length;
+                const featured = state.submissions.filter(i => i.isFeatured).length;
+                const replied = state.submissions.filter(i => Boolean(i.reply)).length;
+
+                if ($('stat-total')) $('stat-total').textContent = String(total);
+                if ($('stat-unread')) $('stat-unread').textContent = String(unread);
+                if ($('stat-featured')) $('stat-featured').textContent = String(featured);
+                if ($('stat-replied')) $('stat-replied').textContent = String(replied);
+
+                const unreadBadge = $('admin-unread-badge');
+                if (unreadBadge) {
+                    unreadBadge.textContent = String(unread);
+                    unreadBadge.classList.toggle('hidden', unread === 0);
+                }
+
+                const isInbox = state.adminTab === 'inbox';
+                $('panel-admin-inbox')?.classList.toggle('hidden', !isInbox);
+                $('panel-admin-settings')?.classList.toggle('hidden', isInbox);
+
+                const tabInbox = $('tab-admin-inbox');
+                const tabSettings = $('tab-admin-settings');
+                if (tabInbox && tabSettings) {
+                    tabInbox.className = isInbox
+                        ? 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-slate-900 text-white'
+                        : 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100';
+                    tabSettings.className = !isInbox
+                        ? 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-slate-900 text-white'
+                        : 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100';
+                }
+
+                const q = state.searchQuery.trim().toLowerCase();
+                const filtered = state.submissions.filter(item => {
+                    if (state.filterStatus === 'unread' && item.isRead) return false;
+                    if (state.filterStatus === 'featured' && !item.isFeatured) return false;
+                    if (state.filterStatus === 'replied' && !item.reply) return false;
+                    if (state.filterTag !== 'all' && item.tag !== state.filterTag) return false;
+                    if (q) {
+                        const hay = `${item.question} ${item.reply} ${item.tag}`.toLowerCase();
+                        if (!hay.includes(q)) return false;
+                    }
+                    return true;
+                });
+
+                const listEl = $('admin-inbox-list');
+                const emptyEl = $('admin-inbox-empty');
+                if (!listEl || !emptyEl) return;
+
+                if (filtered.length === 0) {
+                    listEl.innerHTML = '';
+                    emptyEl.classList.remove('hidden');
+                    return;
+                }
+
+                emptyEl.classList.add('hidden');
+                listEl.innerHTML = filtered.map(item => {
+                    const unreadDot = !item.isRead
+                        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white">NEW</span>'
+                        : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">已讀</span>';
+
+                    const featuredBtnClass = item.isFeatured
+                        ? 'bg-amber-100 text-amber-800 border-amber-300'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-amber-50 hover:text-amber-700';
+
+                    const replyPreview = item.reply
+                        ? `<div class="mt-3 p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/70 text-xs text-emerald-900 leading-relaxed whitespace-pre-wrap"><span class="font-extrabold text-emerald-700">版主回覆：</span>${escapeHTML(item.reply)}</div>`
+                        : '';
+
+                    return `
+                        <article class="bg-white rounded-3xl p-4 sm:p-5 border ${!item.isRead ? 'border-rose-300 ring-2 ring-rose-100' : 'border-slate-200/80'} shadow-sm transition">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                                <div class="flex items-center gap-2">
+                                    ${unreadDot}
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-600">#${escapeHTML(item.tag)}</span>
+                                    ${item.likes > 0 ? `<span class="text-[11px] font-bold text-rose-500">❤️ ${item.likes}</span>` : ''}
+                                </div>
+                                <span class="text-[11px] text-slate-400 font-medium">${formatTime(item.createdAt)}</span>
+                            </div>
+
+                            <p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed whitespace-pre-wrap">${escapeHTML(item.question)}</p>
+                            ${replyPreview}
+
+                            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                                <button type="button" data-action="share-ig" data-id="${escapeHTML(item.id)}" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-500 via-pink-600 to-indigo-600 text-white text-xs font-extrabold shadow-sm active:scale-95 transition">
+                                    📸 分享至 IG
+                                </button>
+                                <button type="button" data-action="reply" data-id="${escapeHTML(item.id)}" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold active:scale-95 transition">
+                                    💬 ${item.reply ? '編輯回覆' : '撰寫回覆'}
+                                </button>
+                                <button type="button" data-action="toggle-feature" data-id="${escapeHTML(item.id)}" class="px-3 py-2 rounded-xl border text-xs font-bold active:scale-95 transition ${featuredBtnClass}">
+                                    ${item.isFeatured ? '⭐ 已精選（問答牆顯示中）' : '☆ 設為精選（顯示於問答牆）'}
+                                </button>
+                                <button type="button" data-action="toggle-read" data-id="${escapeHTML(item.id)}" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold active:scale-95 transition">
+                                    ${item.isRead ? '標為未讀' : '標為已讀'}
+                                </button>
+                                <button type="button" data-action="delete" data-id="${escapeHTML(item.id)}" class="ml-auto px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold active:scale-95 transition">
+                                    刪除
+                                </button>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            function populateSettingsForm() {
+                const s = state.settings;
+                if ($('set-name')) $('set-name').value = s.siteName || '匿名溪湖';
+                if ($('set-ig-handle')) $('set-ig-handle').value = s.igHandle || '@anonymous_xihu';
+                if ($('set-avatar')) $('set-avatar').value = s.avatar || '🌊';
+                if ($('set-bio')) $('set-bio').value = s.bio || '';
+                if ($('set-is-open')) $('set-is-open').checked = s.isOpen !== false;
+            }
+
+            function renderAll() {
+                renderSyncBadge();
+                renderFrontend();
+                if (state.isAdminAuthed) {
+                    renderAdmin();
+                }
+            }
+
+            // 7. HTML5 Canvas Instagram 分享卡片渲染
+            function drawRoundedRect(ctx, x, y, w, h, r) {
+                const radius = Math.min(r, w / 2, h / 2);
+                ctx.beginPath();
+                ctx.moveTo(x + radius, y);
+                ctx.arcTo(x + w, y, x + w, y + h, radius);
+                ctx.arcTo(x + w, y + h, x, y + h, radius);
+                ctx.arcTo(x, y + h, x, y, radius);
+                ctx.arcTo(x, y, x + w, y, radius);
+                ctx.closePath();
+            }
+
+            function wrapTextLines(ctx, text, maxWidth) {
+                const lines = [];
+                const paragraphs = String(text || '').split('\n');
+                for (const p of paragraphs) {
+                    if (!p) {
+                        lines.push('');
+                        continue;
+                    }
+                    let current = '';
+                    for (const ch of Array.from(p)) {
+                        const test = current + ch;
+                        if (ctx.measureText(test).width > maxWidth && current) {
+                            lines.push(current);
+                            current = ch;
+                        } else {
+                            current = test;
+                        }
+                    }
+                    if (current) lines.push(current);
+                }
+                return lines;
+            }
+
+            function renderIGCanvas() {
+                const canvas = $('ig-canvas');
+                const item = state.igShare.item;
+                if (!canvas || !item) return;
+
+                const isStory = state.igShare.ratio === '9:16';
+                const W = 1080;
+                const H = isStory ? 1920 : 1080;
+                canvas.width = W;
+                canvas.height = H;
+
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+                const theme = IG_THEMES[state.igShare.theme] || IG_THEMES.sunset;
+
+                // 背景漸層
+                const grad = ctx.createLinearGradient(0, 0, W, H);
+                grad.addColorStop(0, theme.bg[0]);
+                grad.addColorStop(0.55, theme.bg[1]);
+                grad.addColorStop(1, theme.bg[2]);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
+
+                // 柔光裝飾圓
+                ctx.save();
+                ctx.globalAlpha = 0.14;
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.arc(W * 0.14, H * 0.15, 220, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(W * 0.88, H * 0.84, 260, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // 卡片尺寸與文字排版計算
+                const cardW = 900;
+                const cardX = (W - cardW) / 2;
+                const padX = 64;
+                const contentW = cardW - padX * 2;
+
+                ctx.font = '700 42px "Noto Sans TC", "Inter", sans-serif';
+                const qLines = wrapTextLines(ctx, item.question, contentW).slice(0, isStory ? 11 : 7);
+                const qLineHeight = 64;
+
+                const showReply = state.igShare.showReply && Boolean(item.reply);
+                let rLines = [];
+                const rLineHeight = 52;
+                if (showReply) {
+                    ctx.font = '600 34px "Noto Sans TC", "Inter", sans-serif';
+                    rLines = wrapTextLines(ctx, item.reply, contentW - 56).slice(0, isStory ? 7 : 4);
+                }
+
+                const headerH = 128;
+                const tagH = state.igShare.showTag ? 68 : 0;
+                const qBlockH = qLines.length * qLineHeight;
+                const replyBlockH = showReply ? (rLines.length * rLineHeight + 104) : 0;
+                const cardH = Math.min(H - 280, headerH + tagH + qBlockH + replyBlockH + 110);
+                const cardY = (H - cardH) / 2;
+
+                // 卡片陰影與主體
+                ctx.save();
+                ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
+                ctx.shadowBlur = 48;
+                ctx.shadowOffsetY = 20;
+                drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 48);
+                ctx.fillStyle = theme.cardBg;
+                ctx.fill();
+                ctx.restore();
+
+                drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 48);
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = theme.cardBorder;
+                ctx.stroke();
+
+                // 卡片頂部漸層標題條
+                ctx.save();
+                drawRoundedRect(ctx, cardX, cardY, cardW, headerH, 48);
+                ctx.clip();
+                const barGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + headerH);
+                barGrad.addColorStop(0, theme.bg[0]);
+                barGrad.addColorStop(1, theme.bg[1]);
+                ctx.fillStyle = barGrad;
+                ctx.fillRect(cardX, cardY, cardW, headerH);
+                ctx.restore();
+
+                ctx.fillStyle = theme.cardBg;
+                ctx.fillRect(cardX + 2, cardY + headerH - 24, cardW - 4, 26);
+
+                ctx.fillStyle = theme.headerText;
+                ctx.font = '900 40px "Noto Sans TC", "Inter", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const siteLabel = `${state.settings.avatar || '🌊'} ${state.settings.siteName || '匿名溪湖'} • 匿名提問`;
+                ctx.fillText(siteLabel, W / 2, cardY + (headerH - 20) / 2);
+
+                let cursorY = cardY + headerH + 30;
+
+                // 分類標籤膠囊
+                if (state.igShare.showTag) {
+                    const tagText = `#${item.tag || '心情樹洞'}`;
+                    ctx.font = '700 28px "Noto Sans TC", "Inter", sans-serif';
+                    const tw = ctx.measureText(tagText).width + 44;
+                    drawRoundedRect(ctx, cardX + padX, cursorY, tw, 48, 24);
+                    ctx.fillStyle = theme.tagBg;
+                    ctx.fill();
+                    ctx.fillStyle = theme.tagText;
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(tagText, cardX + padX + 22, cursorY + 25);
+                    cursorY += tagH;
+                }
+
+                // 提問內文
+                ctx.fillStyle = theme.questionText;
+                ctx.font = '700 42px "Noto Sans TC", "Inter", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                for (const line of qLines) {
+                    ctx.fillText(line, cardX + padX, cursorY);
+                    cursorY += qLineHeight;
+                }
+
+                // 版主回覆區塊
+                if (showReply) {
+                    cursorY += 28;
+                    const rBoxH = rLines.length * rLineHeight + 76;
+                    drawRoundedRect(ctx, cardX + padX, cursorY, contentW, rBoxH, 28);
+                    ctx.fillStyle = theme.replyBg;
+                    ctx.fill();
+
+                    ctx.fillStyle = theme.tagText;
+                    ctx.font = '800 26px "Noto Sans TC", "Inter", sans-serif';
+                    ctx.fillText(`${state.settings.siteName || '匿名溪湖'} 回覆：`, cardX + padX + 28, cursorY + 22);
+
+                    ctx.fillStyle = theme.replyText;
+                    ctx.font = '600 34px "Noto Sans TC", "Inter", sans-serif';
+                    let ry = cursorY + 62;
+                    for (const line of rLines) {
+                        ctx.fillText(line, cardX + padX + 28, ry);
+                        ry += rLineHeight;
+                    }
+                }
+
+                // 底部浮水印
+                if (state.igShare.showWatermark) {
+                    ctx.fillStyle = theme.watermarkText;
+                    ctx.font = '700 30px "Inter", "Noto Sans TC", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    const handle = state.settings.igHandle || '@anonymous_xihu';
+                    ctx.fillText(`${handle}  •  歡迎點擊個人簡介匿名提問`, W / 2, H - 72);
+                }
+            }
+
+            function openIGShareModal(item) {
+                state.igShare.item = item;
+                $('modal-ig-share')?.classList.remove('hidden');
+                if ($('ig-toggle-reply')) $('ig-toggle-reply').checked = state.igShare.showReply;
+                if ($('ig-toggle-tag')) $('ig-toggle-tag').checked = state.igShare.showTag;
+                if ($('ig-toggle-watermark')) $('ig-toggle-watermark').checked = state.igShare.showWatermark;
+                renderIGCanvas();
+            }
+
+            // 8. 綁定所有事件
+            function bindEvents() {
+                // 重試雲端連線按鈕
+                on('btn-retry-cloud', 'click', () => initCloud());
+                on('front-sync-badge', 'click', () => {
+                    if (state.storageMode === 'error') initCloud();
+                });
+
+                // 前台分頁切換
+                on('tab-front-submit', 'click', () => {
+                    state.frontTab = 'submit';
+                    renderFrontend();
+                });
+                on('tab-front-featured', 'click', () => {
+                    state.frontTab = 'featured';
+                    renderFrontend();
+                });
+
+                // 複製投稿連結
+                on('btn-copy-link-front', 'click', () => copyTextToClipboard(window.location.href));
+                on('btn-copy-link-admin', 'click', () => copyTextToClipboard(window.location.href));
+
+                // 標籤選擇
+                on('tag-selector', 'click', (e) => {
+                    const btn = e.target.closest('button[data-tag]');
+                    if (!btn) return;
+                    state.selectedTag = btn.dataset.tag;
+                    document.querySelectorAll('#tag-selector .tag-pill').forEach(el => {
+                        const active = el.dataset.tag === state.selectedTag;
+                        el.className = active
+                            ? 'tag-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-rose-500 text-white border-rose-500 shadow-sm'
+                            : 'tag-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+                    });
+                });
+
+                // 字數計算與隨機提問
+                const inputEl = $('question-input');
+                const charCountEl = $('char-count');
+                if (inputEl && charCountEl) {
+                    inputEl.addEventListener('input', () => {
+                        charCountEl.textContent = `${inputEl.value.length} / 500`;
+                    });
+                }
+                on('btn-random-prompt', 'click', () => {
+                    if (!inputEl) return;
+                    const pick = RANDOM_PROMPTS[Math.floor(Math.random() * RANDOM_PROMPTS.length)];
+                    inputEl.value = pick;
+                    if (charCountEl) charCountEl.textContent = `${pick.length} / 500`;
+                    inputEl.focus();
+                });
+
+                // 送出匿名投稿
+                on('submission-form', 'submit', async (e) => {
+                    e.preventDefault();
+                    const text = (inputEl?.value || '').trim();
+                    if (!text) {
+                        showToast('請輸入想說的話再送出喔！', 'error');
+                        return;
+                    }
+                    const created = await createQuestion(state.selectedTag, text);
+                    if (!created) return;
+                    if (inputEl) inputEl.value = '';
+                    if (charCountEl) charCountEl.textContent = '0 / 500';
+                    $('submission-form')?.classList.add('hidden');
+                    $('submission-success')?.classList.remove('hidden');
+                    showToast('匿名訊息已安全送達雲端收件匣 ✨', 'success');
+                });
+
+                on('btn-submit-another', 'click', () => {
+                    $('submission-success')?.classList.add('hidden');
+                    $('submission-form')?.classList.remove('hidden');
+                    inputEl?.focus();
+                });
+
+                // 精選問答牆：共鳴按鈕（每則限點一次，雲端防重複）
+                on('featured-list', 'click', async (e) => {
+                    const btn = e.target.closest('button[data-action="like"]');
+                    if (!btn) return;
+                    const id = btn.dataset.id;
+                    if (state.likedIds.has(id)) {
+                        showToast('你已經對這則提問點過共鳴囉 ✨', 'info');
+                        return;
+                    }
+                    const item = state.submissions.find(s => s.id === id);
+                    if (!item) return;
+                    const ok = await recordUserLike(id, (item.likes || 0) + 1);
+                    if (ok) showToast('已送出共鳴 ❤️', 'success');
+                });
+
+                // 版主登入彈窗
+                on('btn-open-admin', 'click', () => {
+                    if (state.isAdminAuthed) {
+                        switchView('admin');
+                        return;
+                    }
+                    $('admin-login-error')?.classList.add('hidden');
+                    if ($('admin-password-input')) $('admin-password-input').value = '';
+                    $('modal-admin-login')?.classList.remove('hidden');
+                    setTimeout(() => $('admin-password-input')?.focus(), 50);
+                });
+
+                on('btn-close-login', 'click', () => $('modal-admin-login')?.classList.add('hidden'));
+
+                on('admin-login-form', 'submit', (e) => {
+                    e.preventDefault();
+                    const entered = $('admin-password-input')?.value || '';
+                    if (entered === state.settings.adminPassword) {
+                        state.isAdminAuthed = true;
+                        $('modal-admin-login')?.classList.add('hidden');
+                        populateSettingsForm();
+                        switchView('admin');
+                        showToast('歡迎回到匿名溪湖版主後台 ✨', 'success');
+                    } else {
+                        $('admin-login-error')?.classList.remove('hidden');
+                    }
+                });
+
+                // 後台頂部按鈕與分頁
+                on('btn-back-front', 'click', () => switchView('frontend'));
+                on('btn-admin-logout', 'click', () => {
+                    state.isAdminAuthed = false;
+                    switchView('frontend');
+                    showToast('已登出版主後台', 'info');
+                });
+                on('tab-admin-inbox', 'click', () => {
+                    state.adminTab = 'inbox';
+                    renderAdmin();
+                });
+                on('tab-admin-settings', 'click', () => {
+                    state.adminTab = 'settings';
+                    populateSettingsForm();
+                    renderAdmin();
+                });
+
+                // 搜尋與篩選
+                on('admin-search-input', 'input', (e) => {
+                    state.searchQuery = e.target.value;
+                    renderAdmin();
+                });
+                on('admin-filter-status', 'change', (e) => {
+                    state.filterStatus = e.target.value;
+                    renderAdmin();
+                });
+                on('admin-filter-tag', 'change', (e) => {
+                    state.filterTag = e.target.value;
+                    renderAdmin();
+                });
+
+                // 新增測試提問與重新同步
+                on('btn-add-test-q', 'click', async () => {
+                    const tags = ['心情樹洞', '校園日常', '感情煩惱', '純粹想問', '偷偷告白', '在地大小事'];
+                    const randomTag = tags[Math.floor(Math.random() * tags.length)];
+                    const randomText = RANDOM_PROMPTS[Math.floor(Math.random() * RANDOM_PROMPTS.length)];
+                    const created = await createQuestion(randomTag, randomText);
+                    if (created) showToast('已新增一則測試匿名提問至雲端 ✨', 'success');
+                });
+
+                on('btn-manual-refresh', 'click', () => {
+                    renderAll();
+                    showToast(state.storageMode === 'cloud' ? '雲端資料已為最新即時同步狀態 ✨' : '正在嘗試重新連線雲端...', 'info');
+                    if (state.storageMode === 'error') initCloud();
+                });
+
+                // 收件匣卡片操作（事件委派）
+                on('admin-inbox-list', 'click', async (e) => {
+                    const btn = e.target.closest('button[data-action]');
+                    if (!btn) return;
+                    const action = btn.dataset.action;
+                    const id = btn.dataset.id;
+                    const item = state.submissions.find(s => s.id === id);
+                    if (!item) return;
+
+                    if (action === 'toggle-read') {
+                        await updateQuestion(id, { isRead: !item.isRead });
+                    } else if (action === 'toggle-feature') {
+                        const nextFeatured = !item.isFeatured;
+                        const ok = await updateQuestion(id, { isFeatured: nextFeatured, isRead: true });
+                        if (ok) {
+                            showToast(nextFeatured ? '⭐ 已設為精選，前台精選問答牆已同步顯示！' : '已從精選問答牆移除', 'success');
+                        }
+                    } else if (action === 'reply') {
+                        state.activeReplyId = id;
+                        if ($('reply-question-preview')) $('reply-question-preview').textContent = item.question;
+                        if ($('reply-textarea')) $('reply-textarea').value = item.reply || '';
+                        if ($('reply-feature-checkbox')) $('reply-feature-checkbox').checked = Boolean(item.isFeatured);
+                        $('modal-reply')?.classList.remove('hidden');
+                        setTimeout(() => $('reply-textarea')?.focus(), 50);
+                    } else if (action === 'share-ig') {
+                        if (!item.isRead) updateQuestion(id, { isRead: true });
+                        openIGShareModal(item);
+                    } else if (action === 'delete') {
+                        state.activeDeleteId = id;
+                        $('modal-delete')?.classList.remove('hidden');
+                    }
+                });
+
+                // 回覆彈窗
+                const closeReplyModal = () => $('modal-reply')?.classList.add('hidden');
+                on('btn-close-reply', 'click', closeReplyModal);
+                on('btn-cancel-reply', 'click', closeReplyModal);
+                on('btn-save-reply', 'click', async () => {
+                    if (!state.activeReplyId) return;
+                    const replyText = ($('reply-textarea')?.value || '').trim();
+                    const isFeatured = Boolean($('reply-feature-checkbox')?.checked);
+                    const ok = await updateQuestion(state.activeReplyId, {
+                        reply: replyText,
+                        isFeatured,
+                        isRead: true
+                    });
+                    if (ok) {
+                        closeReplyModal();
+                        showToast('版主回覆已同步儲存至雲端 ✨', 'success');
+                    }
+                });
+
+                // 刪除確認彈窗
+                on('btn-cancel-delete', 'click', () => {
+                    state.activeDeleteId = null;
+                    $('modal-delete')?.classList.add('hidden');
+                });
+                on('btn-confirm-delete', 'click', async () => {
+                    if (!state.activeDeleteId) return;
+                    const ok = await deleteQuestion(state.activeDeleteId);
+                    if (ok) {
+                        state.activeDeleteId = null;
+                        $('modal-delete')?.classList.add('hidden');
+                        showToast('已永久刪除該則提問', 'info');
+                    }
+                });
+
+                // 網站設定表單
+                on('settings-form', 'submit', async (e) => {
+                    e.preventDefault();
+                    const ok = await saveSettings({
+                        siteName: ($('set-name')?.value || '').trim() || '匿名溪湖',
+                        igHandle: ($('set-ig-handle')?.value || '').trim() || '@anonymous_xihu',
+                        avatar: ($('set-avatar')?.value || '').trim() || '🌊',
+                        bio: ($('set-bio')?.value || '').trim(),
+                        isOpen: Boolean($('set-is-open')?.checked)
+                    });
+                    if (ok) showToast('網站基本資料已同步儲存至雲端 ✨', 'success');
+                });
+
+                // 修改密碼表單
+                on('password-form', 'submit', async (e) => {
+                    e.preventDefault();
+                    const cur = $('pwd-current')?.value || '';
+                    const next = $('pwd-new')?.value || '';
+                    const confirmPwd = $('pwd-confirm')?.value || '';
+                    const errEl = $('pwd-error-msg');
+
+                    if (cur !== state.settings.adminPassword) {
+                        if (errEl) {
+                            errEl.textContent = '目前密碼不正確，請重新確認。';
+                            errEl.classList.remove('hidden');
+                        }
+                        return;
+                    }
+                    if (next.length < 4) {
+                        if (errEl) {
+                            errEl.textContent = '新密碼長度至少需 4 碼。';
+                            errEl.classList.remove('hidden');
+                        }
+                        return;
+                    }
+                    if (next !== confirmPwd) {
+                        if (errEl) {
+                            errEl.textContent = '兩次輸入的新密碼不一致。';
+                            errEl.classList.remove('hidden');
+                        }
+                        return;
+                    }
+
+                    errEl?.classList.add('hidden');
+                    const ok = await saveSettings({ adminPassword: next });
+                    if (ok) {
+                        if ($('pwd-current')) $('pwd-current').value = '';
+                        if ($('pwd-new')) $('pwd-new').value = '';
+                        if ($('pwd-confirm')) $('pwd-confirm').value = '';
+                        showToast('後台登入密碼已更新至雲端！下次登入請使用新密碼 🔒', 'success');
+                    }
+                });
+
+                // IG 分享卡片生成器控制
+                on('btn-close-ig', 'click', () => $('modal-ig-share')?.classList.add('hidden'));
+
+                const updateRatioButtons = () => {
+                    const is916 = state.igShare.ratio === '9:16';
+                    if ($('ig-ratio-916')) {
+                        $('ig-ratio-916').className = is916
+                            ? 'py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-rose-500 bg-rose-50 text-rose-600 transition'
+                            : 'py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
+                    }
+                    if ($('ig-ratio-11')) {
+                        $('ig-ratio-11').className = !is916
+                            ? 'py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-rose-500 bg-rose-50 text-rose-600 transition'
+                            : 'py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
+                    }
+                };
+
+                on('ig-ratio-916', 'click', () => {
+                    state.igShare.ratio = '9:16';
+                    updateRatioButtons();
+                    renderIGCanvas();
+                });
+                on('ig-ratio-11', 'click', () => {
+                    state.igShare.ratio = '1:1';
+                    updateRatioButtons();
+                    renderIGCanvas();
+                });
+
+                on('ig-theme-picker', 'click', (e) => {
+                    const btn = e.target.closest('button[data-theme]');
+                    if (!btn) return;
+                    state.igShare.theme = btn.dataset.theme;
+                    document.querySelectorAll('#ig-theme-picker .ig-theme-btn').forEach(el => {
+                        el.classList.toggle('border-rose-500', el.dataset.theme === state.igShare.theme);
+                        el.classList.toggle('border-transparent', el.dataset.theme !== state.igShare.theme);
+                    });
+                    renderIGCanvas();
+                });
+
+                on('ig-toggle-reply', 'change', (e) => {
+                    state.igShare.showReply = e.target.checked;
+                    renderIGCanvas();
+                });
+                on('ig-toggle-tag', 'change', (e) => {
+                    state.igShare.showTag = e.target.checked;
+                    renderIGCanvas();
+                });
+                on('ig-toggle-watermark', 'change', (e) => {
+                    state.igShare.showWatermark = e.target.checked;
+                    renderIGCanvas();
+                });
+
+                on('btn-download-ig', 'click', () => {
+                    const canvas = $('ig-canvas');
+                    if (!canvas) return;
+                    const link = document.createElement('a');
+                    link.download = `匿名溪湖-IG分享-${Date.now()}.png`;
+                    link.href = canvas.toDataURL('image/png', 1.0);
+                    link.click();
+                    showToast('已開始下載高畫質分享圖片 📸', 'success');
+                });
+
+                on('btn-native-share-ig', 'click', async () => {
+                    const canvas = $('ig-canvas');
+                    if (!canvas) return;
+                    try {
+                        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                        if (!blob) throw new Error('無法產生圖片檔案');
+                        const file = new File([blob], 'anonymous-xihu-ig.png', { type: 'image/png' });
+                        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                            await navigator.share({
+                                files: [file],
+                                title: `${state.settings.siteName || '匿名溪湖'} 匿名提問`
+                            });
+                            return;
+                        }
+                    } catch (err) {
+                        if (err && err.name === 'AbortError') return;
+                    }
+                    showToast('此瀏覽器不支援直接呼叫 IG 分享，請改用「下載高畫質 PNG」再上傳喔！', 'info');
+                });
+            }
+
+            // 9. 啟動初始化（確保 DOM 就緒）
+            function boot() {
+                bindEvents();
+                renderAll();
+                initCloud();
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', boot);
+            } else {
+                boot();
+            }
+        })();
+    </script>
+</body>
+</html>
