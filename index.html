@@ -50,7 +50,7 @@
                         </button>
                         <button id="btn-open-admin" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/40 hover:bg-slate-900/60 active:scale-95 transition text-xs font-bold backdrop-blur-md border border-white/20">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/></svg>
-                            <span>版主後台</span>
+                            <span id="btn-open-admin-label">版主後台</span>
                         </button>
                     </div>
                 </div>
@@ -181,9 +181,9 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
                         <h1 class="text-base font-extrabold text-slate-800 leading-tight truncate">版主管理後台</h1>
-                        <span id="storage-mode-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 shrink-0">連線雲端中...</span>
+                        <span id="storage-mode-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">🛡️ 官方帳號防護中</span>
                     </div>
-                    <p id="admin-header-sitename" class="text-[11px] text-slate-500 font-medium truncate">匿名溪湖</p>
+                    <p id="admin-header-meta" class="text-[11px] text-slate-500 font-medium truncate">匿名溪湖</p>
                 </div>
 
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -204,6 +204,14 @@
         </header>
 
         <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+            <!-- 後台權限診斷列（若 Firestore 規則 UID 未設定正確時提示） -->
+            <div id="admin-error-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 shadow-sm animate-pop-in">
+                <p class="text-xs font-extrabold text-amber-800">⚠️ 偵測到後台讀取權限受阻（permission-denied）</p>
+                <p class="text-xs text-amber-900/90 mt-1 leading-relaxed">
+                    請確認你已將目前版主帳號的 UID：<code id="admin-uid-display" class="px-1.5 py-0.5 rounded bg-amber-100 font-bold select-all"></code> 貼入 Firebase Console → Firestore Database → 規則 (Rules) 中並點擊「發佈」。
+                </p>
+            </div>
+
             <!-- 數據總覽卡片 -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
@@ -231,7 +239,7 @@
                     <span id="admin-unread-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500 text-white">0</span>
                 </button>
                 <button id="tab-admin-settings" type="button" class="py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
-                    <span>⚙️ 版主與密碼設定</span>
+                    <span>⚙️ 版主與帳號安全</span>
                 </button>
             </div>
 
@@ -276,7 +284,7 @@
                 </div>
             </section>
 
-            <!-- 後台分頁二：版主與密碼設定 -->
+            <!-- 後台分頁二：版主與帳號安全 -->
             <section id="panel-admin-settings" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
                 <!-- 基本資料表單 -->
                 <form id="settings-form" class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
@@ -318,51 +326,62 @@
                     </button>
                 </form>
 
-                <!-- 獨立修改密碼表單 -->
+                <!-- Firebase 官方帳號密碼變更表單 -->
                 <form id="password-form" class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
                     <h2 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
-                        <span>🔒 修改後台登入密碼</span>
+                        <span>🛡️ 修改版主帳號密碼</span>
                     </h2>
-                    <p class="text-xs text-slate-500 leading-relaxed">密碼將直接同步儲存至雲端設定，變更後下次登入需使用新密碼。</p>
-
-                    <div>
-                        <label for="pwd-current" class="block text-xs font-bold text-slate-500 mb-1">目前密碼</label>
-                        <input id="pwd-current" type="password" required placeholder="請輸入目前密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400">
+                    <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-[11px] text-emerald-800 space-y-1">
+                        <p class="font-extrabold">已啟用 Google Firebase 伺服器級密碼防護</p>
+                        <p>目前登入帳號：<span id="settings-admin-email" class="font-bold"></span></p>
+                        <p class="break-all">版主專屬 UID：<code id="settings-admin-uid" class="px-1 py-0.5 rounded bg-emerald-100 font-bold select-all"></code></p>
                     </div>
 
                     <div>
-                        <label for="pwd-new" class="block text-xs font-bold text-slate-500 mb-1">新密碼（至少 4 碼）</label>
-                        <input id="pwd-new" type="password" required minlength="4" placeholder="請輸入新密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400">
+                        <label for="pwd-current" class="block text-xs font-bold text-slate-500 mb-1">目前密碼</label>
+                        <input id="pwd-current" type="password" required placeholder="請輸入目前的 Firebase 帳號密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400">
+                    </div>
+
+                    <div>
+                        <label for="pwd-new" class="block text-xs font-bold text-slate-500 mb-1">新密碼（至少 6 碼）</label>
+                        <input id="pwd-new" type="password" required minlength="6" placeholder="請輸入新密碼（至少 6 個字元）" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400">
                     </div>
 
                     <div>
                         <label for="pwd-confirm" class="block text-xs font-bold text-slate-500 mb-1">確認新密碼</label>
-                        <input id="pwd-confirm" type="password" required minlength="4" placeholder="再次輸入新密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400">
+                        <input id="pwd-confirm" type="password" required minlength="6" placeholder="再次輸入新密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400">
                     </div>
 
                     <p id="pwd-error-msg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl"></p>
 
-                    <button type="submit" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition active:scale-[0.99]">
-                        更新後台密碼
+                    <button id="btn-update-pwd" type="submit" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition active:scale-[0.99]">
+                        更新 Firebase 登入密碼
                     </button>
                 </form>
             </section>
         </main>
     </div>
 
-    <!-- ==================== 彈窗 1：版主登入驗證 ==================== -->
+    <!-- ==================== 彈窗 1：版主官方帳號登入 ==================== -->
     <div id="modal-admin-login" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl animate-pop-in space-y-4">
             <div class="flex items-center justify-between">
-                <h2 class="text-lg font-extrabold text-slate-800">🔐 版主後台登入</h2>
+                <h2 class="text-lg font-extrabold text-slate-800">🛡️ 版主後台登入</h2>
                 <button id="btn-close-login" type="button" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">✕</button>
             </div>
-            <p class="text-xs text-slate-500">請輸入管理密碼以檢視匿名投稿、管理精選與產生 IG 分享圖。（預設密碼：<code class="px-1.5 py-0.5 rounded bg-slate-100 text-rose-600 font-bold">admin1234</code>）</p>
+            <p class="text-xs text-slate-500 leading-relaxed">使用你在 Firebase Console 建立的專屬版主 Email 與密碼登入，密碼由 Google 伺服器加密驗證，不會存在網頁程式碼中。</p>
             <form id="admin-login-form" class="space-y-3">
-                <input id="admin-password-input" type="password" required placeholder="請輸入版主密碼" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400 focus:ring-4 focus:ring-rose-100">
-                <p id="admin-login-error" class="hidden text-xs font-bold text-rose-600">密碼不正確，請重新輸入。</p>
-                <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-indigo-600 text-white text-sm font-extrabold shadow-md active:scale-[0.99] transition">
-                    登入後台
+                <div>
+                    <label for="admin-email-input" class="block text-xs font-bold text-slate-500 mb-1">版主 Email</label>
+                    <input id="admin-email-input" type="email" required autocomplete="username" placeholder="example@gmail.com" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400 focus:ring-4 focus:ring-rose-100">
+                </div>
+                <div>
+                    <label for="admin-password-input" class="block text-xs font-bold text-slate-500 mb-1">版主密碼</label>
+                    <input id="admin-password-input" type="password" required autocomplete="current-password" placeholder="請輸入密碼" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400 focus:ring-4 focus:ring-rose-100">
+                </div>
+                <p id="admin-login-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl leading-relaxed"></p>
+                <button id="btn-login-submit" type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-indigo-600 text-white text-sm font-extrabold shadow-md active:scale-[0.99] transition">
+                    安全登入後台
                 </button>
             </form>
         </div>
@@ -478,10 +497,19 @@
         </div>
     </div>
 
-    <!-- ==================== 核心腳本（純雲端即時同步 + 連線診斷 + 單次共鳴防重 + IG 圖片生成） ==================== -->
+    <!-- ==================== 核心腳本（Firebase 官方帳號防護 + 嚴格最小權限查詢 + IG 卡片生成） ==================== -->
     <script type="module">
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getAuth,
+            signInAnonymously,
+            signInWithEmailAndPassword,
+            signOut,
+            onAuthStateChanged,
+            updatePassword,
+            reauthenticateWithCredential,
+            EmailAuthProvider
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import {
             getFirestore,
             doc,
@@ -489,16 +517,17 @@
             updateDoc,
             deleteDoc,
             onSnapshot,
-            collection
+            collection,
+            query,
+            where
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         (function () {
             'use strict';
 
-            // 1. 常數與預設資料（使用固定 appId，確保預覽與 GitHub Pages 共用同一份雲端資料）
+            // 1. 常數與預設資料（不含任何密碼，密碼完全交由 Google Firebase Auth 伺服器管理）
             const appId = 'anonymous-xihu-prod';
 
-            // 專屬 Firebase 雲端資料庫設定 (xihu-c0cd4)
             const CUSTOM_FIREBASE_CONFIG = {
                 apiKey: "AIzaSyBtwXUf7mZOarAA-I2G551SFGUbnGF26u4",
                 authDomain: "xihu-c0cd4.firebaseapp.com",
@@ -514,8 +543,7 @@
                 igHandle: '@anonymous_xihu',
                 avatar: '🌊',
                 bio: '說出你不敢說的心裡話，完全匿名・安心樹洞',
-                isOpen: true,
-                adminPassword: 'admin1234'
+                isOpen: true
             };
 
             const RANDOM_PROMPTS = [
@@ -608,15 +636,20 @@
             let db = null;
             let auth = null;
             let currentUser = null;
+            let unsubAuth = null;
             let unsubSettings = null;
             let unsubQuestions = null;
             let unsubLikes = null;
+            let pendingOpenAdminAfterLogin = false;
 
             const state = {
                 view: 'frontend',
                 frontTab: 'submit',
                 adminTab: 'inbox',
                 isAdminAuthed: false,
+                adminEmail: '',
+                adminUid: '',
+                adminPermissionError: false,
                 storageMode: 'connecting',
                 lastError: null,
                 selectedTag: '心情樹洞',
@@ -722,7 +755,7 @@
                 }
             }
 
-            // 4. 雲端初始化與即時監聽
+            // 4. 雲端診斷與即時監聽（區分一般訪客與官方版主帳號）
             function getDiagnosticInfo(err) {
                 const code = err?.code || 'unknown';
                 const rawMsg = err?.message || String(err || '');
@@ -730,13 +763,13 @@
                 if (code === 'auth/configuration-not-found' || code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') {
                     return {
                         code,
-                        hint: '請前往 Firebase Console → 建構 → Authentication → 點擊「開始使用」→ 在 Sign-in method 啟用「匿名 (Anonymous)」登入並儲存。'
+                        hint: '請前往 Firebase Console → 建構 → Authentication → Sign-in method，同時啟用「匿名 (Anonymous)」與「電子郵件/密碼 (Email/Password)」登入方式。'
                     };
                 }
                 if (code === 'permission-denied') {
                     return {
                         code,
-                        hint: 'Firestore 資料庫安全規則阻擋了存取！請前往 Firebase Console → Firestore Database →「規則 (Rules)」貼上允許 request.auth != null 的規則並點擊「發佈」。'
+                        hint: 'Firestore 安全規則阻擋了存取！請確認已將《安全性升級指南》中的嚴格版 Rules（含你的版主 UID）貼入 Firestore 規則並點擊「發佈」。'
                     };
                 }
                 if (code === 'not-found' || code === 'failed-precondition' || rawMsg.includes('does not exist')) {
@@ -748,33 +781,163 @@
                 if (code === 'auth/unauthorized-domain') {
                     return {
                         code,
-                        hint: '目前網址網域尚未加入 Firebase 授權名單，請至 Authentication → Settings → Authorized domains 新增此網域。'
+                        hint: '目前網域尚未加入 Firebase 授權名單，請至 Authentication → Settings → Authorized domains 新增此網域。'
                     };
                 }
                 if (code === 'auth/network-request-failed' || code === 'unavailable') {
                     return {
                         code,
-                        hint: '無法連線至 Firebase 伺服器，請檢查網路連線或確認瀏覽器未封鎖 googleapis.com 連線。'
+                        hint: '無法連線至 Firebase 伺服器，請檢查網路連線或確認瀏覽器未封鎖 googleapis.com。'
                     };
                 }
                 return {
                     code,
-                    hint: `連線發生錯誤（${rawMsg}）。請確認 Firebase Console 已開啟 Authentication 匿名登入並建立 Firestore Database。`
+                    hint: `連線發生錯誤（${rawMsg}）。請確認 Firebase Console 已開啟 Authentication 與 Firestore Database。`
                 };
+            }
+
+            function getAuthLoginErrorMessage(err) {
+                const code = err?.code || '';
+                if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+                    return 'Email 或密碼不正確，請確認已在 Firebase Console 建立該版主帳號。';
+                }
+                if (code === 'auth/invalid-email') {
+                    return 'Email 格式不正確，請重新輸入。';
+                }
+                if (code === 'auth/operation-not-allowed') {
+                    return '尚未在 Firebase Console 啟用「電子郵件/密碼 (Email/Password)」登入方式。';
+                }
+                if (code === 'auth/too-many-requests') {
+                    return '嘗試登入失敗次數過多，帳戶暫時鎖定，請稍後再試。';
+                }
+                if (code === 'auth/weak-password') {
+                    return '新密碼強度不足，請至少輸入 6 個字元。';
+                }
+                return `驗證失敗（${code || err?.message || '未知錯誤'}）`;
             }
 
             function renderErrorBanner() {
                 const banner = $('cloud-error-banner');
                 const codeEl = $('cloud-error-code');
                 const hintEl = $('cloud-error-hint');
-                if (!banner || !codeEl || !hintEl) return;
+                if (banner && codeEl && hintEl) {
+                    if (state.storageMode === 'error' && state.lastError) {
+                        codeEl.textContent = state.lastError.code;
+                        hintEl.textContent = state.lastError.hint;
+                        banner.classList.remove('hidden');
+                    } else {
+                        banner.classList.add('hidden');
+                    }
+                }
 
-                if (state.storageMode === 'error' && state.lastError) {
-                    codeEl.textContent = state.lastError.code;
-                    hintEl.textContent = state.lastError.hint;
-                    banner.classList.remove('hidden');
+                const adminBanner = $('admin-error-banner');
+                const adminUidEl = $('admin-uid-display');
+                if (adminBanner && adminUidEl) {
+                    adminUidEl.textContent = state.adminUid || '';
+                    adminBanner.classList.toggle('hidden', !state.adminPermissionError);
+                }
+            }
+
+            function clearFirestoreListeners() {
+                if (unsubSettings) { unsubSettings(); unsubSettings = null; }
+                if (unsubQuestions) { unsubQuestions(); unsubQuestions = null; }
+                if (unsubLikes) { unsubLikes(); unsubLikes = null; }
+            }
+
+            function subscribeCloudData(user) {
+                clearFirestoreListeners();
+
+                const isAdmin = !user.isAnonymous && Boolean(user.email);
+                state.isAdminAuthed = isAdmin;
+                state.adminEmail = isAdmin ? (user.email || '') : '';
+                state.adminUid = isAdmin ? (user.uid || '') : '';
+                state.adminPermissionError = false;
+                state.storageMode = 'cloud';
+                state.lastError = null;
+                renderSyncBadge();
+                renderErrorBanner();
+
+                // 1. 監聽公開網站設定（不包含密碼）
+                const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'siteConfig');
+                unsubSettings = onSnapshot(
+                    settingsRef,
+                    (snap) => {
+                        if (snap.exists()) {
+                            const data = snap.data();
+                            state.settings = {
+                                siteName: data.siteName || DEFAULT_SETTINGS.siteName,
+                                igHandle: data.igHandle || DEFAULT_SETTINGS.igHandle,
+                                avatar: data.avatar || DEFAULT_SETTINGS.avatar,
+                                bio: data.bio ?? DEFAULT_SETTINGS.bio,
+                                isOpen: data.isOpen !== false
+                            };
+                        } else {
+                            state.settings = { ...DEFAULT_SETTINGS };
+                        }
+                        renderAll();
+                    },
+                    (err) => {
+                        console.warn('監聽網站設定失敗:', err);
+                        handleCloudError(err);
+                    }
+                );
+
+                // 2. 最小權限監聽提問：版主可讀全部，一般訪客僅查詢「已精選」提問
+                const questionsCol = collection(db, 'artifacts', appId, 'public', 'data', 'questions');
+                const questionsQuery = isAdmin
+                    ? questionsCol
+                    : query(questionsCol, where('isFeatured', '==', true));
+
+                unsubQuestions = onSnapshot(
+                    questionsQuery,
+                    (snapshot) => {
+                        const items = [];
+                        snapshot.forEach((docSnap) => {
+                            items.push(normalizeQuestion(docSnap.data(), docSnap.id));
+                        });
+                        items.sort((a, b) => b.createdAt - a.createdAt);
+                        state.submissions = items;
+                        state.storageMode = 'cloud';
+                        state.adminPermissionError = false;
+                        state.lastError = null;
+                        renderErrorBanner();
+                        renderAll();
+                    },
+                    (err) => {
+                        console.warn('監聽提問列表失敗:', err);
+                        if (isAdmin && err?.code === 'permission-denied') {
+                            state.adminPermissionError = true;
+                            renderErrorBanner();
+                            showToast('版主帳號 UID 尚未加入 Firestore 安全規則，請查看黃色提示', 'error');
+                        } else {
+                            handleCloudError(err);
+                        }
+                    }
+                );
+
+                // 3. 監聽訪客個人共鳴紀錄（防重複點擊）
+                const likesRef = doc(db, 'artifacts', appId, 'users', user.uid, 'preferences', 'likes');
+                unsubLikes = onSnapshot(
+                    likesRef,
+                    (snap) => {
+                        if (snap.exists() && Array.isArray(snap.data().ids)) {
+                            state.likedIds = new Set(snap.data().ids);
+                        } else {
+                            state.likedIds = new Set();
+                        }
+                        renderFrontend();
+                    },
+                    (err) => {
+                        console.warn('監聽共鳴紀錄失敗:', err);
+                    }
+                );
+
+                if (isAdmin && pendingOpenAdminAfterLogin) {
+                    pendingOpenAdminAfterLogin = false;
+                    populateSettingsForm();
+                    switchView('admin');
                 } else {
-                    banner.classList.add('hidden');
+                    renderAll();
                 }
             }
 
@@ -785,79 +948,29 @@
                     renderSyncBadge();
                     renderErrorBanner();
 
-                    if (unsubSettings) { unsubSettings(); unsubSettings = null; }
-                    if (unsubQuestions) { unsubQuestions(); unsubQuestions = null; }
-                    if (unsubLikes) { unsubLikes(); unsubLikes = null; }
-
                     const app = getApps().length > 0 ? getApps()[0] : initializeApp(CUSTOM_FIREBASE_CONFIG);
                     db = getFirestore(app);
                     auth = getAuth(app);
 
-                    const cred = await signInAnonymously(auth);
-                    currentUser = cred.user;
-                    if (!currentUser) throw new Error('雲端身分驗證失敗');
+                    if (unsubAuth) { unsubAuth(); unsubAuth = null; }
 
-                    state.storageMode = 'cloud';
-                    state.lastError = null;
-                    renderSyncBadge();
-                    renderErrorBanner();
-
-                    // 監聽網站設定與版主密碼
-                    const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'siteConfig');
-                    unsubSettings = onSnapshot(
-                        settingsRef,
-                        (snap) => {
-                            if (snap.exists()) {
-                                state.settings = { ...DEFAULT_SETTINGS, ...snap.data() };
-                            } else {
-                                state.settings = { ...DEFAULT_SETTINGS };
+                    unsubAuth = onAuthStateChanged(auth, async (user) => {
+                        if (!user) {
+                            currentUser = null;
+                            state.isAdminAuthed = false;
+                            state.adminEmail = '';
+                            state.adminUid = '';
+                            try {
+                                await signInAnonymously(auth);
+                            } catch (err) {
+                                console.warn('匿名訪客連線失敗:', err);
+                                handleCloudError(err);
                             }
-                            renderAll();
-                        },
-                        (err) => {
-                            console.warn('監聽網站設定失敗:', err);
-                            handleCloudError(err);
+                            return;
                         }
-                    );
-
-                    // 監聽所有匿名提問
-                    const questionsCol = collection(db, 'artifacts', appId, 'public', 'data', 'questions');
-                    unsubQuestions = onSnapshot(
-                        questionsCol,
-                        (snapshot) => {
-                            const items = [];
-                            snapshot.forEach((docSnap) => {
-                                items.push(normalizeQuestion(docSnap.data(), docSnap.id));
-                            });
-                            items.sort((a, b) => b.createdAt - a.createdAt);
-                            state.submissions = items;
-                            state.storageMode = 'cloud';
-                            state.lastError = null;
-                            renderErrorBanner();
-                            renderAll();
-                        },
-                        (err) => {
-                            console.warn('監聽提問列表失敗:', err);
-                            handleCloudError(err);
-                        }
-                    );
-
-                    // 監聽訪客個人共鳴紀錄（防重複點擊）
-                    const likesRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'preferences', 'likes');
-                    unsubLikes = onSnapshot(
-                        likesRef,
-                        (snap) => {
-                            if (snap.exists() && Array.isArray(snap.data().ids)) {
-                                state.likedIds = new Set(snap.data().ids);
-                            } else {
-                                state.likedIds = new Set();
-                            }
-                            renderFrontend();
-                        },
-                        (err) => {
-                            console.warn('監聽共鳴紀錄失敗:', err);
-                        }
-                    );
+                        currentUser = user;
+                        subscribeCloudData(user);
+                    });
                 } catch (err) {
                     console.warn('雲端初始化失敗:', err);
                     handleCloudError(err);
@@ -913,7 +1026,13 @@
                     return true;
                 } catch (err) {
                     console.warn('更新提問失敗:', err);
-                    handleCloudError(err);
+                    if (err?.code === 'permission-denied') {
+                        state.adminPermissionError = true;
+                        renderErrorBanner();
+                        showToast('權限不足：請確認版主 UID 已寫入 Firestore 安全規則', 'error');
+                    } else {
+                        handleCloudError(err);
+                    }
                     return false;
                 }
             }
@@ -944,7 +1063,13 @@
                     return true;
                 } catch (err) {
                     console.warn('儲存設定失敗:', err);
-                    handleCloudError(err);
+                    if (err?.code === 'permission-denied') {
+                        state.adminPermissionError = true;
+                        renderErrorBanner();
+                        showToast('權限不足：請確認版主 UID 已寫入 Firestore 安全規則', 'error');
+                    } else {
+                        handleCloudError(err);
+                    }
                     return false;
                 }
             }
@@ -981,13 +1106,17 @@
                 const dot = $('front-sync-dot');
                 const txt = $('front-sync-text');
                 const adminBadge = $('storage-mode-badge');
+                const adminBtnLabel = $('btn-open-admin-label');
+                if (adminBtnLabel) {
+                    adminBtnLabel.textContent = state.isAdminAuthed ? '進入後台' : '版主後台';
+                }
                 if (!dot || !txt || !adminBadge) return;
 
                 if (state.storageMode === 'cloud') {
                     dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-                    txt.textContent = '雲端同步中';
+                    txt.textContent = state.isAdminAuthed ? '雲端同步中（版主已登入）' : '雲端同步中';
                     adminBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0';
-                    adminBadge.textContent = '雲端同步中';
+                    adminBadge.textContent = '🛡️ 官方帳號防護中';
                 } else if (state.storageMode === 'error') {
                     dot.className = 'w-2 h-2 rounded-full bg-rose-400';
                     txt.textContent = '雲端連線異常（點此重試）';
@@ -1086,7 +1215,11 @@
             }
 
             function renderAdmin() {
-                if ($('admin-header-sitename')) $('admin-header-sitename').textContent = state.settings.siteName || '匿名溪湖';
+                if ($('admin-header-meta')) {
+                    $('admin-header-meta').textContent = `${state.settings.siteName || '匿名溪湖'} • ${state.adminEmail}`;
+                }
+                if ($('settings-admin-email')) $('settings-admin-email').textContent = state.adminEmail || '-';
+                if ($('settings-admin-uid')) $('settings-admin-uid').textContent = state.adminUid || '-';
 
                 const total = state.submissions.length;
                 const unread = state.submissions.filter(i => !i.isRead).length;
@@ -1206,6 +1339,8 @@
                 renderFrontend();
                 if (state.isAdminAuthed) {
                     renderAdmin();
+                } else if (state.view === 'admin') {
+                    switchView('frontend');
                 }
             }
 
@@ -1259,7 +1394,6 @@
                 if (!ctx) return;
                 const theme = IG_THEMES[state.igShare.theme] || IG_THEMES.sunset;
 
-                // 背景漸層
                 const grad = ctx.createLinearGradient(0, 0, W, H);
                 grad.addColorStop(0, theme.bg[0]);
                 grad.addColorStop(0.55, theme.bg[1]);
@@ -1267,7 +1401,6 @@
                 ctx.fillStyle = grad;
                 ctx.fillRect(0, 0, W, H);
 
-                // 柔光裝飾圓
                 ctx.save();
                 ctx.globalAlpha = 0.14;
                 ctx.fillStyle = '#FFFFFF';
@@ -1279,7 +1412,6 @@
                 ctx.fill();
                 ctx.restore();
 
-                // 卡片尺寸與文字排版計算
                 const cardW = 900;
                 const cardX = (W - cardW) / 2;
                 const padX = 64;
@@ -1304,7 +1436,6 @@
                 const cardH = Math.min(H - 280, headerH + tagH + qBlockH + replyBlockH + 110);
                 const cardY = (H - cardH) / 2;
 
-                // 卡片陰影與主體
                 ctx.save();
                 ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
                 ctx.shadowBlur = 48;
@@ -1319,7 +1450,6 @@
                 ctx.strokeStyle = theme.cardBorder;
                 ctx.stroke();
 
-                // 卡片頂部漸層標題條
                 ctx.save();
                 drawRoundedRect(ctx, cardX, cardY, cardW, headerH, 48);
                 ctx.clip();
@@ -1342,7 +1472,6 @@
 
                 let cursorY = cardY + headerH + 30;
 
-                // 分類標籤膠囊
                 if (state.igShare.showTag) {
                     const tagText = `#${item.tag || '心情樹洞'}`;
                     ctx.font = '700 28px "Noto Sans TC", "Inter", sans-serif';
@@ -1357,7 +1486,6 @@
                     cursorY += tagH;
                 }
 
-                // 提問內文
                 ctx.fillStyle = theme.questionText;
                 ctx.font = '700 42px "Noto Sans TC", "Inter", sans-serif';
                 ctx.textAlign = 'left';
@@ -1367,7 +1495,6 @@
                     cursorY += qLineHeight;
                 }
 
-                // 版主回覆區塊
                 if (showReply) {
                     cursorY += 28;
                     const rBoxH = rLines.length * rLineHeight + 76;
@@ -1388,7 +1515,6 @@
                     }
                 }
 
-                // 底部浮水印
                 if (state.igShare.showWatermark) {
                     ctx.fillStyle = theme.watermarkText;
                     ctx.font = '700 30px "Inter", "Noto Sans TC", sans-serif';
@@ -1410,13 +1536,11 @@
 
             // 8. 綁定所有事件
             function bindEvents() {
-                // 重試雲端連線按鈕
                 on('btn-retry-cloud', 'click', () => initCloud());
                 on('front-sync-badge', 'click', () => {
                     if (state.storageMode === 'error') initCloud();
                 });
 
-                // 前台分頁切換
                 on('tab-front-submit', 'click', () => {
                     state.frontTab = 'submit';
                     renderFrontend();
@@ -1426,11 +1550,9 @@
                     renderFrontend();
                 });
 
-                // 複製投稿連結
                 on('btn-copy-link-front', 'click', () => copyTextToClipboard(window.location.href));
                 on('btn-copy-link-admin', 'click', () => copyTextToClipboard(window.location.href));
 
-                // 標籤選擇
                 on('tag-selector', 'click', (e) => {
                     const btn = e.target.closest('button[data-tag]');
                     if (!btn) return;
@@ -1443,7 +1565,6 @@
                     });
                 });
 
-                // 字數計算與隨機提問
                 const inputEl = $('question-input');
                 const charCountEl = $('char-count');
                 if (inputEl && charCountEl) {
@@ -1459,7 +1580,6 @@
                     inputEl.focus();
                 });
 
-                // 送出匿名投稿
                 on('submission-form', 'submit', async (e) => {
                     e.preventDefault();
                     const text = (inputEl?.value || '').trim();
@@ -1482,7 +1602,6 @@
                     inputEl?.focus();
                 });
 
-                // 精選問答牆：共鳴按鈕（每則限點一次，雲端防重複）
                 on('featured-list', 'click', async (e) => {
                     const btn = e.target.closest('button[data-action="like"]');
                     if (!btn) return;
@@ -1497,40 +1616,69 @@
                     if (ok) showToast('已送出共鳴 ❤️', 'success');
                 });
 
-                // 版主登入彈窗
+                // 版主登入彈窗（Firebase 官方 Email / 密碼驗證）
                 on('btn-open-admin', 'click', () => {
                     if (state.isAdminAuthed) {
+                        populateSettingsForm();
                         switchView('admin');
                         return;
                     }
                     $('admin-login-error')?.classList.add('hidden');
                     if ($('admin-password-input')) $('admin-password-input').value = '';
                     $('modal-admin-login')?.classList.remove('hidden');
-                    setTimeout(() => $('admin-password-input')?.focus(), 50);
+                    setTimeout(() => $('admin-email-input')?.focus(), 50);
                 });
 
                 on('btn-close-login', 'click', () => $('modal-admin-login')?.classList.add('hidden'));
 
-                on('admin-login-form', 'submit', (e) => {
+                on('admin-login-form', 'submit', async (e) => {
                     e.preventDefault();
-                    const entered = $('admin-password-input')?.value || '';
-                    if (entered === state.settings.adminPassword) {
-                        state.isAdminAuthed = true;
+                    const email = ($('admin-email-input')?.value || '').trim();
+                    const password = $('admin-password-input')?.value || '';
+                    const errEl = $('admin-login-error');
+                    const submitBtn = $('btn-login-submit');
+
+                    if (!auth) {
+                        showToast('Firebase 尚未完成初始化，請稍後再試', 'error');
+                        return;
+                    }
+
+                    errEl?.classList.add('hidden');
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.textContent = 'Google 伺服器驗證中...';
+                    }
+
+                    try {
+                        pendingOpenAdminAfterLogin = true;
+                        await signInWithEmailAndPassword(auth, email, password);
                         $('modal-admin-login')?.classList.add('hidden');
-                        populateSettingsForm();
-                        switchView('admin');
-                        showToast('歡迎回到匿名溪湖版主後台 ✨', 'success');
-                    } else {
-                        $('admin-login-error')?.classList.remove('hidden');
+                        showToast('已透過 Google Firebase 安全驗證登入後台 🛡️', 'success');
+                    } catch (err) {
+                        pendingOpenAdminAfterLogin = false;
+                        if (errEl) {
+                            errEl.textContent = getAuthLoginErrorMessage(err);
+                            errEl.classList.remove('hidden');
+                        }
+                    } finally {
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = '安全登入後台';
+                        }
                     }
                 });
 
                 // 後台頂部按鈕與分頁
                 on('btn-back-front', 'click', () => switchView('frontend'));
-                on('btn-admin-logout', 'click', () => {
-                    state.isAdminAuthed = false;
-                    switchView('frontend');
-                    showToast('已登出版主後台', 'info');
+                on('btn-admin-logout', 'click', async () => {
+                    try {
+                        await signOut(auth);
+                        switchView('frontend');
+                        showToast('已安全登出版主帳號', 'info');
+                    } catch (err) {
+                        console.warn('登出失敗:', err);
+                        showToast('登出發生錯誤，請重新整理頁面', 'error');
+                    }
                 });
                 on('tab-admin-inbox', 'click', () => {
                     state.adminTab = 'inbox';
@@ -1542,7 +1690,6 @@
                     renderAdmin();
                 });
 
-                // 搜尋與篩選
                 on('admin-search-input', 'input', (e) => {
                     state.searchQuery = e.target.value;
                     renderAdmin();
@@ -1556,7 +1703,6 @@
                     renderAdmin();
                 });
 
-                // 新增測試提問與重新同步
                 on('btn-add-test-q', 'click', async () => {
                     const tags = ['心情樹洞', '校園日常', '感情煩惱', '純粹想問', '偷偷告白', '在地大小事'];
                     const randomTag = tags[Math.floor(Math.random() * tags.length)];
@@ -1571,7 +1717,6 @@
                     if (state.storageMode === 'error') initCloud();
                 });
 
-                // 收件匣卡片操作（事件委派）
                 on('admin-inbox-list', 'click', async (e) => {
                     const btn = e.target.closest('button[data-action]');
                     if (!btn) return;
@@ -1604,7 +1749,6 @@
                     }
                 });
 
-                // 回覆彈窗
                 const closeReplyModal = () => $('modal-reply')?.classList.add('hidden');
                 on('btn-close-reply', 'click', closeReplyModal);
                 on('btn-cancel-reply', 'click', closeReplyModal);
@@ -1623,7 +1767,6 @@
                     }
                 });
 
-                // 刪除確認彈窗
                 on('btn-cancel-delete', 'click', () => {
                     state.activeDeleteId = null;
                     $('modal-delete')?.classList.add('hidden');
@@ -1651,24 +1794,22 @@
                     if (ok) showToast('網站基本資料已同步儲存至雲端 ✨', 'success');
                 });
 
-                // 修改密碼表單
+                // 修改 Firebase 官方帳號密碼表單
                 on('password-form', 'submit', async (e) => {
                     e.preventDefault();
                     const cur = $('pwd-current')?.value || '';
                     const next = $('pwd-new')?.value || '';
                     const confirmPwd = $('pwd-confirm')?.value || '';
                     const errEl = $('pwd-error-msg');
+                    const btn = $('btn-update-pwd');
 
-                    if (cur !== state.settings.adminPassword) {
-                        if (errEl) {
-                            errEl.textContent = '目前密碼不正確，請重新確認。';
-                            errEl.classList.remove('hidden');
-                        }
+                    if (!currentUser || currentUser.isAnonymous || !currentUser.email) {
+                        showToast('請先以版主帳號登入', 'error');
                         return;
                     }
-                    if (next.length < 4) {
+                    if (next.length < 6) {
                         if (errEl) {
-                            errEl.textContent = '新密碼長度至少需 4 碼。';
+                            errEl.textContent = 'Google Firebase 要求新密碼長度至少需 6 碼。';
                             errEl.classList.remove('hidden');
                         }
                         return;
@@ -1682,12 +1823,29 @@
                     }
 
                     errEl?.classList.add('hidden');
-                    const ok = await saveSettings({ adminPassword: next });
-                    if (ok) {
+                    if (btn) {
+                        btn.disabled = true;
+                        btn.textContent = '驗證並更新中...';
+                    }
+
+                    try {
+                        const cred = EmailAuthProvider.credential(currentUser.email, cur);
+                        await reauthenticateWithCredential(currentUser, cred);
+                        await updatePassword(currentUser, next);
                         if ($('pwd-current')) $('pwd-current').value = '';
                         if ($('pwd-new')) $('pwd-new').value = '';
                         if ($('pwd-confirm')) $('pwd-confirm').value = '';
-                        showToast('後台登入密碼已更新至雲端！下次登入請使用新密碼 🔒', 'success');
+                        showToast('Firebase 登入密碼已安全更新 🔒', 'success');
+                    } catch (err) {
+                        if (errEl) {
+                            errEl.textContent = getAuthLoginErrorMessage(err);
+                            errEl.classList.remove('hidden');
+                        }
+                    } finally {
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.textContent = '更新 Firebase 登入密碼';
+                        }
                     }
                 });
 
@@ -1774,7 +1932,7 @@
                 });
             }
 
-            // 9. 啟動初始化（確保 DOM 就緒）
+            // 9. 啟動初始化
             function boot() {
                 bindEvents();
                 renderAll();
