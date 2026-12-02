@@ -22,6 +22,11 @@
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* 防止超長無空白英文、網址或重複標點撐爆網頁卡片 */
+        .break-anywhere {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen antialiased selection:bg-rose-200 selection:text-rose-900">
@@ -77,7 +82,7 @@
                 <div class="flex items-start justify-between gap-3">
                     <div class="space-y-1">
                         <p class="text-xs font-extrabold text-rose-700 flex items-center gap-1.5">
-                            <span>⚠️ Firebase 雲端連線診斷</span>
+                            <span>⚠️雲端連線診斷</span>
                             <code id="cloud-error-code" class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px]"></code>
                         </p>
                         <p id="cloud-error-hint" class="text-xs text-rose-800/90 leading-relaxed"></p>
@@ -270,6 +275,9 @@
                         <button id="btn-add-test-q" type="button" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-bold transition whitespace-nowrap">
                             + 測試提問
                         </button>
+                        <button id="btn-add-long-test-q" type="button" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-bold transition whitespace-nowrap">
+                            + 長文輪播測試
+                        </button>
                     </div>
                 </div>
 
@@ -369,7 +377,7 @@
                 <h2 class="text-lg font-extrabold text-slate-800">🛡️ 版主後台登入</h2>
                 <button id="btn-close-login" type="button" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">✕</button>
             </div>
-            <p class="text-xs text-slate-500 leading-relaxed">Email與密碼登入</p>
+            <p class="text-xs text-slate-500 leading-relaxed">Email 與密碼登入。</p>
             <form id="admin-login-form" class="space-y-3">
                 <div>
                     <label for="admin-email-input" class="block text-xs font-bold text-slate-500 mb-1">版主 Email</label>
@@ -394,7 +402,7 @@
                 <h2 class="text-base font-extrabold text-slate-800">💬 撰寫版主回覆</h2>
                 <button id="btn-close-reply" type="button" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">✕</button>
             </div>
-            <div id="reply-question-preview" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed max-h-32 overflow-y-auto"></div>
+            <div id="reply-question-preview" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed max-h-32 overflow-y-auto whitespace-pre-wrap break-anywhere"></div>
             <textarea id="reply-textarea" rows="4" placeholder="寫下你的公開回覆（也會同步顯示於精選問答牆與 IG 分享圖）..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400 resize-none"></textarea>
             <label class="flex items-center gap-2.5 text-xs font-bold text-slate-700 cursor-pointer select-none">
                 <input id="reply-feature-checkbox" type="checkbox" class="w-4 h-4 accent-amber-500 rounded">
@@ -422,34 +430,53 @@
         </div>
     </div>
 
-    <!-- ==================== 彈窗 4：Instagram 高畫質分享卡片生成器 ==================== -->
+    <!-- ==================== 彈窗 4：Instagram 高畫質分享卡片生成器（自動縮字 ＋ 超長自動分頁輪播） ==================== -->
     <div id="modal-ig-share" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl w-full max-w-3xl p-4 sm:p-6 shadow-2xl animate-pop-in my-auto">
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h2 class="text-base sm:text-lg font-extrabold text-slate-800">📸 Instagram 分享卡片生成器</h2>
-                    <p class="text-[11px] text-slate-500">即時高解析度渲染，下載後可直接發佈至 IG 限時動態或貼文</p>
+                    <p class="text-[11px] text-slate-500">自動縮字防破圖・超長提問自動切分為多張 IG 輪播圖</p>
                 </div>
                 <button id="btn-close-ig" type="button" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-                <!-- 左側：Canvas 預覽區 -->
-                <div class="md:col-span-6 flex items-center justify-center bg-slate-100 rounded-2xl p-3 border border-slate-200">
-                    <canvas id="ig-canvas" class="max-h-[58vh] w-auto max-w-full rounded-xl shadow-lg"></canvas>
+                <!-- 左側：Canvas 預覽區與輪播分頁導覽 -->
+                <div class="md:col-span-6 space-y-2.5">
+                    <div class="flex items-center justify-center bg-slate-100 rounded-2xl p-3 border border-slate-200">
+                        <canvas id="ig-canvas" class="max-h-[54vh] w-auto max-w-full rounded-xl shadow-lg"></canvas>
+                    </div>
+
+                    <!-- 多頁輪播切換列（超過 1 張時自動顯示） -->
+                    <div id="ig-carousel-nav" class="hidden bg-indigo-50/90 border border-indigo-200/80 rounded-2xl p-2.5 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <button id="btn-ig-prev" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-indigo-200 text-indigo-700 text-xs font-extrabold transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
+                                ◀ 上一張
+                            </button>
+                            <span id="ig-slide-counter" class="text-xs font-extrabold text-indigo-800">第 1 / 2 張</span>
+                            <button id="btn-ig-next" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-indigo-200 text-indigo-700 text-xs font-extrabold transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
+                                下一張 ▶
+                            </button>
+                        </div>
+                        <p id="ig-carousel-hint" class="text-[11px] text-center font-bold text-indigo-600/90">✨ 字數較多，已自動切分為多張輪播圖，完整顯示全文不破圖</p>
+                    </div>
                 </div>
 
                 <!-- 右側：樣式設定區 -->
                 <div class="md:col-span-6 space-y-4">
-                    <!-- 比例切換 -->
+                    <!-- 比例切換（支援 9:16、4:5、1:1） -->
                     <div>
                         <p class="text-xs font-extrabold text-slate-500 mb-2">版面比例</p>
-                        <div class="grid grid-cols-2 gap-2">
-                            <button id="ig-ratio-916" type="button" class="py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-rose-500 bg-rose-50 text-rose-600 transition">
-                                📱 9:16 限時動態
+                        <div class="grid grid-cols-3 gap-2">
+                            <button id="ig-ratio-916" type="button" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-rose-500 bg-rose-50 text-rose-600 transition">
+                                📱 9:16<span class="block text-[10px] font-bold opacity-80 mt-0.5">限時動態</span>
                             </button>
-                            <button id="ig-ratio-11" type="button" class="py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">
-                                🟦 1:1 正方形貼文
+                            <button id="ig-ratio-45" type="button" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">
+                                🖼️ 4:5<span class="block text-[10px] font-bold opacity-80 mt-0.5">直式貼文</span>
+                            </button>
+                            <button id="ig-ratio-11" type="button" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">
+                                🟦 1:1<span class="block text-[10px] font-bold opacity-80 mt-0.5">方形貼文</span>
                             </button>
                         </div>
                     </div>
@@ -484,12 +511,17 @@
                     </div>
 
                     <!-- 匯出與分享按鈕 -->
-                    <div class="flex flex-col sm:flex-row gap-2 pt-1">
-                        <button id="btn-download-ig" type="button" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-600 to-indigo-600 text-white text-xs sm:text-sm font-extrabold shadow-md active:scale-[0.99] transition">
-                            ⬇️ 下載高畫質 PNG
-                        </button>
-                        <button id="btn-native-share-ig" type="button" class="py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition active:scale-[0.99]">
-                            📤 系統分享至 IG
+                    <div class="space-y-2 pt-1">
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <button id="btn-download-ig" type="button" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-600 to-indigo-600 text-white text-xs sm:text-sm font-extrabold shadow-md active:scale-[0.99] transition">
+                                ⬇️ 下載高畫質 PNG
+                            </button>
+                            <button id="btn-native-share-ig" type="button" class="py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition active:scale-[0.99]">
+                                📤 系統分享至 IG
+                            </button>
+                        </div>
+                        <button id="btn-download-ig-current" type="button" class="hidden w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-[0.99]">
+                            ⬇️ 僅下載目前這一張
                         </button>
                     </div>
                 </div>
@@ -497,7 +529,7 @@
         </div>
     </div>
 
-    <!-- ==================== 核心腳本（Firebase 官方帳號防護 + 嚴格最小權限查詢 + IG 卡片生成） ==================== -->
+    <!-- ==================== 核心腳本（Firebase 官方帳號防護 + 嚴格最小權限查詢 + IG 自動分頁輪播卡片生成） ==================== -->
     <script type="module">
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import {
@@ -525,7 +557,7 @@
         (function () {
             'use strict';
 
-            // 1. 常數與預設資料（不含任何密碼，密碼完全交由 Google Firebase Auth 伺服器管理）
+            // 1. 常數與預設資料（密碼完全交由 Google Firebase Auth 伺服器驗證，程式碼內不存放任何密碼）
             const appId = 'anonymous-xihu-prod';
 
             const CUSTOM_FIREBASE_CONFIG = {
@@ -557,6 +589,29 @@
                 '有人也是晚上特別容易胡思亂想的嗎？'
             ];
 
+            // 專用於測試自動縮字與多頁輪播切分的超長範例（約 410 字提問 + 115 字回覆）
+            const LONG_TEST_SAMPLE = {
+                id: 'sandbox_long_test',
+                tag: '心情樹洞',
+                question:
+                    '想趁著這個匿名樹洞，好好說一段藏在心裡很久的話。\n\n' +
+                    '其實在溪湖生活這麼多年，每次覺得壓力大到快喘不過氣的時候，最喜歡傍晚自己騎著車經過糖廠附近，吹著風看天空慢慢變色。最近面臨升學跟未來的選擇，身邊的朋友好像每個人都很有方向，只有我每天晚上躺在床上盯著天花板發呆，開始懷疑自己是不是不夠努力。\n\n' +
+                    '有時候真的很想找人聊聊，卻又怕把負能量丟給身邊的人，所以才鼓起勇氣投進匿名溪湖。如果剛好也有看到這則貼文、最近也在迷惘的溪湖人，想順便跟你說一聲辛苦了，我們一起慢慢把日子過好吧！\n\n' +
+                    '也順便測試一下超長英文與網址自動換行防破圖：https://anonymous-xihu.github.io/test-long-url-wrap-check-2026',
+                reply:
+                    '謝謝你願意在這裡說出心裡話 🌊 迷惘其實代表你很認真在看待自己的未來，不需要急著跟別人的步調一樣！累了就去買支糖廠冰棒、吹吹晚風喘口氣，匿名溪湖一直都在這裡聽你說話 ✨',
+                isRead: false,
+                isFeatured: false,
+                likes: 0,
+                createdAt: Date.now()
+            };
+
+            const IG_RATIOS = {
+                '9:16': { width: 1080, height: 1920, topSafe: 110, bottomSafe: 140, headerH: 124 },
+                '4:5':  { width: 1080, height: 1350, topSafe: 100, bottomSafe: 132, headerH: 120 },
+                '1:1':  { width: 1080, height: 1080, topSafe: 80,  bottomSafe: 112, headerH: 112 }
+            };
+
             const IG_THEMES = {
                 sunset: {
                     bg: ['#FF512F', '#DD2476', '#7B2CBF'],
@@ -568,6 +623,7 @@
                     questionText: '#1E293B',
                     replyBg: '#FFF1F2',
                     replyText: '#334155',
+                    mutedText: '#94A3B8',
                     watermarkText: 'rgba(255,255,255,0.92)'
                 },
                 aurora: {
@@ -580,6 +636,7 @@
                     questionText: '#0F172A',
                     replyBg: '#F0F9FF',
                     replyText: '#1E293B',
+                    mutedText: '#64748B',
                     watermarkText: 'rgba(255,255,255,0.92)'
                 },
                 milk: {
@@ -592,6 +649,7 @@
                     questionText: '#292524',
                     replyBg: '#FAF7F2',
                     replyText: '#44403C',
+                    mutedText: '#A8A29E',
                     watermarkText: '#78716C'
                 },
                 midnight: {
@@ -604,6 +662,7 @@
                     questionText: '#F8FAFC',
                     replyBg: 'rgba(15,23,42,0.75)',
                     replyText: '#E2E8F0',
+                    mutedText: '#94A3B8',
                     watermarkText: 'rgba(253,230,138,0.88)'
                 },
                 matcha: {
@@ -616,6 +675,7 @@
                     questionText: '#1E293B',
                     replyBg: '#F0FDF4',
                     replyText: '#166534',
+                    mutedText: '#64748B',
                     watermarkText: '#14532D'
                 },
                 pastel: {
@@ -628,6 +688,7 @@
                     questionText: '#1E293B',
                     replyBg: '#FDF4FF',
                     replyText: '#4C1D95',
+                    mutedText: '#7E22CE',
                     watermarkText: '#4C1D95'
                 }
             };
@@ -667,7 +728,9 @@
                     theme: 'sunset',
                     showReply: true,
                     showTag: true,
-                    showWatermark: true
+                    showWatermark: true,
+                    slides: [],
+                    currentSlideIndex: 0
                 }
             };
 
@@ -769,7 +832,7 @@
                 if (code === 'permission-denied') {
                     return {
                         code,
-                        hint: 'Firestore 安全規則阻擋了存取！請確認已將《安全性升級指南》中的嚴格版 Rules（含你的版主 UID）貼入 Firestore 規則並點擊「發佈」。'
+                        hint: 'Firestore 安全規則阻擋了存取！請確認已將《防護升級指南》中的嚴格版 Rules（含你的版主 UID）貼入 Firestore 規則並點擊「發佈」。'
                     };
                 }
                 if (code === 'not-found' || code === 'failed-precondition' || rawMsg.includes('does not exist')) {
@@ -799,7 +862,7 @@
             function getAuthLoginErrorMessage(err) {
                 const code = err?.code || '';
                 if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-                    return 'Email 或密碼不正確，請確認已在 Firebase Console 建立該版主帳號。';
+                    return 'Email 或密碼不正確。';
                 }
                 if (code === 'auth/invalid-email') {
                     return 'Email 格式不正確，請重新輸入。';
@@ -994,16 +1057,16 @@
                 return true;
             }
 
-            async function createQuestion(tag, text) {
+            async function createQuestion(tag, text, extra = {}) {
                 if (!ensureCloudReady()) return null;
                 const id = generateId();
                 const newItem = normalizeQuestion({
                     id,
                     tag,
                     question: text,
-                    reply: '',
-                    isRead: false,
-                    isFeatured: false,
+                    reply: extra.reply || '',
+                    isRead: Boolean(extra.isRead),
+                    isFeatured: Boolean(extra.isFeatured),
                     likes: 0,
                     createdAt: Date.now()
                 }, id);
@@ -1190,7 +1253,7 @@
                                    <span>${escapeHTML(s.avatar || '🌊')}</span>
                                    <span>${escapeHTML(s.siteName || '匿名溪湖')} 版主回覆</span>
                                </div>
-                               <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">${escapeHTML(item.reply)}</p>
+                               <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap break-anywhere">${escapeHTML(item.reply)}</p>
                            </div>`
                         : '';
 
@@ -1200,7 +1263,7 @@
                                 <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-50 text-rose-600">#${escapeHTML(item.tag)}</span>
                                 <span class="text-[11px] text-slate-400 font-medium">${formatTime(item.createdAt)}</span>
                             </div>
-                            <p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed whitespace-pre-wrap">${escapeHTML(item.question)}</p>
+                            <p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed whitespace-pre-wrap break-anywhere">${escapeHTML(item.question)}</p>
                             ${replyBlock}
                             <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
                                 <span class="text-[11px] text-slate-400 font-medium">匿名投稿 • 精選收錄</span>
@@ -1286,7 +1349,7 @@
                         : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-amber-50 hover:text-amber-700';
 
                     const replyPreview = item.reply
-                        ? `<div class="mt-3 p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/70 text-xs text-emerald-900 leading-relaxed whitespace-pre-wrap"><span class="font-extrabold text-emerald-700">版主回覆：</span>${escapeHTML(item.reply)}</div>`
+                        ? `<div class="mt-3 p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/70 text-xs text-emerald-900 leading-relaxed whitespace-pre-wrap break-anywhere"><span class="font-extrabold text-emerald-700">版主回覆：</span>${escapeHTML(item.reply)}</div>`
                         : '';
 
                     return `
@@ -1300,7 +1363,7 @@
                                 <span class="text-[11px] text-slate-400 font-medium">${formatTime(item.createdAt)}</span>
                             </div>
 
-                            <p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed whitespace-pre-wrap">${escapeHTML(item.question)}</p>
+                            <p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed whitespace-pre-wrap break-anywhere">${escapeHTML(item.question)}</p>
                             ${replyPreview}
 
                             <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
@@ -1344,7 +1407,7 @@
                 }
             }
 
-            // 7. HTML5 Canvas Instagram 分享卡片渲染
+            // 7. HTML5 Canvas Instagram 分享卡片渲染（自動縮字 ＋ 超長自動分頁輪播引擎）
             function drawRoundedRect(ctx, x, y, w, h, r) {
                 const radius = Math.min(r, w / 2, h / 2);
                 ctx.beginPath();
@@ -1356,9 +1419,10 @@
                 ctx.closePath();
             }
 
+            // 支援原始換行 (\n) 與中英混排逐字斷行，防止超長網址或英文溢出卡片
             function wrapTextLines(ctx, text, maxWidth) {
                 const lines = [];
-                const paragraphs = String(text || '').split('\n');
+                const paragraphs = String(text || '').replace(/\r\n/g, '\n').split('\n');
                 for (const p of paragraphs) {
                     if (!p) {
                         lines.push('');
@@ -1379,21 +1443,157 @@
                 return lines;
             }
 
-            function renderIGCanvas() {
-                const canvas = $('ig-canvas');
-                const item = state.igShare.item;
-                if (!canvas || !item) return;
+            function trimChunkLines(lines, stripLeading = false) {
+                const arr = lines.slice();
+                if (stripLeading) {
+                    while (arr.length > 1 && arr[0] === '') arr.shift();
+                }
+                while (arr.length > 1 && arr[arr.length - 1] === '') arr.pop();
+                return arr;
+            }
 
-                const isStory = state.igShare.ratio === '9:16';
-                const W = 1080;
-                const H = isStory ? 1920 : 1080;
+            // 雙階段排版引擎：先嘗試單頁自動縮字，超過易讀下限時自動切分多張輪播圖
+            function buildIGSlides(ctx, item) {
+                const cfg = IG_RATIOS[state.igShare.ratio] || IG_RATIOS['9:16'];
+                const cardW = 900;
+                const padX = 64;
+                const contentW = cardW - padX * 2;
+                const contentTopPad = 28;
+                const contentBottomPad = 48;
+                const multiFooterH = 46;
+                const replyGap = 28;
+                const replyBoxChromeH = 84;
+                const fontFamily = '"Noto Sans TC", "Inter", sans-serif';
+
+                const maxCardH = cfg.height - cfg.topSafe - cfg.bottomSafe;
+                const maxBodySingle = maxCardH - cfg.headerH - contentTopPad - contentBottomPad;
+                const maxBodyMulti = maxBodySingle - multiFooterH;
+
+                const questionText = String(item.question || '').trim() || '（無內容）';
+                const showReply = state.igShare.showReply && Boolean(item.reply);
+                const replyText = showReply ? String(item.reply || '').trim() : '';
+                const showTag = state.igShare.showTag;
+                const tagRowH = showTag ? 66 : 0;
+
+                // 階段一：優先嘗試「單頁自動縮字」（42px 降至 30px，確保手機字體清晰）
+                for (let qSize = 42; qSize >= 30; qSize -= 2) {
+                    const qLineH = Math.round(qSize * 1.52);
+                    const rSize = Math.max(26, Math.round(qSize * 0.82));
+                    const rLineH = Math.round(rSize * 1.5);
+
+                    ctx.font = `700 ${qSize}px ${fontFamily}`;
+                    const qLines = wrapTextLines(ctx, questionText, contentW);
+                    const qBlockH = qLines.length * qLineH;
+
+                    let rLines = [];
+                    let rBlockH = 0;
+                    if (showReply && replyText) {
+                        ctx.font = `600 ${rSize}px ${fontFamily}`;
+                        rLines = wrapTextLines(ctx, replyText, contentW - 56);
+                        rBlockH = replyGap + rLines.length * rLineH + replyBoxChromeH;
+                    }
+
+                    if (tagRowH + qBlockH + rBlockH <= maxBodySingle) {
+                        return [{
+                            page: 1,
+                            totalPages: 1,
+                            qSize,
+                            qLineH,
+                            qLines,
+                            qContinued: false,
+                            rSize,
+                            rLineH,
+                            rLines,
+                            rContinued: false
+                        }];
+                    }
+                }
+
+                // 階段二：單頁放不下 → 啟動「超長自動分頁輪播模式」（鎖定易讀字體，自動切成 1/N、2/N...）
+                const qSize = 34;
+                const qLineH = 52;
+                const rSize = 30;
+                const rLineH = 46;
+
+                ctx.font = `700 ${qSize}px ${fontFamily}`;
+                const allQLines = wrapTextLines(ctx, questionText, contentW);
+
+                const slides = [];
+                let qCursor = 0;
+                while (qCursor < allQLines.length) {
+                    const isFirstPage = slides.length === 0;
+                    const topMetaH = (showTag || !isFirstPage) ? 66 : 0;
+                    const maxLines = Math.max(1, Math.floor((maxBodyMulti - topMetaH) / qLineH));
+                    const rawChunk = allQLines.slice(qCursor, qCursor + maxLines);
+                    const chunk = trimChunkLines(rawChunk, !isFirstPage);
+                    qCursor += rawChunk.length;
+
+                    slides.push({
+                        qSize,
+                        qLineH,
+                        qLines: chunk,
+                        qContinued: !isFirstPage,
+                        rSize,
+                        rLineH,
+                        rLines: [],
+                        rContinued: false
+                    });
+                }
+
+                // 若開啟版主回覆：優先嘗試塞進最後一頁，空間不夠則自動接續成獨立新頁
+                if (showReply && replyText) {
+                    ctx.font = `600 ${rSize}px ${fontFamily}`;
+                    const allRLines = wrapTextLines(ctx, replyText, contentW - 56);
+
+                    const lastSlide = slides.length > 0 ? slides[slides.length - 1] : null;
+                    const lastTopMetaH = lastSlide && (showTag || lastSlide.qContinued) ? 66 : 0;
+                    const lastUsedH = lastSlide ? (lastTopMetaH + lastSlide.qLines.length * qLineH) : Infinity;
+                    const fullReplyH = replyGap + allRLines.length * rLineH + replyBoxChromeH;
+
+                    if (lastSlide && lastUsedH + fullReplyH <= maxBodyMulti) {
+                        lastSlide.rLines = allRLines;
+                    } else {
+                        let rCursor = 0;
+                        while (rCursor < allRLines.length) {
+                            const isReplyCont = rCursor > 0;
+                            const replyTopMetaH = (showTag || isReplyCont) ? 66 : 0;
+                            const maxRLines = Math.max(1, Math.floor((maxBodyMulti - replyTopMetaH - replyBoxChromeH) / rLineH));
+                            const rawRChunk = allRLines.slice(rCursor, rCursor + maxRLines);
+                            const rChunk = trimChunkLines(rawRChunk, isReplyCont);
+                            rCursor += rawRChunk.length;
+
+                            slides.push({
+                                qSize,
+                                qLineH,
+                                qLines: [],
+                                qContinued: false,
+                                rSize,
+                                rLineH,
+                                rLines: rChunk,
+                                rContinued: isReplyCont
+                            });
+                        }
+                    }
+                }
+
+                const totalPages = slides.length;
+                return slides.map((s, idx) => ({ ...s, page: idx + 1, totalPages }));
+            }
+
+            // 將指定單頁繪製至 Canvas
+            function drawIGSlideToCanvas(canvas, slide, item) {
+                const cfg = IG_RATIOS[state.igShare.ratio] || IG_RATIOS['9:16'];
+                const W = cfg.width;
+                const H = cfg.height;
                 canvas.width = W;
                 canvas.height = H;
 
                 const ctx = canvas.getContext('2d');
                 if (!ctx) return;
                 const theme = IG_THEMES[state.igShare.theme] || IG_THEMES.sunset;
+                const fontFamily = '"Noto Sans TC", "Inter", sans-serif';
 
+                // 1. 漸層背景與光暈裝飾
                 const grad = ctx.createLinearGradient(0, 0, W, H);
                 grad.addColorStop(0, theme.bg[0]);
                 grad.addColorStop(0.55, theme.bg[1]);
@@ -1412,30 +1612,31 @@
                 ctx.fill();
                 ctx.restore();
 
+                // 2. 計算卡片高度並垂直置中於安全區域
                 const cardW = 900;
                 const cardX = (W - cardW) / 2;
                 const padX = 64;
                 const contentW = cardW - padX * 2;
+                const headerH = cfg.headerH;
+                const contentTopPad = 28;
+                const contentBottomPad = 48;
+                const isMultiPage = slide.totalPages > 1;
+                const multiFooterH = isMultiPage ? 46 : 0;
 
-                ctx.font = '700 42px "Noto Sans TC", "Inter", sans-serif';
-                const qLines = wrapTextLines(ctx, item.question, contentW).slice(0, isStory ? 11 : 7);
-                const qLineHeight = 64;
+                const hasQ = slide.qLines.length > 0;
+                const hasR = slide.rLines.length > 0;
+                const showTopMeta = state.igShare.showTag || slide.qContinued || slide.rContinued;
+                const topMetaH = showTopMeta ? 66 : 0;
+                const qBlockH = hasQ ? slide.qLines.length * slide.qLineH : 0;
+                const replyGap = (hasQ && hasR) ? 28 : 0;
+                const rBoxH = hasR ? slide.rLines.length * slide.rLineH + 84 : 0;
 
-                const showReply = state.igShare.showReply && Boolean(item.reply);
-                let rLines = [];
-                const rLineHeight = 52;
-                if (showReply) {
-                    ctx.font = '600 34px "Noto Sans TC", "Inter", sans-serif';
-                    rLines = wrapTextLines(ctx, item.reply, contentW - 56).slice(0, isStory ? 7 : 4);
-                }
+                const maxCardH = H - cfg.topSafe - cfg.bottomSafe;
+                const actualCardH = headerH + contentTopPad + topMetaH + qBlockH + replyGap + rBoxH + multiFooterH + contentBottomPad;
+                const cardH = Math.min(maxCardH, actualCardH);
+                const cardY = cfg.topSafe + Math.max(0, (maxCardH - cardH) / 2);
 
-                const headerH = 128;
-                const tagH = state.igShare.showTag ? 68 : 0;
-                const qBlockH = qLines.length * qLineHeight;
-                const replyBlockH = showReply ? (rLines.length * rLineHeight + 104) : 0;
-                const cardH = Math.min(H - 280, headerH + tagH + qBlockH + replyBlockH + 110);
-                const cardY = (H - cardH) / 2;
-
+                // 3. 卡片本體與陰影
                 ctx.save();
                 ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
                 ctx.shadowBlur = 48;
@@ -1450,6 +1651,7 @@
                 ctx.strokeStyle = theme.cardBorder;
                 ctx.stroke();
 
+                // 4. 卡片頂部彩色標頭列
                 ctx.save();
                 drawRoundedRect(ctx, cardX, cardY, cardW, headerH, 48);
                 ctx.clip();
@@ -1463,75 +1665,277 @@
                 ctx.fillStyle = theme.cardBg;
                 ctx.fillRect(cardX + 2, cardY + headerH - 24, cardW - 4, 26);
 
-                ctx.fillStyle = theme.headerText;
-                ctx.font = '900 40px "Noto Sans TC", "Inter", sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
+                const headerCenterY = cardY + (headerH - 20) / 2;
                 const siteLabel = `${state.settings.avatar || '🌊'} ${state.settings.siteName || '匿名溪湖'} • 匿名提問`;
-                ctx.fillText(siteLabel, W / 2, cardY + (headerH - 20) / 2);
 
-                let cursorY = cardY + headerH + 30;
+                ctx.save();
+                ctx.fillStyle = theme.headerText;
+                ctx.textBaseline = 'middle';
+                if (isMultiPage) {
+                    // 多頁輪播：標題靠左並限制最大寬度、頁碼膠囊「1 / N」靠右，絕不重疊
+                    const pageBadgeText = `${slide.page} / ${slide.totalPages}`;
+                    ctx.font = `800 26px ${fontFamily}`;
+                    const badgeW = ctx.measureText(pageBadgeText).width + 40;
+                    const badgeX = cardX + cardW - 42 - badgeW;
 
-                if (state.igShare.showTag) {
-                    const tagText = `#${item.tag || '心情樹洞'}`;
-                    ctx.font = '700 28px "Noto Sans TC", "Inter", sans-serif';
-                    const tw = ctx.measureText(tagText).width + 44;
-                    drawRoundedRect(ctx, cardX + padX, cursorY, tw, 48, 24);
-                    ctx.fillStyle = theme.tagBg;
+                    ctx.font = `900 36px ${fontFamily}`;
+                    ctx.textAlign = 'left';
+                    const titleMaxW = Math.max(200, badgeX - (cardX + 46) - 24);
+                    ctx.fillText(siteLabel, cardX + 46, headerCenterY, titleMaxW);
+
+                    drawRoundedRect(ctx, badgeX, headerCenterY - 22, badgeW, 44, 22);
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
                     ctx.fill();
-                    ctx.fillStyle = theme.tagText;
+
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = `800 26px ${fontFamily}`;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(pageBadgeText, badgeX + badgeW / 2, headerCenterY + 1);
+                } else {
+                    ctx.font = `900 40px ${fontFamily}`;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(siteLabel, W / 2, headerCenterY, cardW - 80);
+                }
+                ctx.restore();
+
+                // 5. 標籤列（含續頁標示）
+                let cursorY = cardY + headerH + contentTopPad;
+
+                if (showTopMeta) {
+                    let pillX = cardX + padX;
+                    ctx.save();
                     ctx.textAlign = 'left';
                     ctx.textBaseline = 'middle';
-                    ctx.fillText(tagText, cardX + padX + 22, cursorY + 25);
-                    cursorY += tagH;
+
+                    if (state.igShare.showTag) {
+                        const tagText = `#${item.tag || '心情樹洞'}`;
+                        ctx.font = `700 28px ${fontFamily}`;
+                        const tw = ctx.measureText(tagText).width + 44;
+                        drawRoundedRect(ctx, pillX, cursorY, tw, 48, 24);
+                        ctx.fillStyle = theme.tagBg;
+                        ctx.fill();
+                        ctx.fillStyle = theme.tagText;
+                        ctx.fillText(tagText, pillX + 22, cursorY + 25);
+                        pillX += tw + 16;
+                    }
+
+                    if (slide.qContinued || slide.rContinued) {
+                        const contText = slide.qContinued ? '續上頁提問' : '續上頁回覆';
+                        ctx.font = `700 24px ${fontFamily}`;
+                        const cw = ctx.measureText(contText).width + 36;
+                        drawRoundedRect(ctx, pillX, cursorY + 2, cw, 44, 22);
+                        ctx.fillStyle = 'rgba(148, 163, 184, 0.18)';
+                        ctx.fill();
+                        ctx.fillStyle = theme.mutedText || theme.tagText;
+                        ctx.fillText(contText, pillX + 18, cursorY + 25);
+                    }
+                    ctx.restore();
+                    cursorY += topMetaH;
                 }
 
-                ctx.fillStyle = theme.questionText;
-                ctx.font = '700 42px "Noto Sans TC", "Inter", sans-serif';
-                ctx.textAlign = 'left';
-                ctx.textBaseline = 'top';
-                for (const line of qLines) {
-                    ctx.fillText(line, cardX + padX, cursorY);
-                    cursorY += qLineHeight;
+                // 6. 繪製提問內文
+                if (hasQ) {
+                    ctx.save();
+                    ctx.fillStyle = theme.questionText;
+                    ctx.font = `700 ${slide.qSize}px ${fontFamily}`;
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'top';
+                    for (const line of slide.qLines) {
+                        ctx.fillText(line, cardX + padX, cursorY);
+                        cursorY += slide.qLineH;
+                    }
+                    ctx.restore();
                 }
 
-                if (showReply) {
-                    cursorY += 28;
-                    const rBoxH = rLines.length * rLineHeight + 76;
+                // 7. 繪製版主回覆氣泡
+                if (hasR) {
+                    cursorY += replyGap;
                     drawRoundedRect(ctx, cardX + padX, cursorY, contentW, rBoxH, 28);
                     ctx.fillStyle = theme.replyBg;
                     ctx.fill();
 
+                    ctx.save();
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'top';
                     ctx.fillStyle = theme.tagText;
-                    ctx.font = '800 26px "Noto Sans TC", "Inter", sans-serif';
-                    ctx.fillText(`${state.settings.siteName || '匿名溪湖'} 回覆：`, cardX + padX + 28, cursorY + 22);
+                    ctx.font = `800 26px ${fontFamily}`;
+                    const replyHeader = slide.rContinued
+                        ? `${state.settings.siteName || '匿名溪湖'} 回覆（續）：`
+                        : `${state.settings.siteName || '匿名溪湖'} 回覆：`;
+                    ctx.fillText(replyHeader, cardX + padX + 28, cursorY + 22);
 
                     ctx.fillStyle = theme.replyText;
-                    ctx.font = '600 34px "Noto Sans TC", "Inter", sans-serif';
+                    ctx.font = `600 ${slide.rSize}px ${fontFamily}`;
                     let ry = cursorY + 62;
-                    for (const line of rLines) {
+                    for (const line of slide.rLines) {
                         ctx.fillText(line, cardX + padX + 28, ry);
-                        ry += rLineHeight;
+                        ry += slide.rLineH;
                     }
+                    ctx.restore();
                 }
 
+                // 8. 多頁輪播卡片底部滑動提示（置於卡片內底端，絕不壓到底部 IG 浮水印）
+                if (isMultiPage) {
+                    const hintY = cardY + cardH - 36;
+                    ctx.save();
+                    ctx.font = `700 24px ${fontFamily}`;
+                    ctx.textBaseline = 'middle';
+
+                    const dotGap = 18;
+                    const startDotX = cardX + padX + 6;
+                    for (let i = 0; i < slide.totalPages; i++) {
+                        ctx.beginPath();
+                        const isActive = i === (slide.page - 1);
+                        ctx.arc(startDotX + i * dotGap, hintY, isActive ? 6 : 4, 0, Math.PI * 2);
+                        ctx.fillStyle = isActive ? theme.tagText : 'rgba(148, 163, 184, 0.45)';
+                        ctx.fill();
+                    }
+
+                    ctx.textAlign = 'right';
+                    ctx.fillStyle = theme.tagText;
+                    const swipeText = slide.page < slide.totalPages ? '往左滑看全文 →' : 'END · 歡迎匿名投稿';
+                    ctx.fillText(swipeText, cardX + cardW - padX, hintY);
+                    ctx.restore();
+                }
+
+                // 9. 底部 IG 浮水印
                 if (state.igShare.showWatermark) {
+                    ctx.save();
                     ctx.fillStyle = theme.watermarkText;
                     ctx.font = '700 30px "Inter", "Noto Sans TC", sans-serif';
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
                     const handle = state.settings.igHandle || '@anonymous_xihu';
-                    ctx.fillText(`${handle}  •  歡迎點擊個人簡介匿名提問`, W / 2, H - 72);
+                    const wmY = H - Math.round(cfg.bottomSafe * 0.52);
+                    ctx.fillText(`${handle}  •  歡迎點擊個人簡介匿名提問`, W / 2, wmY, W - 80);
+                    ctx.restore();
                 }
             }
 
-            function openIGShareModal(item) {
+            function updateIGCarouselControls() {
+                const slides = state.igShare.slides || [];
+                const total = slides.length;
+                const idx = state.igShare.currentSlideIndex;
+                const isMulti = total > 1;
+
+                const nav = $('ig-carousel-nav');
+                if (nav) nav.classList.toggle('hidden', !isMulti);
+
+                if ($('ig-slide-counter')) {
+                    $('ig-slide-counter').textContent = `第 ${idx + 1} / ${Math.max(1, total)} 張`;
+                }
+                if ($('ig-carousel-hint')) {
+                    $('ig-carousel-hint').textContent = `✨ 字數較多，已自動切分為 ${total} 張輪播圖，完整顯示全文不破圖`;
+                }
+
+                const prevBtn = $('btn-ig-prev');
+                const nextBtn = $('btn-ig-next');
+                if (prevBtn) prevBtn.disabled = idx <= 0;
+                if (nextBtn) nextBtn.disabled = idx >= total - 1;
+
+                const downloadAllBtn = $('btn-download-ig');
+                const shareBtn = $('btn-native-share-ig');
+                const downloadCurBtn = $('btn-download-ig-current');
+
+                if (downloadAllBtn) {
+                    downloadAllBtn.textContent = isMulti
+                        ? `⬇️ 下載全部輪播圖 (${total} 張)`
+                        : '⬇️ 下載高畫質 PNG';
+                }
+                if (shareBtn) {
+                    shareBtn.textContent = isMulti
+                        ? `📤 系統分享全部 (${total} 張)`
+                        : '📤 系統分享至 IG';
+                }
+                if (downloadCurBtn) {
+                    downloadCurBtn.classList.toggle('hidden', !isMulti);
+                    if (isMulti) {
+                        downloadCurBtn.textContent = `⬇️ 僅下載目前這一張 (第 ${idx + 1} / ${total} 張)`;
+                    }
+                }
+            }
+
+            function renderCurrentIGSlide() {
+                const canvas = $('ig-canvas');
+                const item = state.igShare.item;
+                const slide = state.igShare.slides[state.igShare.currentSlideIndex];
+                if (!canvas || !item || !slide) return;
+                drawIGSlideToCanvas(canvas, slide, item);
+                updateIGCarouselControls();
+            }
+
+            function renderIGCanvas(resetPage = false) {
+                const canvas = $('ig-canvas');
+                const item = state.igShare.item;
+                if (!canvas || !item) return;
+
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                const slides = buildIGSlides(ctx, item);
+                state.igShare.slides = slides;
+                if (resetPage || state.igShare.currentSlideIndex >= slides.length) {
+                    state.igShare.currentSlideIndex = 0;
+                }
+                renderCurrentIGSlide();
+            }
+
+            async function exportAllIGSlides() {
+                const item = state.igShare.item;
+                const slides = state.igShare.slides || [];
+                if (!item || slides.length === 0) return [];
+
+                const offscreen = document.createElement('canvas');
+                const results = [];
+                const stamp = Date.now();
+                const siteName = (state.settings.siteName || '匿名溪湖').replace(/[\\/:*?"<>|]/g, '');
+
+                for (const slide of slides) {
+                    drawIGSlideToCanvas(offscreen, slide, item);
+                    const blob = await new Promise((resolve) => offscreen.toBlob(resolve, 'image/png', 1.0));
+                    if (blob) {
+                        const filename = slide.totalPages > 1
+                            ? `${siteName}-輪播-${slide.page}of${slide.totalPages}-${stamp}.png`
+                            : `${siteName}-IG分享-${stamp}.png`;
+                        results.push({
+                            blob,
+                            filename,
+                            file: new File([blob], filename, { type: 'image/png' })
+                        });
+                    }
+                }
+                return results;
+            }
+
+            function openIGShareModal(item, preferredRatio) {
                 state.igShare.item = item;
+                state.igShare.currentSlideIndex = 0;
+                if (preferredRatio && IG_RATIOS[preferredRatio]) {
+                    state.igShare.ratio = preferredRatio;
+                }
+                updateRatioButtonsUI();
                 $('modal-ig-share')?.classList.remove('hidden');
                 if ($('ig-toggle-reply')) $('ig-toggle-reply').checked = state.igShare.showReply;
                 if ($('ig-toggle-tag')) $('ig-toggle-tag').checked = state.igShare.showTag;
                 if ($('ig-toggle-watermark')) $('ig-toggle-watermark').checked = state.igShare.showWatermark;
-                renderIGCanvas();
+                renderIGCanvas(true);
+
+                // 等待 Google Fonts 載入完畢後重算行寬，確保無微幅誤差
+                if (document.fonts && document.fonts.ready) {
+                    document.fonts.ready.then(() => {
+                        if (!$('modal-ig-share')?.classList.contains('hidden')) {
+                            renderIGCanvas(false);
+                        }
+                    });
+                }
+            }
+
+            function updateRatioButtonsUI() {
+                const activeCls = 'py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-rose-500 bg-rose-50 text-rose-600 transition';
+                const idleCls = 'py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
+                if ($('ig-ratio-916')) $('ig-ratio-916').className = state.igShare.ratio === '9:16' ? activeCls : idleCls;
+                if ($('ig-ratio-45'))  $('ig-ratio-45').className  = state.igShare.ratio === '4:5'  ? activeCls : idleCls;
+                if ($('ig-ratio-11'))  $('ig-ratio-11').className  = state.igShare.ratio === '1:1'  ? activeCls : idleCls;
             }
 
             // 8. 綁定所有事件
@@ -1711,6 +2115,15 @@
                     if (created) showToast('已新增一則測試匿名提問至雲端 ✨', 'success');
                 });
 
+                on('btn-add-long-test-q', 'click', async () => {
+                    const created = await createQuestion(
+                        LONG_TEST_SAMPLE.tag,
+                        LONG_TEST_SAMPLE.question,
+                        { reply: LONG_TEST_SAMPLE.reply }
+                    );
+                    if (created) showToast('已新增 410 字超長測試提問，點「分享至 IG」即可實測輪播分頁 📸', 'success');
+                });
+
                 on('btn-manual-refresh', 'click', () => {
                     renderAll();
                     showToast(state.storageMode === 'cloud' ? '雲端資料已為最新即時同步狀態 ✨' : '正在嘗試重新連線雲端...', 'info');
@@ -1849,32 +2262,51 @@
                     }
                 });
 
-                // IG 分享卡片生成器控制
+                // IG 分享卡片生成器控制（含 9:16 / 4:5 / 1:1 比例與輪播翻頁）
                 on('btn-close-ig', 'click', () => $('modal-ig-share')?.classList.add('hidden'));
-
-                const updateRatioButtons = () => {
-                    const is916 = state.igShare.ratio === '9:16';
-                    if ($('ig-ratio-916')) {
-                        $('ig-ratio-916').className = is916
-                            ? 'py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-rose-500 bg-rose-50 text-rose-600 transition'
-                            : 'py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
-                    }
-                    if ($('ig-ratio-11')) {
-                        $('ig-ratio-11').className = !is916
-                            ? 'py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-rose-500 bg-rose-50 text-rose-600 transition'
-                            : 'py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
-                    }
-                };
 
                 on('ig-ratio-916', 'click', () => {
                     state.igShare.ratio = '9:16';
-                    updateRatioButtons();
-                    renderIGCanvas();
+                    updateRatioButtonsUI();
+                    renderIGCanvas(true);
+                });
+                on('ig-ratio-45', 'click', () => {
+                    state.igShare.ratio = '4:5';
+                    updateRatioButtonsUI();
+                    renderIGCanvas(true);
                 });
                 on('ig-ratio-11', 'click', () => {
                     state.igShare.ratio = '1:1';
-                    updateRatioButtons();
-                    renderIGCanvas();
+                    updateRatioButtonsUI();
+                    renderIGCanvas(true);
+                });
+
+                on('btn-ig-prev', 'click', () => {
+                    if (state.igShare.currentSlideIndex > 0) {
+                        state.igShare.currentSlideIndex--;
+                        renderCurrentIGSlide();
+                    }
+                });
+                on('btn-ig-next', 'click', () => {
+                    if (state.igShare.currentSlideIndex < state.igShare.slides.length - 1) {
+                        state.igShare.currentSlideIndex++;
+                        renderCurrentIGSlide();
+                    }
+                });
+
+                // 鍵盤左右鍵支援快速翻閱輪播預覽
+                document.addEventListener('keydown', (e) => {
+                    const modal = $('modal-ig-share');
+                    if (!modal || modal.classList.contains('hidden')) return;
+                    if (e.key === 'ArrowLeft' && state.igShare.currentSlideIndex > 0) {
+                        state.igShare.currentSlideIndex--;
+                        renderCurrentIGSlide();
+                    } else if (e.key === 'ArrowRight' && state.igShare.currentSlideIndex < state.igShare.slides.length - 1) {
+                        state.igShare.currentSlideIndex++;
+                        renderCurrentIGSlide();
+                    } else if (e.key === 'Escape') {
+                        modal.classList.add('hidden');
+                    }
                 });
 
                 on('ig-theme-picker', 'click', (e) => {
@@ -1882,45 +2314,77 @@
                     if (!btn) return;
                     state.igShare.theme = btn.dataset.theme;
                     document.querySelectorAll('#ig-theme-picker .ig-theme-btn').forEach(el => {
-                        el.classList.toggle('border-rose-500', el.dataset.theme === state.igShare.theme);
-                        el.classList.toggle('border-transparent', el.dataset.theme !== state.igShare.theme);
+                        const isSelected = el.dataset.theme === state.igShare.theme;
+                        el.classList.toggle('border-rose-500', isSelected);
+                        el.classList.toggle('border-slate-200', !isSelected && el.dataset.theme === 'milk');
+                        el.classList.toggle('border-transparent', !isSelected && el.dataset.theme !== 'milk');
                     });
-                    renderIGCanvas();
+                    renderCurrentIGSlide();
                 });
 
                 on('ig-toggle-reply', 'change', (e) => {
                     state.igShare.showReply = e.target.checked;
-                    renderIGCanvas();
+                    renderIGCanvas(true);
                 });
                 on('ig-toggle-tag', 'change', (e) => {
                     state.igShare.showTag = e.target.checked;
-                    renderIGCanvas();
+                    renderIGCanvas(true);
                 });
                 on('ig-toggle-watermark', 'change', (e) => {
                     state.igShare.showWatermark = e.target.checked;
-                    renderIGCanvas();
+                    renderIGCanvas(false);
                 });
 
-                on('btn-download-ig', 'click', () => {
+                // 下載全部輪播圖（單張直接下載；多張間隔 350ms 依序下載）
+                on('btn-download-ig', 'click', async () => {
+                    const exported = await exportAllIGSlides();
+                    if (exported.length === 0) return;
+
+                    for (let i = 0; i < exported.length; i++) {
+                        const { blob, filename } = exported[i];
+                        const url = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.download = filename;
+                        link.href = url;
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                        setTimeout(() => URL.revokeObjectURL(url), 2500);
+                        if (exported.length > 1 && i < exported.length - 1) {
+                            await new Promise((r) => setTimeout(r, 350));
+                        }
+                    }
+
+                    showToast(
+                        exported.length > 1
+                            ? `已開始依序下載全部 ${exported.length} 張輪播圖片 📸`
+                            : '已開始下載高畫質分享圖片 📸',
+                        'success'
+                    );
+                });
+
+                // 多頁時可單獨下載目前預覽的這一張
+                on('btn-download-ig-current', 'click', () => {
                     const canvas = $('ig-canvas');
-                    if (!canvas) return;
+                    const slide = state.igShare.slides[state.igShare.currentSlideIndex];
+                    if (!canvas || !slide) return;
+                    const siteName = (state.settings.siteName || '匿名溪湖').replace(/[\\/:*?"<>|]/g, '');
                     const link = document.createElement('a');
-                    link.download = `匿名溪湖-IG分享-${Date.now()}.png`;
+                    link.download = `${siteName}-輪播-${slide.page}of${slide.totalPages}-${Date.now()}.png`;
                     link.href = canvas.toDataURL('image/png', 1.0);
                     link.click();
-                    showToast('已開始下載高畫質分享圖片 📸', 'success');
+                    showToast(`已下載第 ${slide.page} / ${slide.totalPages} 張圖片 📸`, 'success');
                 });
 
+                // 手機系統一次分享全部輪播圖
                 on('btn-native-share-ig', 'click', async () => {
-                    const canvas = $('ig-canvas');
-                    if (!canvas) return;
                     try {
-                        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-                        if (!blob) throw new Error('無法產生圖片檔案');
-                        const file = new File([blob], 'anonymous-xihu-ig.png', { type: 'image/png' });
-                        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        const exported = await exportAllIGSlides();
+                        if (exported.length === 0) throw new Error('無法產生圖片檔案');
+                        const files = exported.map((item) => item.file);
+                        if (navigator.canShare && navigator.canShare({ files })) {
                             await navigator.share({
-                                files: [file],
+                                files,
                                 title: `${state.settings.siteName || '匿名溪湖'} 匿名提問`
                             });
                             return;
@@ -1928,7 +2392,7 @@
                     } catch (err) {
                         if (err && err.name === 'AbortError') return;
                     }
-                    showToast('此瀏覽器不支援直接呼叫 IG 分享，請改用「下載高畫質 PNG」再上傳喔！', 'info');
+                    showToast('此瀏覽器不支援直接呼叫 IG 多圖分享，請改用「下載」按鈕再上傳喔！', 'info');
                 });
             }
 
