@@ -150,10 +150,10 @@
                     <div id="media-upload-section" class="space-y-2">
                         <div class="flex items-center justify-between">
                             <label class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">附上圖片或影片（選填）</label>
-                            <span class="text-[11px] font-bold text-slate-400">圖片 ≤ 5MB・影片 ≤ 20MB</span>
+                            <span class="text-[11px] font-bold text-slate-400">圖片 ≤ 10MB・影片 ≤ 100MB</span>
                         </div>
 
-                        <input id="media-file-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" class="hidden">
+                        <input id="media-file-input" type="file" accept="image/*,video/*,.mp4,.mov,.m4v,.webm,.3gp,.mkv" class="hidden">
 
                         <!-- 上傳點擊／拖曳區 -->
                         <button id="media-dropzone" type="button" class="w-full rounded-2xl border-2 border-dashed border-slate-200 hover:border-rose-400 bg-slate-50/70 hover:bg-rose-50/40 p-4 transition flex flex-col items-center justify-center gap-1.5 text-center group">
@@ -188,6 +188,12 @@
                             <div class="w-full h-2 rounded-full bg-indigo-100 overflow-hidden">
                                 <div id="upload-progress-bar" class="h-full bg-gradient-to-r from-rose-500 to-indigo-600 rounded-full transition-all duration-150" style="width: 0%;"></div>
                             </div>
+                        </div>
+
+                        <!-- 附件上傳錯誤診斷框（明確顯示失敗原因，不會自動消失） -->
+                        <div id="media-error-box" class="hidden rounded-2xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800 space-y-1 animate-pop-in">
+                            <p id="media-error-title" class="font-extrabold text-rose-700">⚠️ 附件上傳失敗</p>
+                            <p id="media-error-detail" class="leading-relaxed break-anywhere"></p>
                         </div>
                     </div>
 
@@ -257,7 +263,7 @@
             <div id="admin-error-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 shadow-sm animate-pop-in">
                 <p class="text-xs font-extrabold text-amber-800">⚠️ 偵測到後台讀取權限受阻（permission-denied）</p>
                 <p class="text-xs text-amber-900/90 mt-1 leading-relaxed">
-                    請確認你已將目前版主帳號的 UID：<code id="admin-uid-display" class="px-1.5 py-0.5 rounded bg-amber-100 font-bold select-all"></code> 貼入 Firebase Console → Firestore Database → 規則 (Rules) 中並點擊「發佈」。
+                    請確認你已將 UID：<code id="admin-uid-display" class="px-1.5 py-0.5 rounded bg-amber-100 font-bold select-all"></code> 貼入 Console → Firestore Database → 規則 (Rules) 中並點擊「發佈」。
                 </p>
             </div>
 
@@ -430,7 +436,7 @@
                 <h2 class="text-lg font-extrabold text-slate-800">🛡️ 版主後台登入</h2>
                 <button id="btn-close-login" type="button" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">✕</button>
             </div>
-            <p class="text-xs text-slate-500 leading-relaxed">請使用 Firebase 版主 Email 與密碼登入</p>
+            <p class="text-xs text-slate-500 leading-relaxed"> Email 與密碼登入</p>
             <form id="admin-login-form" class="space-y-3">
                 <div>
                     <label for="admin-email-input" class="block text-xs font-bold text-slate-500 mb-1">版主 Email</label>
@@ -483,44 +489,51 @@
         </div>
     </div>
 
-    <!-- ==================== 彈窗 4：Instagram 高畫質分享卡片生成器（附圖與問題獨立分頁＋自動縮字＋輪播） ==================== -->
+    <!-- ==================== 彈窗 4：Instagram 高畫質分享卡片生成器（支援附圖獨立成張＋原始比例影片輪播） ==================== -->
     <div id="modal-ig-share" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl w-full max-w-3xl p-4 sm:p-6 shadow-2xl animate-pop-in my-auto">
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h2 class="text-base sm:text-lg font-extrabold text-slate-800">📸 Instagram 分享卡片生成器</h2>
-                    <p class="text-[11px] text-slate-500">附圖與問題可獨立成張・自動縮字防破圖・超長提問自動輪播</p>
+                    <p class="text-[11px] text-slate-500">附圖與影片可獨立成頁輪播・自動縮字防破圖・保留影片原始比例</p>
                 </div>
                 <button id="btn-close-ig" type="button" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-                <!-- 左側：Canvas 預覽區與輪播分頁導覽 -->
+                <!-- 左側：Canvas／影片輪播預覽區與分頁導覽 -->
                 <div class="md:col-span-6 space-y-2.5">
-                    <div class="flex items-center justify-center bg-slate-100 rounded-2xl p-3 border border-slate-200">
+                    <div class="flex items-center justify-center bg-slate-100 rounded-2xl p-3 border border-slate-200 min-h-[260px]">
                         <canvas id="ig-canvas" class="max-h-[54vh] w-auto max-w-full rounded-xl shadow-lg"></canvas>
+                        <div id="ig-video-preview-wrap" class="hidden w-full flex flex-col items-center justify-center gap-2">
+                            <div class="w-full flex items-center justify-between px-1 text-[11px] font-extrabold text-indigo-700">
+                                <span>🎬 輪播影片頁</span>
+                                <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">保留原始比例</span>
+                            </div>
+                            <video id="ig-preview-video" controls playsinline preload="metadata" class="max-h-[48vh] w-auto max-w-full rounded-xl shadow-lg bg-black"></video>
+                        </div>
                     </div>
 
-                    <!-- 多頁輪播切換列（超過 1 張時自動顯示） -->
+                    <!-- 多頁輪播切換列（超過 1 頁時自動顯示） -->
                     <div id="ig-carousel-nav" class="hidden bg-indigo-50/90 border border-indigo-200/80 rounded-2xl p-2.5 space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <button id="btn-ig-prev" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-indigo-200 text-indigo-700 text-xs font-extrabold transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
-                                ◀ 上一張
+                                ◀ 上一頁
                             </button>
-                            <span id="ig-slide-counter" class="text-xs font-extrabold text-indigo-800">第 1 / 2 張</span>
+                            <span id="ig-slide-counter" class="text-xs font-extrabold text-indigo-800">第 1 / 2 頁</span>
                             <button id="btn-ig-next" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-indigo-200 text-indigo-700 text-xs font-extrabold transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
-                                下一張 ▶
+                                下一頁 ▶
                             </button>
                         </div>
-                        <p id="ig-carousel-hint" class="text-[11px] text-center font-bold text-indigo-600/90">✨ 已將問題與附圖分開製作為多張輪播圖</p>
+                        <p id="ig-carousel-hint" class="text-[11px] text-center font-bold text-indigo-600/90">✨ 已將問題與附件製作為多頁輪播素材</p>
                     </div>
                 </div>
 
                 <!-- 右側：樣式設定區 -->
                 <div class="md:col-span-6 space-y-4">
-                    <!-- 比例切換（9:16 限動 / 4:5 直式貼文 / 1:1 方形貼文） -->
+                    <!-- 比例切換（僅套用於文字卡與附圖卡，不改變影片原始比例） -->
                     <div>
-                        <p class="text-xs font-extrabold text-slate-500 mb-2">版面比例</p>
+                        <p class="text-xs font-extrabold text-slate-500 mb-2">文字卡片版面比例</p>
                         <div class="grid grid-cols-3 gap-2">
                             <button id="ig-ratio-916" type="button" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-rose-500 bg-rose-50 text-rose-600 transition">
                                 📱 9:16<span class="block text-[10px] font-bold opacity-80 mt-0.5">限時動態</span>
@@ -550,10 +563,10 @@
                     <!-- 顯示項目開關 -->
                     <div class="space-y-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
                         <label id="ig-toggle-media-row" class="hidden flex items-center justify-between text-xs font-bold text-slate-700 cursor-pointer">
-                            <span>🖼️ 匯出包含投稿附圖</span>
+                            <span id="ig-toggle-media-label">🖼️ 匯出包含投稿附圖</span>
                             <input id="ig-toggle-media" type="checkbox" checked class="w-4 h-4 accent-rose-500">
                         </label>
-                        <!-- 附圖排版模式切換（預設與問題分開） -->
+                        <!-- 附圖排版模式切換（預設與問題分開；影片固定獨立一頁不顯示此列） -->
                         <div id="ig-media-layout-row" class="hidden">
                             <div class="grid grid-cols-2 gap-1.5 bg-white p-1 rounded-xl border border-slate-200">
                                 <button id="ig-media-separate" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition bg-rose-500 text-white shadow-sm">
@@ -578,11 +591,11 @@
                         </label>
                     </div>
 
-                    <!-- 附影片提示列（當投稿附有影片時顯示） -->
+                    <!-- 影片輪播提示列（當投稿附有影片時顯示，強調保留原始比例） -->
                     <div id="ig-video-notice" class="hidden rounded-2xl bg-indigo-50 border border-indigo-200/80 p-3 space-y-2">
-                        <p class="text-[11px] font-bold text-indigo-800 leading-relaxed">🎬 此匿名投稿附有影片，建議直接下載原始影片發佈至 IG Reels／限動，或將此卡片作為文字封面！</p>
+                        <p class="text-[11px] font-bold text-indigo-800 leading-relaxed">🎬 已開啟影片輪播模式，並保留原始影片比例不調整！下載文字卡與影片後，在 IG 貼文選取多個項目即可一起輪播。</p>
                         <button id="btn-ig-download-video" type="button" class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition active:scale-95">
-                            ⬇️ 開啟 / 下載原始影片
+                            ⬇️ 單獨下載原始比例影片
                         </button>
                     </div>
 
@@ -594,15 +607,15 @@
                     <!-- 匯出與分享按鈕 -->
                     <div class="space-y-2 pt-1">
                         <div class="flex flex-col sm:flex-row gap-2">
-                            <button id="btn-download-ig" type="button" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-600 to-indigo-600 text-white text-xs sm:text-sm font-extrabold shadow-md active:scale-[0.99] transition">
+                            <button id="btn-download-ig" type="button" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-600 to-indigo-600 text-white text-xs sm:text-sm font-extrabold shadow-md active:scale-[0.99] transition disabled:opacity-60">
                                 ⬇️ 下載高畫質 PNG
                             </button>
-                            <button id="btn-native-share-ig" type="button" class="py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition active:scale-[0.99]">
+                            <button id="btn-native-share-ig" type="button" class="py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition active:scale-[0.99] disabled:opacity-60">
                                 📤 系統分享至 IG
                             </button>
                         </div>
                         <button id="btn-download-ig-current" type="button" class="hidden w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-[0.99]">
-                            ⬇️ 僅下載目前這一張
+                            ⬇️ 僅下載目前這一頁
                         </button>
                     </div>
                 </div>
@@ -623,7 +636,7 @@
         <img id="lightbox-img" alt="附件大圖" class="max-h-[82vh] max-w-full rounded-2xl shadow-2xl object-contain animate-pop-in">
     </div>
 
-    <!-- ==================== 核心腳本（Firebase 官方帳號防護 + Cloudinary 免費圖影附件 + IG 附圖獨立輪播引擎） ==================== -->
+    <!-- ==================== 核心腳本（Firebase 官方帳號防護 + Cloudinary 免費圖影附件 + IG 圖影輪播引擎） ==================== -->
     <script type="module">
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import {
@@ -667,7 +680,8 @@
             const CLOUDINARY_CONFIG = {
                 cloudName: 'xihu',
                 uploadPreset: 'xihu_upload',
-                uploadUrl: 'https://api.cloudinary.com/v1_1/xihu/auto/upload'
+                imageUploadUrl: 'https://api.cloudinary.com/v1_1/xihu/image/upload',
+                videoUploadUrl: 'https://api.cloudinary.com/v1_1/xihu/video/upload'
             };
 
             const DEFAULT_SETTINGS = {
@@ -679,8 +693,8 @@
                 allowMedia: true
             };
 
-            const MAX_IMAGE_SIZE = 5 * 1024 * 1024;   // 圖片上限 5MB
-            const MAX_VIDEO_SIZE = 20 * 1024 * 1024;  // 影片上限 20MB
+            const MAX_IMAGE_SIZE = 10 * 1024 * 1024;   // 圖片上限 10MB
+            const MAX_VIDEO_SIZE = 100 * 1024 * 1024;  // 影片上限 100MB
 
             const RANDOM_PROMPTS = [
                 '最近在溪湖最推薦的隱藏版美食是哪一間？',
@@ -694,13 +708,11 @@
             ];
 
             const LONG_TEST_QUESTION =
-                '版主你好！想問大家一個困擾我很久的問題，也順便分享一下最近在溪湖生活的心情：\n\n' +
-                '最近這半年感覺工作和課業壓力疊在一起，每天晚上騎車經過糖廠旁邊那條路時，都會忍不住放慢速度吹吹風，想著自己到底是不是走在正確的路上。身邊的朋友看起來都很有目標，只有我常常到了半夜還在懷疑人生，有時候甚至不知道該跟誰傾訴。\n\n' +
-                '順便測試一下超長英文網址防破框效果：https://anonymous-xihu.github.io/test-super-long-url-check-no-overflow-2026\n\n' +
-                '想請問溪湖的大家，在覺得快撐不住的時候，除了吃一碗熱呼呼的羊肉爐或買支冰棒之外，還有沒有什麼私藏的散心角落、宵夜名單，或是能讓自己重新振作起來的小習慣呢？謝謝看到最後的每一個人！';
+                '版主你好！想問一下大家在溪湖平常週末除了逛糖廠、搭五分車跟吃羊肉爐之外，還有沒有推薦適合一個人安靜待整個下午看書、寫筆記或純粹放空的咖啡廳或口袋景點呢？\n\n' +
+                '最近因為期中考加上社團活動同時卡在一起，每天回家都覺得腦袋快燒乾了，很想找個不太吵、插座方便、飲料又好喝的地方轉換一下心情。另外也想偷問大家，宵夜時段溪湖市區哪幾間攤位真的推、不會踩雷？之前看網路文章推薦 https://anonymous-xihu-example-url-for-line-wrap-testing.github.io/local-food-map 結果去的時候已經收攤了，希望在地溪湖人可以無私分享一下自己的私藏清單，先謝謝大家也謝謝辛苦經營匿名版的版主！';
 
             const LONG_TEST_REPLY =
-                '辛苦你了，能把心裡的話打出來就已經很棒了！其實大家看起來都很從容，背後也都有迷惘的時候。推薦傍晚去舊濁水溪堤岸散步看夕陽，也可以去吃碗熱湯好好睡一覺，慢慢走也沒關係，匿名溪湖隨時當你的樹洞 🌊✨';
+                '辛苦了！考前壓力大真的需要換個環境喘口氣～糖廠周邊跟彰水路巷子裡其實藏了幾間氣氛很舒服的小店，宵夜的話大家也歡迎在 IG 留言區一起接力推薦自己的溪湖私藏名單，幫這位同學補血加油！';
 
             const IG_RATIOS = {
                 '9:16': { width: 1080, height: 1920, topSafe: 110, bottomSafe: 140, headerH: 124 },
@@ -816,24 +828,22 @@
                 settings: { ...DEFAULT_SETTINGS },
                 submissions: [],
                 likedIds: new Set(),
-                pendingMediaFile: null,
-                pendingMediaPreviewUrl: null,
-                pendingMediaType: '',
-                isSubmitting: false,
                 activeReplyId: null,
                 activeDeleteId: null,
-                activeDeleteMode: 'question',
+                activeDeleteMode: 'question', // 'question' | 'media'
+                isSubmitting: false,
+                pendingMedia: null, // { file, kind: 'image'|'video', previewUrl }
                 igShare: {
                     item: null,
                     ratio: '9:16',
                     theme: 'sunset',
-                    showMedia: true,
-                    mediaLayout: 'separate', // 'separate' (附圖獨立一張) | 'inline' (與問題合併)
                     showReply: true,
                     showTag: true,
                     showWatermark: true,
+                    showMedia: true,
+                    mediaLayout: 'separate', // 'separate'（預設與問題分開） | 'inline'（合在同一張，僅圖片）
                     loadedImage: null,
-                    imageTainted: false,
+                    imageCorsBlocked: false,
                     slides: [],
                     currentSlideIndex: 0
                 }
@@ -868,22 +878,63 @@
                 return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
             }
 
+            function formatFileSize(bytes) {
+                const n = Number(bytes) || 0;
+                if (n < 1024) return `${n} B`;
+                if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+                return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+            }
+
+            function detectMediaKind(file) {
+                const mime = String(file?.type || '').toLowerCase();
+                const name = String(file?.name || '').toLowerCase();
+                if (mime.startsWith('image/') || /\.(jpe?g|png|gif|webp|bmp|heic|heif|avif)$/.test(name)) {
+                    return 'image';
+                }
+                if (mime.startsWith('video/') || /\.(mp4|mov|m4v|webm|3gp|mkv|avi|ogg|ogv)$/.test(name)) {
+                    return 'video';
+                }
+                return null;
+            }
+
             function normalizeQuestion(raw, fallbackId) {
                 const item = raw || {};
+                const mediaUrl = String(item.mediaUrl || '').trim();
+                const mediaType = mediaUrl && (item.mediaType === 'image' || item.mediaType === 'video')
+                    ? item.mediaType
+                    : '';
                 return {
                     id: item.id || fallbackId || generateId(),
                     tag: item.tag || '心情樹洞',
                     question: String(item.question || '').trim(),
                     reply: String(item.reply || '').trim(),
-                    mediaUrl: String(item.mediaUrl || '').trim(),
-                    mediaType: item.mediaType === 'image' || item.mediaType === 'video' ? item.mediaType : '',
-                    mediaPath: String(item.mediaPath || '').trim(),
+                    mediaUrl,
+                    mediaType,
                     mediaName: String(item.mediaName || '').trim(),
+                    mediaPublicId: String(item.mediaPublicId || '').trim(),
                     isRead: Boolean(item.isRead),
                     isFeatured: Boolean(item.isFeatured || item.isPublic || item.isStarred),
                     likes: Number(item.likes) || 0,
                     createdAt: Number(item.createdAt) || Date.now()
                 };
+            }
+
+            // 轉為跨瀏覽器相容的 MP4（僅轉換封裝與畫質，完全保留影片原始比例、不裁切不加邊）
+            function getPlayableVideoUrl(url) {
+                if (!url || !url.includes('res.cloudinary.com') || !url.includes('/video/upload/')) {
+                    return url;
+                }
+                const transformed = url.replace('/video/upload/', '/video/upload/f_mp4,q_auto/');
+                return transformed.replace(/\.(mov|mkv|avi|3gp|m4v)(\?.*)?$/i, '.mp4$2');
+            }
+
+            // 將 Cloudinary 資源加上 fl_attachment 以利直接下載原檔（保留原始比例）
+            function getDownloadableMediaUrl(url) {
+                if (!url) return '';
+                if (url.includes('res.cloudinary.com') && url.includes('/upload/') && !url.includes('fl_attachment')) {
+                    return url.replace('/upload/', '/upload/fl_attachment/');
+                }
+                return url;
             }
 
             function showToast(message, type = 'info') {
@@ -903,7 +954,19 @@
                     toast.style.opacity = '0';
                     toast.style.transform = 'translateY(-6px)';
                     setTimeout(() => toast.remove(), 260);
-                }, 3600);
+                }, 3200);
+            }
+
+            function showMediaError(title, detail) {
+                const box = $('media-error-box');
+                if (!box) return;
+                if ($('media-error-title')) $('media-error-title').textContent = title || '⚠️ 附件上傳失敗';
+                if ($('media-error-detail')) $('media-error-detail').textContent = detail || '';
+                box.classList.remove('hidden');
+            }
+
+            function clearMediaError() {
+                $('media-error-box')?.classList.add('hidden');
             }
 
             async function copyTextToClipboard(text) {
@@ -927,267 +990,245 @@
                 }
             }
 
-            function formatFileSize(bytes) {
-                if (!bytes || bytes < 1024) return `${bytes || 0} B`;
-                if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-                return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+            function openMediaLightbox(url) {
+                if (!url) return;
+                const modal = $('modal-media-lightbox');
+                const img = $('lightbox-img');
+                const link = $('lightbox-download-link');
+                if (img) img.src = url;
+                if (link) link.href = url;
+                modal?.classList.remove('hidden');
             }
 
-            // 靜態圖片上傳前自動輕量化壓縮（保留 GIF 動畫原檔）
-            async function compressImageIfNeeded(file) {
-                if (!file || !file.type.startsWith('image/') || file.type === 'image/gif' || file.size <= 900 * 1024) {
-                    return file;
+            function closeMediaLightbox() {
+                $('modal-media-lightbox')?.classList.add('hidden');
+                const img = $('lightbox-img');
+                if (img) img.src = '';
+            }
+
+            // 4. 附件選取、輕量化圖片壓縮與 Cloudinary 上傳
+            function clearPendingMedia(resetFileInput = true) {
+                if (state.pendingMedia?.previewUrl) {
+                    try { URL.revokeObjectURL(state.pendingMedia.previewUrl); } catch (_) {}
                 }
+                state.pendingMedia = null;
+                if (resetFileInput && $('media-file-input')) {
+                    $('media-file-input').value = '';
+                }
+                $('media-preview-box')?.classList.add('hidden');
+                $('media-preview-img')?.classList.add('hidden');
+                $('media-preview-video')?.classList.add('hidden');
+                if ($('media-preview-img')) $('media-preview-img').src = '';
+                if ($('media-preview-video')) {
+                    $('media-preview-video').pause();
+                    $('media-preview-video').removeAttribute('src');
+                    $('media-preview-video').load();
+                }
+                $('media-dropzone')?.classList.remove('hidden');
+                $('upload-progress-wrap')?.classList.add('hidden');
+                clearMediaError();
+            }
+
+            function handleSelectedMediaFile(file) {
+                if (!file) return;
+                clearMediaError();
+
+                const kind = detectMediaKind(file);
+                if (!kind) {
+                    showMediaError('⚠️ 不支援的檔案格式', '請選擇常見圖片（JPG、PNG、GIF、WebP）或影片（MP4、MOV、WebM）。');
+                    showToast('不支援此檔案格式', 'error');
+                    return;
+                }
+
+                if (kind === 'image' && file.size > MAX_IMAGE_SIZE) {
+                    showMediaError('⚠️ 圖片檔案過大', `目前選擇的圖片為 ${formatFileSize(file.size)}，上限為 10MB，請換一張較小的圖片。`);
+                    showToast('圖片大小超過 10MB 上限', 'error');
+                    return;
+                }
+                if (kind === 'video' && file.size > MAX_VIDEO_SIZE) {
+                    showMediaError('⚠️ 影片檔案過大', `目前選擇的影片為 ${formatFileSize(file.size)}，免費空間單支影片上限為 100MB，建議先剪短或壓縮後再上傳。`);
+                    showToast('影片大小超過 100MB 上限', 'error');
+                    return;
+                }
+
+                // 釋放舊預覽（注意：不清空 file input，避免 iOS Safari 釋放剛選取的影片）
+                if (state.pendingMedia?.previewUrl) {
+                    try { URL.revokeObjectURL(state.pendingMedia.previewUrl); } catch (_) {}
+                }
+
+                const previewUrl = URL.createObjectURL(file);
+                state.pendingMedia = { file, kind, previewUrl };
+
+                $('media-dropzone')?.classList.add('hidden');
+                $('media-preview-box')?.classList.remove('hidden');
+
+                const imgEl = $('media-preview-img');
+                const vidEl = $('media-preview-video');
+                if (kind === 'image') {
+                    if (vidEl) {
+                        vidEl.classList.add('hidden');
+                        vidEl.removeAttribute('src');
+                    }
+                    if (imgEl) {
+                        imgEl.src = previewUrl;
+                        imgEl.classList.remove('hidden');
+                    }
+                } else {
+                    if (imgEl) {
+                        imgEl.classList.add('hidden');
+                        imgEl.src = '';
+                    }
+                    if (vidEl) {
+                        vidEl.src = previewUrl;
+                        vidEl.classList.remove('hidden');
+                    }
+                }
+
+                if ($('media-preview-name')) $('media-preview-name').textContent = file.name || (kind === 'image' ? '已選擇圖片' : '已選擇影片');
+                if ($('media-preview-meta')) {
+                    $('media-preview-meta').textContent = `${kind === 'image' ? '🖼️ 圖片' : '🎬 影片'} • ${formatFileSize(file.size)}`;
+                }
+            }
+
+            // 靜態大圖自動輕量化壓縮（保留 GIF 動畫原檔）
+            async function compressImageIfNeeded(file) {
+                const isGif = file.type === 'image/gif' || /\.gif$/i.test(file.name || '');
+                if (isGif || file.size < 1.2 * 1024 * 1024) return file;
+
                 return new Promise((resolve) => {
-                    const url = URL.createObjectURL(file);
                     const img = new Image();
+                    const objUrl = URL.createObjectURL(file);
                     img.onload = () => {
-                        URL.revokeObjectURL(url);
-                        const maxDim = 1440;
-                        let w = img.naturalWidth;
-                        let h = img.naturalHeight;
-                        if (w > maxDim || h > maxDim) {
-                            const ratio = Math.min(maxDim / w, maxDim / h);
-                            w = Math.round(w * ratio);
-                            h = Math.round(h * ratio);
-                        }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        if (!ctx) { resolve(file); return; }
-                        ctx.drawImage(img, 0, 0, w, h);
-                        canvas.toBlob((blob) => {
-                            if (blob && blob.size < file.size) {
-                                const newName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
-                                resolve(new File([blob], newName, { type: 'image/jpeg' }));
-                            } else {
-                                resolve(file);
+                        URL.revokeObjectURL(objUrl);
+                        try {
+                            const maxSide = 1600;
+                            let w = img.naturalWidth || img.width;
+                            let h = img.naturalHeight || img.height;
+                            if (w > maxSide || h > maxSide) {
+                                const scale = Math.min(maxSide / w, maxSide / h);
+                                w = Math.round(w * scale);
+                                h = Math.round(h * scale);
                             }
-                        }, 'image/jpeg', 0.85);
+                            const canvas = document.createElement('canvas');
+                            canvas.width = w;
+                            canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            if (!ctx) return resolve(file);
+                            ctx.drawImage(img, 0, 0, w, h);
+                            canvas.toBlob(
+                                (blob) => {
+                                    if (!blob || blob.size >= file.size) return resolve(file);
+                                    const baseName = (file.name || 'image').replace(/\.[^.]+$/, '');
+                                    resolve(new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' }));
+                                },
+                                'image/jpeg',
+                                0.86
+                            );
+                        } catch (_) {
+                            resolve(file);
+                        }
                     };
                     img.onerror = () => {
-                        URL.revokeObjectURL(url);
+                        URL.revokeObjectURL(objUrl);
                         resolve(file);
                     };
-                    img.src = url;
+                    img.src = objUrl;
                 });
             }
 
-            function getMediaUploadErrorMessage(err) {
-                const msg = String(err?.message || err || '');
-                const lower = msg.toLowerCase();
-                if (lower.includes('whitelisted for unsigned') || lower.includes('unsigned')) {
-                    return 'Cloudinary 的 Upload Preset 尚未切換為「Unsigned」，請至 Cloudinary 設定 → Upload presets → 編輯 xihu_upload 改為 Unsigned 並儲存！';
+            function updateUploadProgressUI(visible, percent = 0, label = '') {
+                const wrap = $('upload-progress-wrap');
+                if (!wrap) return;
+                wrap.classList.toggle('hidden', !visible);
+                if (visible) {
+                    const p = Math.max(0, Math.min(100, Math.round(percent)));
+                    if ($('upload-progress-percent')) $('upload-progress-percent').textContent = `${p}%`;
+                    if ($('upload-progress-bar')) $('upload-progress-bar').style.width = `${p}%`;
+                    if (label && $('upload-progress-label')) $('upload-progress-label').textContent = label;
                 }
-                if (lower.includes('upload preset') && lower.includes('not found')) {
-                    return '找不到 Cloudinary 的 Upload Preset「xihu_upload」，請確認名稱拼字是否完全一致。';
-                }
-                if (lower.includes('invalid cloud_name') || lower.includes('cloud_name')) {
-                    return '找不到 Cloudinary 的 Cloud Name「xihu」，請確認 Product Environments 中的 Cloud Name。';
-                }
-                if (lower.includes('file size too large')) {
-                    return '檔案大小超過單檔上限，請壓縮後再試一次。';
-                }
-                if (lower.includes('network') || lower.includes('failed to fetch')) {
-                    return '上傳連線中斷，請檢查網路狀態後再試一次。';
-                }
-                return `圖片／影片上傳失敗（${msg || '請稍後再試'}）`;
             }
 
-            // 透過 Cloudinary Unsigned Preset 上傳圖片與影片（支援即時進度條）
-            async function uploadMediaToCloudinary(rawFile, onProgress) {
-                const fallbackType = rawFile.type.startsWith('video/') ? 'video' : 'image';
-                const fileToUpload = fallbackType === 'image' ? await compressImageIfNeeded(rawFile) : rawFile;
+            function diagnoseCloudinaryError(status, rawMsg, kind) {
+                const msg = String(rawMsg || '');
+                if (/upload preset.*not found|must be whitelisted for unsigned/i.test(msg)) {
+                    return `Cloudinary 預設集設定異常（${msg}）。請至 Cloudinary Settings → Upload → Upload presets 確認「${CLOUDINARY_CONFIG.uploadPreset}」存在且 Signing mode 設為「Unsigned」。`;
+                }
+                if (/file size too large|maximum is/i.test(msg)) {
+                    return `檔案大小超過 Cloudinary 單檔上限（${msg}），請稍微剪短或壓縮影片後再試一次。`;
+                }
+                if (/unsupported|invalid video|invalid image|resource_type/i.test(msg)) {
+                    return `Cloudinary 無法解析此${kind === 'video' ? '影片' : '圖片'}格式（${msg}），建議轉成標準 MP4 或 JPG 後再試。`;
+                }
+                if (status === 0) {
+                    return '網路連線中斷或上傳逾時，請確認網路穩定（若是較大的手機影片，建議切換至 Wi-Fi 再試）。';
+                }
+                return `Cloudinary 回應錯誤（HTTP ${status}：${msg || '未知錯誤'}）。`;
+            }
+
+            async function uploadMediaToCloudinary(pending) {
+                const { kind } = pending;
+                let uploadFile = pending.file;
+
+                if (kind === 'image') {
+                    updateUploadProgressUI(true, 5, '正在最佳化圖片大小...');
+                    uploadFile = await compressImageIfNeeded(uploadFile);
+                }
+
+                const endpoint = kind === 'video'
+                    ? CLOUDINARY_CONFIG.videoUploadUrl
+                    : CLOUDINARY_CONFIG.imageUploadUrl;
 
                 const formData = new FormData();
-                formData.append('file', fileToUpload);
+                formData.append('file', uploadFile);
                 formData.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
+                formData.append('folder', 'anonymous-xihu');
 
                 return new Promise((resolve, reject) => {
                     const xhr = new XMLHttpRequest();
-                    xhr.open('POST', CLOUDINARY_CONFIG.uploadUrl);
+                    xhr.open('POST', endpoint, true);
+                    xhr.timeout = kind === 'video' ? 180000 : 60000;
 
-                    xhr.upload.addEventListener('progress', (e) => {
-                        if (e.lengthComputable && onProgress) {
-                            const pct = Math.min(99, Math.round((e.loaded / e.total) * 100));
-                            onProgress(pct);
+                    xhr.upload.onprogress = (e) => {
+                        if (e.lengthComputable && e.total > 0) {
+                            const pct = (e.loaded / e.total) * 100;
+                            const label = pct >= 99
+                                ? (kind === 'video' ? '檔案已傳送，雲端正在處理影片中...' : '雲端正在儲存圖片...')
+                                : `正在上傳${kind === 'video' ? '影片' : '圖片'}至雲端...`;
+                            updateUploadProgressUI(true, pct, label);
                         }
-                    });
+                    };
 
-                    xhr.addEventListener('load', () => {
-                        let data = null;
-                        try {
-                            data = JSON.parse(xhr.responseText);
-                        } catch (_) {}
+                    xhr.onload = () => {
+                        let parsed = null;
+                        try { parsed = JSON.parse(xhr.responseText || '{}'); } catch (_) {}
 
-                        if (xhr.status >= 200 && xhr.status < 300 && data?.secure_url) {
-                            if (onProgress) onProgress(100);
-                            const mediaType = data.resource_type === 'video' ? 'video' : fallbackType;
+                        if (xhr.status >= 200 && xhr.status < 300 && parsed?.secure_url) {
+                            updateUploadProgressUI(true, 100, '附件上傳完成 ✨');
                             resolve({
-                                mediaUrl: data.secure_url,
-                                mediaType,
-                                mediaPath: data.public_id || '',
-                                mediaName: rawFile.name || data.original_filename || `anonymous-xihu.${data.format || (mediaType === 'video' ? 'mp4' : 'jpg')}`
+                                mediaUrl: parsed.secure_url,
+                                mediaType: kind,
+                                mediaName: pending.file.name || (kind === 'video' ? 'video.mp4' : 'image.jpg'),
+                                mediaPublicId: parsed.public_id || ''
                             });
                         } else {
-                            const errMsg = data?.error?.message || `HTTP ${xhr.status}`;
-                            reject(new Error(errMsg));
+                            const errMsg = parsed?.error?.message || xhr.statusText || '上傳失敗';
+                            reject(new Error(diagnoseCloudinaryError(xhr.status, errMsg, kind)));
                         }
-                    });
+                    };
 
-                    xhr.addEventListener('error', () => {
-                        reject(new Error('Network error while uploading to Cloudinary'));
-                    });
+                    xhr.onerror = () => {
+                        reject(new Error(diagnoseCloudinaryError(0, 'Network Error', kind)));
+                    };
+                    xhr.ontimeout = () => {
+                        reject(new Error('上傳逾時，影片檔案可能較大或網路較慢，請稍後再試一次。'));
+                    };
 
-                    xhr.addEventListener('abort', () => {
-                        reject(new Error('已取消上傳'));
-                    });
-
+                    updateUploadProgressUI(true, 8, `正在上傳${kind === 'video' ? '影片' : '圖片'}至雲端...`);
                     xhr.send(formData);
                 });
             }
 
-            // 處理前端選擇或拖曳的附件
-            function handleSelectMediaFile(file) {
-                if (!file) return;
-                const isImage = file.type.startsWith('image/');
-                const isVideo = file.type.startsWith('video/');
-
-                if (!isImage && !isVideo) {
-                    showToast('僅支援上傳圖片（JPG/PNG/GIF/WebP）或影片（MP4/MOV/WebM）喔！', 'error');
-                    return;
-                }
-                if (isImage && file.size > MAX_IMAGE_SIZE) {
-                    showToast('圖片檔案超過 5MB 上限，請選擇較小的圖片！', 'error');
-                    return;
-                }
-                if (isVideo && file.size > MAX_VIDEO_SIZE) {
-                    showToast('影片檔案超過 20MB 上限，請縮短影片長度或壓縮後再上傳！', 'error');
-                    return;
-                }
-
-                clearPendingMedia();
-                const previewUrl = URL.createObjectURL(file);
-                state.pendingMediaFile = file;
-                state.pendingMediaPreviewUrl = previewUrl;
-                state.pendingMediaType = isVideo ? 'video' : 'image';
-
-                const dropzone = $('media-dropzone');
-                const previewBox = $('media-preview-box');
-                const imgEl = $('media-preview-img');
-                const videoEl = $('media-preview-video');
-                const nameEl = $('media-preview-name');
-                const metaEl = $('media-preview-meta');
-
-                if (dropzone) dropzone.classList.add('hidden');
-                if (previewBox) previewBox.classList.remove('hidden');
-
-                if (isImage && imgEl && videoEl) {
-                    imgEl.src = previewUrl;
-                    imgEl.classList.remove('hidden');
-                    videoEl.classList.add('hidden');
-                    videoEl.removeAttribute('src');
-                } else if (isVideo && imgEl && videoEl) {
-                    videoEl.src = previewUrl;
-                    videoEl.classList.remove('hidden');
-                    imgEl.classList.add('hidden');
-                    imgEl.removeAttribute('src');
-                }
-
-                if (nameEl) nameEl.textContent = file.name || (isVideo ? '匿名附帶影片' : '匿名附帶圖片');
-                if (metaEl) metaEl.textContent = `${isVideo ? '🎬 影片附件' : '🖼️ 圖片附件'} • ${formatFileSize(file.size)}`;
-            }
-
-            function clearPendingMedia() {
-                if (state.pendingMediaPreviewUrl) {
-                    URL.revokeObjectURL(state.pendingMediaPreviewUrl);
-                }
-                state.pendingMediaFile = null;
-                state.pendingMediaPreviewUrl = null;
-                state.pendingMediaType = '';
-
-                if ($('media-file-input')) $('media-file-input').value = '';
-                if ($('media-preview-img')) {
-                    $('media-preview-img').removeAttribute('src');
-                    $('media-preview-img').classList.add('hidden');
-                }
-                if ($('media-preview-video')) {
-                    $('media-preview-video').pause();
-                    $('media-preview-video').removeAttribute('src');
-                    $('media-preview-video').classList.add('hidden');
-                }
-                $('media-preview-box')?.classList.add('hidden');
-                $('media-dropzone')?.classList.remove('hidden');
-                $('upload-progress-wrap')?.classList.add('hidden');
-                if ($('upload-progress-bar')) $('upload-progress-bar').style.width = '0%';
-                if ($('upload-progress-percent')) $('upload-progress-percent').textContent = '0%';
-            }
-
-            function openMediaLightbox(url) {
-                if (!url) return;
-                if ($('lightbox-img')) $('lightbox-img').src = url;
-                if ($('lightbox-download-link')) $('lightbox-download-link').href = url;
-                $('modal-media-lightbox')?.classList.remove('hidden');
-            }
-
-            function triggerMediaDownload(url, filename) {
-                if (!url) return;
-                // 若為 Cloudinary 網址，附加 fl_attachment 讓瀏覽器直接觸發下載
-                let targetUrl = url;
-                if (url.includes('res.cloudinary.com') && url.includes('/upload/') && !url.includes('fl_attachment')) {
-                    targetUrl = url.replace('/upload/', '/upload/fl_attachment/');
-                }
-                const a = document.createElement('a');
-                a.href = targetUrl;
-                a.target = '_blank';
-                a.rel = 'noopener noreferrer';
-                if (filename) a.download = filename;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-            }
-
-            // 產生前台與後台共用的媒體附件獨立區塊（視覺上與提問文字清楚分隔）
-            function buildMediaAttachmentHTML(item, isAdmin = false) {
-                if (!item.mediaUrl) return '';
-                const safeUrl = escapeHTML(item.mediaUrl);
-                const fallbackImg = 'https://placehold.co/800x450/f1f5f9/64748b?text=%E5%9C%96%E7%89%87%E7%84%A1%E6%B3%95%E8%BC%89%E5%85%A5';
-                const hasText = Boolean(item.question);
-                const dividerCls = hasText ? 'mt-3.5 pt-3.5 border-t border-slate-100' : 'mt-2';
-
-                if (item.mediaType === 'video') {
-                    return `
-                        <div class="${dividerCls} space-y-1.5">
-                            <p class="text-[11px] font-extrabold text-slate-400">🎬 附加影片</p>
-                            <div class="rounded-2xl overflow-hidden bg-black border border-slate-200/80 shadow-sm">
-                                <video src="${safeUrl}" controls playsinline preload="metadata" class="w-full max-h-96 bg-black"></video>
-                            </div>
-                        </div>
-                    `;
-                }
-                return `
-                    <div class="${dividerCls} space-y-1.5">
-                        <p class="text-[11px] font-extrabold text-slate-400">🖼️ 附加圖片</p>
-                        <div class="relative group rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/80">
-                            <img
-                                src="${safeUrl}"
-                                alt="匿名投稿附圖"
-                                loading="lazy"
-                                onerror="this.onerror=null;this.src='${fallbackImg}';"
-                                data-action="zoom-media"
-                                data-url="${safeUrl}"
-                                class="w-full ${isAdmin ? 'max-h-72' : 'max-h-96'} object-cover cursor-zoom-in transition duration-200 group-hover:scale-[1.01]"
-                            >
-                            <button type="button" data-action="zoom-media" data-url="${safeUrl}" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-slate-900/65 text-white text-[11px] font-bold backdrop-blur-sm opacity-90 hover:opacity-100 transition">
-                                🔍 放大檢視
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }
-
-            // 4. 雲端診斷與即時監聽（區分一般訪客與官方版主帳號）
+            // 5. 雲端診斷與即時監聽（區分一般訪客與官方版主帳號）
             function getDiagnosticInfo(err) {
                 const code = err?.code || 'unknown';
                 const rawMsg = err?.message || String(err || '');
@@ -1201,7 +1242,7 @@
                 if (code === 'permission-denied') {
                     return {
                         code,
-                        hint: 'Firestore 安全規則阻擋了存取！請確認已將《安全性升級指南》中的嚴格版 Rules（含你的版主 UID）貼入 Firestore 規則並點擊「發佈」。'
+                        hint: 'Firestore 安全規則阻擋了存取！請確認已將《防護升級指南》中的嚴格版 Rules（含你的版主 UID）貼入 Firestore 規則並點擊「發佈」。'
                     };
                 }
                 if (code === 'not-found' || code === 'failed-precondition' || rawMsg.includes('does not exist')) {
@@ -1289,7 +1330,7 @@
                 renderSyncBadge();
                 renderErrorBanner();
 
-                // 1. 監聽公開網站設定（不包含密碼）
+                // 1. 監聽公開網站設定
                 const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'siteConfig');
                 unsubSettings = onSnapshot(
                     settingsRef,
@@ -1418,7 +1459,7 @@
                 showToast(`雲端異常 (${state.lastError.code})，請查看上方診斷提示`, 'error');
             }
 
-            // 5. 雲端讀寫操作
+            // 6. 雲端讀寫操作
             function ensureCloudReady() {
                 if (!currentUser || !db || state.storageMode !== 'cloud') {
                     showToast('雲端尚未連線完成，請先依照上方診斷提示完成 Firebase 設定', 'error');
@@ -1427,20 +1468,20 @@
                 return true;
             }
 
-            async function createQuestion(tag, text, extra = {}) {
+            async function createQuestion(tag, text, mediaInfo = null, initialReply = '') {
                 if (!ensureCloudReady()) return null;
                 const id = generateId();
                 const newItem = normalizeQuestion({
                     id,
                     tag,
                     question: text,
-                    reply: extra.reply || '',
-                    mediaUrl: extra.mediaUrl || '',
-                    mediaType: extra.mediaType || '',
-                    mediaPath: extra.mediaPath || '',
-                    mediaName: extra.mediaName || '',
-                    isRead: Boolean(extra.isRead),
-                    isFeatured: Boolean(extra.isFeatured),
+                    reply: initialReply,
+                    mediaUrl: mediaInfo?.mediaUrl || '',
+                    mediaType: mediaInfo?.mediaType || '',
+                    mediaName: mediaInfo?.mediaName || '',
+                    mediaPublicId: mediaInfo?.mediaPublicId || '',
+                    isRead: false,
+                    isFeatured: false,
                     likes: 0,
                     createdAt: Date.now()
                 }, id);
@@ -1492,16 +1533,6 @@
                 }
             }
 
-            async function removeQuestionMedia(id) {
-                if (!ensureCloudReady()) return false;
-                return updateQuestion(id, {
-                    mediaUrl: '',
-                    mediaType: '',
-                    mediaPath: '',
-                    mediaName: ''
-                });
-            }
-
             async function saveSettings(patch) {
                 if (!ensureCloudReady()) return false;
                 try {
@@ -1540,7 +1571,39 @@
                 }
             }
 
-            // 6. 介面渲染函式
+            // 7. 介面渲染函式（含附圖／影片視覺分隔卡片）
+            function renderMediaCardBlock(item) {
+                if (!item.mediaUrl) return '';
+                const safeUrl = escapeHTML(item.mediaUrl);
+
+                if (item.mediaType === 'image') {
+                    return `
+                        <div class="mt-3.5 pt-3 border-t border-slate-100 space-y-1.5">
+                            <p class="text-[11px] font-extrabold text-slate-400">🖼️ 附加圖片（點擊可放大）</p>
+                            <button type="button" data-action="zoom-media" data-url="${safeUrl}" class="block w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/80 hover:opacity-95 transition text-left">
+                                <img src="${safeUrl}" alt="匿名投稿附圖" loading="lazy" class="max-h-80 w-full object-contain bg-slate-900/5">
+                            </button>
+                        </div>
+                    `;
+                }
+
+                if (item.mediaType === 'video') {
+                    const playableUrl = escapeHTML(getPlayableVideoUrl(item.mediaUrl));
+                    return `
+                        <div class="mt-3.5 pt-3 border-t border-slate-100 space-y-1.5">
+                            <p class="text-[11px] font-extrabold text-slate-400">🎬 附加影片</p>
+                            <div class="rounded-2xl overflow-hidden bg-black border border-slate-200/80">
+                                <video controls playsinline preload="metadata" class="max-h-80 w-full bg-black">
+                                    <source src="${playableUrl}" type="video/mp4">
+                                    <source src="${safeUrl}">
+                                </video>
+                            </div>
+                        </div>
+                    `;
+                }
+                return '';
+            }
+
             function switchView(viewName) {
                 state.view = viewName;
                 $('view-frontend')?.classList.toggle('hidden', viewName !== 'frontend');
@@ -1597,6 +1660,9 @@
 
                 const allowMedia = s.allowMedia !== false;
                 $('media-upload-section')?.classList.toggle('hidden', !allowMedia);
+                if (!allowMedia && state.pendingMedia) {
+                    clearPendingMedia(true);
+                }
 
                 const isSubmit = state.frontTab === 'submit';
                 $('panel-front-submit')?.classList.toggle('hidden', !isSubmit);
@@ -1634,6 +1700,12 @@
                         : 'bg-rose-50 hover:bg-rose-100 text-rose-600 border-rose-200';
                     const likeLabel = hasLiked ? '❤️ 已共鳴' : '🤍 共鳴';
 
+                    const questionBlock = item.question
+                        ? `<p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed whitespace-pre-wrap break-anywhere">${escapeHTML(item.question)}</p>`
+                        : `<p class="text-xs font-bold text-slate-400 italic">（純附件投稿）</p>`;
+
+                    const mediaBlock = renderMediaCardBlock(item);
+
                     const replyBlock = item.reply
                         ? `<div class="mt-3.5 p-3.5 rounded-2xl bg-gradient-to-br from-rose-50 to-indigo-50/60 border border-rose-100">
                                <div class="flex items-center gap-1.5 text-[11px] font-extrabold text-rose-600 mb-1">
@@ -1644,22 +1716,10 @@
                            </div>`
                         : '';
 
-                    const questionBlock = item.question
-                        ? `<p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed whitespace-pre-wrap break-anywhere">${escapeHTML(item.question)}</p>`
-                        : '';
-
-                    const mediaBlock = buildMediaAttachmentHTML(item, false);
-                    const mediaPill = item.mediaType === 'video'
-                        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-600">🎬 影片</span>'
-                        : (item.mediaType === 'image' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-50 text-sky-600">🖼️ 附圖</span>' : '');
-
                     return `
                         <article class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm">
                             <div class="flex items-center justify-between gap-2 mb-2.5">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-50 text-rose-600">#${escapeHTML(item.tag)}</span>
-                                    ${mediaPill}
-                                </div>
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-50 text-rose-600">#${escapeHTML(item.tag)}</span>
                                 <span class="text-[11px] text-slate-400 font-medium">${formatTime(item.createdAt)}</span>
                             </div>
                             ${questionBlock}
@@ -1745,37 +1805,41 @@
                         ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white">NEW</span>'
                         : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">已讀</span>';
 
+                    const mediaBadge = item.mediaType === 'image'
+                        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-50 text-sky-600 border border-sky-200/70">🖼️ 附圖片</span>'
+                        : item.mediaType === 'video'
+                            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-50 text-purple-600 border border-purple-200/70">🎬 附影片</span>'
+                            : '';
+
                     const featuredBtnClass = item.isFeatured
                         ? 'bg-amber-100 text-amber-800 border-amber-300'
                         : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-amber-50 hover:text-amber-700';
+
+                    const questionBlock = item.question
+                        ? `<p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed whitespace-pre-wrap break-anywhere">${escapeHTML(item.question)}</p>`
+                        : `<p class="text-xs font-bold text-slate-400 italic">（訪客僅附加圖片／影片，未填寫文字）</p>`;
+
+                    const mediaBlock = renderMediaCardBlock(item);
 
                     const replyPreview = item.reply
                         ? `<div class="mt-3 p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/70 text-xs text-emerald-900 leading-relaxed whitespace-pre-wrap break-anywhere"><span class="font-extrabold text-emerald-700">版主回覆：</span>${escapeHTML(item.reply)}</div>`
                         : '';
 
-                    const mediaBadge = item.mediaType === 'video'
-                        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-100 text-purple-700">🎬 附影片</span>'
-                        : (item.mediaType === 'image' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-700">🖼️ 附圖片</span>' : '');
-
-                    const questionTextHtml = item.question
-                        ? `<p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed whitespace-pre-wrap break-anywhere">${escapeHTML(item.question)}</p>`
-                        : '<p class="text-xs italic text-slate-400">（僅附帶圖片／影片，未填寫文字）</p>';
-
-                    const mediaPreviewHtml = buildMediaAttachmentHTML(item, true);
-
-                    const mediaAdminActions = item.mediaUrl
-                        ? `<button type="button" data-action="download-media" data-id="${escapeHTML(item.id)}" class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold active:scale-95 transition">
+                    const mediaActionBtns = item.mediaUrl
+                        ? `
+                            <a href="${escapeHTML(getDownloadableMediaUrl(item.mediaUrl))}" target="_blank" rel="noopener noreferrer" download class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold active:scale-95 transition">
                                 ⬇️ 下載附件
-                           </button>
-                           <button type="button" data-action="remove-media" data-id="${escapeHTML(item.id)}" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-bold active:scale-95 transition">
+                            </a>
+                            <button type="button" data-action="remove-media" data-id="${escapeHTML(item.id)}" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-bold active:scale-95 transition">
                                 🧹 移除附件
-                           </button>`
+                            </button>
+                          `
                         : '';
 
                     return `
                         <article class="bg-white rounded-3xl p-4 sm:p-5 border ${!item.isRead ? 'border-rose-300 ring-2 ring-rose-100' : 'border-slate-200/80'} shadow-sm transition">
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                                <div class="flex items-center gap-2">
+                                <div class="flex flex-wrap items-center gap-1.5">
                                     ${unreadDot}
                                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-600">#${escapeHTML(item.tag)}</span>
                                     ${mediaBadge}
@@ -1784,8 +1848,8 @@
                                 <span class="text-[11px] text-slate-400 font-medium">${formatTime(item.createdAt)}</span>
                             </div>
 
-                            ${questionTextHtml}
-                            ${mediaPreviewHtml}
+                            ${questionBlock}
+                            ${mediaBlock}
                             ${replyPreview}
 
                             <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
@@ -1796,12 +1860,12 @@
                                     💬 ${item.reply ? '編輯回覆' : '撰寫回覆'}
                                 </button>
                                 <button type="button" data-action="toggle-feature" data-id="${escapeHTML(item.id)}" class="px-3 py-2 rounded-xl border text-xs font-bold active:scale-95 transition ${featuredBtnClass}">
-                                    ${item.isFeatured ? '⭐ 已精選（問答牆顯示中）' : '☆ 設為精選（顯示於問答牆）'}
+                                    ${item.isFeatured ? '⭐ 已精選' : '☆ 設為精選'}
                                 </button>
                                 <button type="button" data-action="toggle-read" data-id="${escapeHTML(item.id)}" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold active:scale-95 transition">
                                     ${item.isRead ? '標為未讀' : '標為已讀'}
                                 </button>
-                                ${mediaAdminActions}
+                                ${mediaActionBtns}
                                 <button type="button" data-action="delete" data-id="${escapeHTML(item.id)}" class="ml-auto px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold active:scale-95 transition">
                                     刪除
                                 </button>
@@ -1831,7 +1895,7 @@
                 }
             }
 
-            // 7. HTML5 Canvas Instagram 分享卡片渲染（附圖獨立分頁 ＋ 自動縮字 ＋ 超長輪播引擎）
+            // 8. HTML5 Canvas Instagram 分享卡片渲染（附圖獨立成張 ＋ 原始比例影片輪播 ＋ 自動縮字）
             function drawRoundedRect(ctx, x, y, w, h, r) {
                 const radius = Math.min(r, w / 2, h / 2);
                 ctx.beginPath();
@@ -1875,78 +1939,32 @@
                 return arr;
             }
 
-            function updateRatioButtonsUI() {
-                const activeCls = 'py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-rose-500 bg-rose-50 text-rose-600 transition';
-                const idleCls = 'py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
-                if ($('ig-ratio-916')) $('ig-ratio-916').className = state.igShare.ratio === '9:16' ? activeCls : idleCls;
-                if ($('ig-ratio-45'))  $('ig-ratio-45').className  = state.igShare.ratio === '4:5'  ? activeCls : idleCls;
-                if ($('ig-ratio-11'))  $('ig-ratio-11').className  = state.igShare.ratio === '1:1'  ? activeCls : idleCls;
+            function loadImageForCanvas(url) {
+                return new Promise((resolve) => {
+                    if (!url) return resolve({ img: null, corsBlocked: false });
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    img.onload = () => resolve({ img, corsBlocked: false });
+                    img.onerror = () => {
+                        const fallback = new Image();
+                        fallback.onload = () => resolve({ img: fallback, corsBlocked: true });
+                        fallback.onerror = () => resolve({ img: null, corsBlocked: false });
+                        fallback.src = url;
+                    };
+                    img.src = url;
+                });
             }
 
-            function updateMediaLayoutUI() {
-                const isSeparate = state.igShare.mediaLayout === 'separate';
-                const activeCls = 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition bg-rose-500 text-white shadow-sm';
-                const idleCls = 'py-1.5 px-2 rounded-lg text-[11px] font-bold transition text-slate-600 hover:bg-slate-100';
-                if ($('ig-media-separate')) $('ig-media-separate').className = isSeparate ? activeCls : idleCls;
-                if ($('ig-media-inline'))   $('ig-media-inline').className   = !isSeparate ? activeCls : idleCls;
-
-                const hasImg = state.igShare.item?.mediaType === 'image' && Boolean(state.igShare.item?.mediaUrl);
-                $('ig-media-layout-row')?.classList.toggle('hidden', !(hasImg && state.igShare.showMedia));
+            function calcInlineMediaHeight(img, maxW, maxH) {
+                if (!img || !img.naturalWidth || !img.naturalHeight) return 0;
+                const aspect = img.naturalHeight / img.naturalWidth;
+                return Math.min(maxH, Math.max(200, Math.round(maxW * aspect)));
             }
 
-            // 計算「嵌在問題卡片內」時的附圖尺寸
-            function getInlineMediaBox(img, contentW, hasQuestionText, ratio) {
-                if (!img || !img.naturalWidth || !img.naturalHeight) return null;
-                let maxH;
-                if (hasQuestionText) {
-                    maxH = ratio === '9:16' ? 420 : (ratio === '4:5' ? 300 : 230);
-                } else {
-                    maxH = ratio === '9:16' ? 860 : (ratio === '4:5' ? 620 : 460);
-                }
-                const scale = Math.min(contentW / img.naturalWidth, maxH / img.naturalHeight, 1.35);
-                return {
-                    drawW: Math.min(contentW, Math.max(120, Math.round(img.naturalWidth * scale))),
-                    drawH: Math.min(maxH, Math.max(120, Math.round(img.naturalHeight * scale)))
-                };
-            }
-
-            // 計算「獨立一張附圖卡片」時的大圖尺寸（盡量放大呈現、不裁切變形）
-            function getDedicatedMediaBox(img, contentW, maxImgH) {
-                if (!img || !img.naturalWidth || !img.naturalHeight) return null;
-                const safeMaxH = Math.max(200, maxImgH);
-                const scale = Math.min(contentW / img.naturalWidth, safeMaxH / img.naturalHeight, 1.6);
-                return {
-                    drawW: Math.min(contentW, Math.max(160, Math.round(img.naturalWidth * scale))),
-                    drawH: Math.min(safeMaxH, Math.max(160, Math.round(img.naturalHeight * scale)))
-                };
-            }
-
-            function appendReplySlides(slides, ctx, replyText, options) {
-                const { rSize, rLineH, contentW, maxBodyMulti, showTag, replyBoxChromeH, fontFamily } = options;
-                ctx.font = `600 ${rSize}px ${fontFamily}`;
-                const allRLines = wrapTextLines(ctx, replyText, contentW - 56);
-                let rCursor = 0;
-                while (rCursor < allRLines.length) {
-                    const isReplyCont = rCursor > 0;
-                    const replyTopMetaH = (showTag || isReplyCont) ? 66 : 0;
-                    const maxRLines = Math.max(1, Math.floor((maxBodyMulti - replyTopMetaH - replyBoxChromeH) / rLineH));
-                    const rawRChunk = allRLines.slice(rCursor, rCursor + maxRLines);
-                    const rChunk = trimChunkLines(rawRChunk, isReplyCont);
-                    rCursor += rawRChunk.length;
-
-                    slides.push({
-                        slideType: 'reply',
-                        qSize: 34,
-                        qLineH: 52,
-                        qLines: [],
-                        qContinued: false,
-                        includeMedia: false,
-                        mediaBox: null,
-                        rSize,
-                        rLineH,
-                        rLines: rChunk,
-                        rContinued: isReplyCont
-                    });
+            function stopIGVideoPreview() {
+                const vid = $('ig-preview-video');
+                if (vid) {
+                    try { vid.pause(); } catch (_) {}
                 }
             }
 
@@ -1966,159 +1984,66 @@
                 const maxBodySingle = maxCardH - cfg.headerH - contentTopPad - contentBottomPad;
                 const maxBodyMulti = maxBodySingle - multiFooterH;
 
-                const rawQuestion = String(item.question || '').trim();
-                const showMediaImg = Boolean(
-                    state.igShare.showMedia &&
-                    item.mediaType === 'image' &&
-                    state.igShare.loadedImage
-                );
-                const isSeparateMedia = showMediaImg && state.igShare.mediaLayout === 'separate';
+                const questionText = String(item.question || '').trim();
                 const showReply = state.igShare.showReply && Boolean(item.reply);
                 const replyText = showReply ? String(item.reply || '').trim() : '';
                 const showTag = state.igShare.showTag;
                 const tagRowH = showTag ? 66 : 0;
 
-                // ===== 模式一：附圖與問題分開（獨立成張） =====
-                if (isSeparateMedia) {
-                    const slides = [];
-                    const dedicatedImgMaxH = (rawQuestion || (showReply && replyText) ? maxBodyMulti : maxBodySingle) - tagRowH - 12;
-                    const dedicatedBox = getDedicatedMediaBox(state.igShare.loadedImage, contentW, dedicatedImgMaxH);
+                const hasUsableImage = item.mediaType === 'image' && Boolean(state.igShare.loadedImage) && state.igShare.showMedia;
+                const hasUsableVideo = item.mediaType === 'video' && Boolean(item.mediaUrl) && state.igShare.showMedia;
+                const wantSeparateMedia = hasUsableImage && state.igShare.mediaLayout === 'separate';
+                const wantInlineMedia = hasUsableImage && state.igShare.mediaLayout === 'inline';
 
-                    const makeMediaSlide = () => ({
-                        slideType: 'media',
-                        qSize: 34,
-                        qLineH: 52,
-                        qLines: [],
-                        qContinued: false,
-                        includeMedia: true,
-                        mediaBox: dedicatedBox,
-                        rSize: 30,
-                        rLineH: 46,
-                        rLines: [],
-                        rContinued: false
-                    });
-
-                    // 若此則只有附圖、沒有問題文字
-                    if (!rawQuestion) {
-                        slides.push(makeMediaSlide());
-                        if (showReply && replyText) {
-                            appendReplySlides(slides, ctx, replyText, {
-                                rSize: 30, rLineH: 46, contentW, maxBodyMulti, showTag, replyBoxChromeH, fontFamily
-                            });
-                        }
-                        const totalPages = slides.length;
-                        return slides.map((s, idx) => ({ ...s, page: idx + 1, totalPages }));
-                    }
-
-                    // 有問題文字：先試著讓「問題（＋回覆）」在第一張自動縮字塞好，附圖獨立放下一張
-                    let placedTextSingle = false;
-                    for (let qSize = 42; qSize >= 30; qSize -= 2) {
-                        const qLineH = Math.round(qSize * 1.52);
-                        const rSize = Math.max(26, Math.round(qSize * 0.82));
-                        const rLineH = Math.round(rSize * 1.5);
-
-                        ctx.font = `700 ${qSize}px ${fontFamily}`;
-                        const qLines = wrapTextLines(ctx, rawQuestion, contentW);
-                        const qBlockH = qLines.length * qLineH;
-
-                        let rLines = [];
-                        let rBlockH = 0;
-                        if (showReply && replyText) {
-                            ctx.font = `600 ${rSize}px ${fontFamily}`;
-                            rLines = wrapTextLines(ctx, replyText, contentW - 56);
-                            rBlockH = replyGap + rLines.length * rLineH + replyBoxChromeH;
-                        }
-
-                        if (tagRowH + qBlockH + rBlockH <= maxBodyMulti) {
-                            slides.push({
-                                slideType: 'question',
-                                qSize,
-                                qLineH,
-                                qLines,
-                                qContinued: false,
-                                includeMedia: false,
-                                mediaBox: null,
-                                rSize,
-                                rLineH,
-                                rLines,
-                                rContinued: false
-                            });
-                            slides.push(makeMediaSlide());
-                            placedTextSingle = true;
-                            break;
-                        }
-                    }
-
-                    if (!placedTextSingle) {
-                        // 超長問題：依序切成多張問題卡 → 接著放獨立附圖卡 → 最後接回覆卡
-                        const qSize = 34;
-                        const qLineH = 52;
-                        const rSize = 30;
-                        const rLineH = 46;
-
-                        ctx.font = `700 ${qSize}px ${fontFamily}`;
-                        const allQLines = wrapTextLines(ctx, rawQuestion, contentW);
-
-                        let qCursor = 0;
-                        while (qCursor < allQLines.length) {
-                            const isFirstPage = slides.length === 0;
-                            const topMetaH = (showTag || !isFirstPage) ? 66 : 0;
-                            const maxLines = Math.max(1, Math.floor((maxBodyMulti - topMetaH) / qLineH));
-                            const rawChunk = allQLines.slice(qCursor, qCursor + maxLines);
-                            const chunk = trimChunkLines(rawChunk, !isFirstPage);
-                            qCursor += rawChunk.length;
-
-                            slides.push({
-                                slideType: 'question',
-                                qSize,
-                                qLineH,
-                                qLines: chunk,
-                                qContinued: !isFirstPage,
-                                includeMedia: false,
-                                mediaBox: null,
-                                rSize,
-                                rLineH,
-                                rLines: [],
-                                rContinued: false
-                            });
-                        }
-
-                        // 獨立附圖卡
-                        slides.push(makeMediaSlide());
-
-                        // 若有版主回覆，獨立放於附圖卡之後
-                        if (showReply && replyText) {
-                            appendReplySlides(slides, ctx, replyText, {
-                                rSize, rLineH, contentW, maxBodyMulti, showTag, replyBoxChromeH, fontFamily
-                            });
-                        }
-                    }
-
-                    const totalPages = slides.length;
-                    return slides.map((s, idx) => ({ ...s, page: idx + 1, totalPages }));
+                // 純圖片、無文字且無回覆時，直接產生單張附圖卡片
+                if (!questionText && !replyText && hasUsableImage) {
+                    return [{
+                        type: 'media',
+                        page: 1,
+                        totalPages: 1,
+                        qSize: 34, qLineH: 52, qLines: [], qContinued: false,
+                        rSize: 30, rLineH: 46, rLines: [], rContinued: false,
+                        includeInlineMedia: false,
+                        nextIsMedia: false,
+                        nextIsVideo: false
+                    }];
                 }
 
-                // ===== 模式二：無附圖，或使用者選擇「與問題合在同一張」 =====
-                const questionText = rawQuestion || (item.mediaType === 'video' ? '（附帶匿名影片投稿）' : (showMediaImg ? '' : '（無內容）'));
-                const mediaBox = showMediaImg
-                    ? getInlineMediaBox(state.igShare.loadedImage, contentW, Boolean(questionText), state.igShare.ratio)
-                    : null;
-                const mediaGap = (mediaBox && questionText) ? 24 : 0;
-                const mediaTotalH = mediaBox ? (mediaGap + mediaBox.drawH) : 0;
+                // 純影片、無文字且無回覆時，直接呈現原始比例影片頁
+                if (!questionText && !replyText && hasUsableVideo) {
+                    return [{
+                        type: 'video',
+                        page: 1,
+                        totalPages: 1,
+                        qSize: 34, qLineH: 52, qLines: [], qContinued: false,
+                        rSize: 30, rLineH: 46, rLines: [], rContinued: false,
+                        includeInlineMedia: false,
+                        nextIsMedia: false,
+                        nextIsVideo: false
+                    }];
+                }
+
+                const textSlides = [];
+                const effectiveQuestion = questionText || (item.mediaType === 'video' ? '（匿名投稿附上了一支影片）' : '（匿名投稿附圖）');
+
+                // 若為「附圖合在同一張」，保留適度附圖區塊高度
+                const inlineImgMaxH = state.igShare.ratio === '9:16' ? 460 : (state.igShare.ratio === '4:5' ? 340 : 250);
+                const inlineImgH = wantInlineMedia ? calcInlineMediaHeight(state.igShare.loadedImage, contentW, inlineImgMaxH) : 0;
+                const inlineMediaReserve = wantInlineMedia ? (inlineImgH + 28) : 0;
+
+                // 若後面還有附圖或影片頁，需預留卡片底部「往左滑」提示列高度
+                const singleTryBudget = (wantSeparateMedia || hasUsableVideo) ? maxBodyMulti : maxBodySingle;
 
                 // 階段一：單頁自動縮字（42px 降至 30px）
+                let fitInOneTextSlide = false;
                 for (let qSize = 42; qSize >= 30; qSize -= 2) {
                     const qLineH = Math.round(qSize * 1.52);
                     const rSize = Math.max(26, Math.round(qSize * 0.82));
                     const rLineH = Math.round(rSize * 1.5);
 
-                    let qLines = [];
-                    let qBlockH = 0;
-                    if (questionText) {
-                        ctx.font = `700 ${qSize}px ${fontFamily}`;
-                        qLines = wrapTextLines(ctx, questionText, contentW);
-                        qBlockH = qLines.length * qLineH;
-                    }
+                    ctx.font = `700 ${qSize}px ${fontFamily}`;
+                    const qLines = wrapTextLines(ctx, effectiveQuestion, contentW);
+                    const qBlockH = qLines.length * qLineH;
 
                     let rLines = [];
                     let rBlockH = 0;
@@ -2128,102 +2053,167 @@
                         rBlockH = replyGap + rLines.length * rLineH + replyBoxChromeH;
                     }
 
-                    if (tagRowH + qBlockH + mediaTotalH + rBlockH <= maxBodySingle) {
-                        return [{
-                            slideType: (!questionText && mediaBox) ? 'media' : 'question',
-                            page: 1,
-                            totalPages: 1,
+                    if (tagRowH + qBlockH + inlineMediaReserve + rBlockH <= singleTryBudget) {
+                        textSlides.push({
+                            type: 'text',
                             qSize,
                             qLineH,
                             qLines,
                             qContinued: false,
-                            includeMedia: Boolean(mediaBox),
-                            mediaBox,
                             rSize,
                             rLineH,
                             rLines,
-                            rContinued: false
-                        }];
+                            rContinued: false,
+                            includeInlineMedia: wantInlineMedia,
+                            inlineImgH
+                        });
+                        fitInOneTextSlide = true;
+                        break;
                     }
                 }
 
-                // 階段二：超長自動分頁輪播模式（鎖定易讀字級，切分為 1/N、2/N...）
-                const qSize = 34;
-                const qLineH = 52;
-                const rSize = 30;
-                const rLineH = 46;
+                // 階段二：超長自動分頁輪播模式
+                if (!fitInOneTextSlide) {
+                    const qSize = 34;
+                    const qLineH = 52;
+                    const rSize = 30;
+                    const rLineH = 46;
 
-                ctx.font = `700 ${qSize}px ${fontFamily}`;
-                const allQLines = questionText ? wrapTextLines(ctx, questionText, contentW) : [];
+                    ctx.font = `700 ${qSize}px ${fontFamily}`;
+                    const allQLines = wrapTextLines(ctx, effectiveQuestion, contentW);
 
-                const slides = [];
-                if (allQLines.length === 0 && mediaBox) {
-                    slides.push({
-                        slideType: 'media',
-                        qSize,
-                        qLineH,
-                        qLines: [],
-                        qContinued: false,
-                        includeMedia: true,
-                        mediaBox,
-                        rSize,
-                        rLineH,
-                        rLines: [],
-                        rContinued: false
-                    });
-                } else {
                     let qCursor = 0;
                     while (qCursor < allQLines.length) {
-                        const isFirstPage = slides.length === 0;
+                        const isFirstPage = textSlides.length === 0;
                         const topMetaH = (showTag || !isFirstPage) ? 66 : 0;
-                        const reservedMediaH = (isFirstPage && mediaBox) ? mediaTotalH : 0;
-                        const maxLines = Math.max(1, Math.floor((maxBodyMulti - topMetaH - reservedMediaH) / qLineH));
+                        const maxLines = Math.max(1, Math.floor((maxBodyMulti - topMetaH) / qLineH));
                         const rawChunk = allQLines.slice(qCursor, qCursor + maxLines);
                         const chunk = trimChunkLines(rawChunk, !isFirstPage);
                         qCursor += rawChunk.length;
 
-                        slides.push({
-                            slideType: 'question',
+                        textSlides.push({
+                            type: 'text',
                             qSize,
                             qLineH,
                             qLines: chunk,
                             qContinued: !isFirstPage,
-                            includeMedia: isFirstPage && Boolean(mediaBox),
-                            mediaBox: isFirstPage ? mediaBox : null,
                             rSize,
                             rLineH,
                             rLines: [],
-                            rContinued: false
+                            rContinued: false,
+                            includeInlineMedia: false,
+                            inlineImgH: 0
+                        });
+                    }
+
+                    // 若開啟版主回覆：優先嘗試併入最後一頁，塞不下就開新頁
+                    if (showReply && replyText) {
+                        ctx.font = `600 ${rSize}px ${fontFamily}`;
+                        const allRLines = wrapTextLines(ctx, replyText, contentW - 56);
+
+                        const lastSlide = textSlides[textSlides.length - 1];
+                        const lastTopMetaH = (showTag || lastSlide.qContinued) ? 66 : 0;
+                        const lastUsedH = lastTopMetaH + lastSlide.qLines.length * qLineH;
+                        const fullReplyH = replyGap + allRLines.length * rLineH + replyBoxChromeH;
+
+                        if (lastUsedH + fullReplyH <= maxBodyMulti) {
+                            lastSlide.rLines = allRLines;
+                        } else {
+                            let rCursor = 0;
+                            while (rCursor < allRLines.length) {
+                                const isReplyCont = rCursor > 0;
+                                const replyTopMetaH = (showTag || isReplyCont) ? 66 : 0;
+                                const maxRLines = Math.max(1, Math.floor((maxBodyMulti - replyTopMetaH - replyBoxChromeH) / rLineH));
+                                const rawRChunk = allRLines.slice(rCursor, rCursor + maxRLines);
+                                const rChunk = trimChunkLines(rawRChunk, isReplyCont);
+                                rCursor += rawRChunk.length;
+
+                                textSlides.push({
+                                    type: 'text',
+                                    qSize,
+                                    qLineH,
+                                    qLines: [],
+                                    qContinued: false,
+                                    rSize,
+                                    rLineH,
+                                    rLines: rChunk,
+                                    rContinued: isReplyCont,
+                                    includeInlineMedia: false,
+                                    inlineImgH: 0
+                                });
+                            }
+                        }
+                    }
+
+                    // 若原本選 inline 模式但文字太長已分頁，自動把附圖補在獨立一頁避免擠壓文字
+                    if (wantInlineMedia) {
+                        textSlides.push({
+                            type: 'media',
+                            qSize, qLineH, qLines: [], qContinued: false,
+                            rSize, rLineH, rLines: [], rContinued: false,
+                            includeInlineMedia: false,
+                            inlineImgH: 0
                         });
                     }
                 }
 
-                if (showReply && replyText) {
-                    ctx.font = `600 ${rSize}px ${fontFamily}`;
-                    const allRLines = wrapTextLines(ctx, replyText, contentW - 56);
-
-                    const lastSlide = slides.length > 0 ? slides[slides.length - 1] : null;
-                    const lastTopMetaH = lastSlide && (showTag || lastSlide.qContinued) ? 66 : 0;
-                    const lastMediaH = lastSlide && lastSlide.includeMedia && lastSlide.mediaBox
-                        ? ((lastSlide.qLines.length > 0 ? 24 : 0) + lastSlide.mediaBox.drawH)
-                        : 0;
-                    const lastUsedH = lastSlide ? (lastTopMetaH + lastSlide.qLines.length * qLineH + lastMediaH) : Infinity;
-                    const fullReplyH = replyGap + allRLines.length * rLineH + replyBoxChromeH;
-
-                    if (lastSlide && lastUsedH + fullReplyH <= maxBodyMulti) {
-                        lastSlide.rLines = allRLines;
-                    } else {
-                        appendReplySlides(slides, ctx, replyText, {
-                            rSize, rLineH, contentW, maxBodyMulti, showTag, replyBoxChromeH, fontFamily
-                        });
-                    }
+                // 附圖分開頁或影片輪播頁（影片保留原始比例獨立為最後一頁）
+                if (wantSeparateMedia) {
+                    textSlides.push({
+                        type: 'media',
+                        qSize: 34, qLineH: 52, qLines: [], qContinued: false,
+                        rSize: 30, rLineH: 46, rLines: [], rContinued: false,
+                        includeInlineMedia: false,
+                        inlineImgH: 0
+                    });
+                } else if (hasUsableVideo) {
+                    textSlides.push({
+                        type: 'video',
+                        qSize: 34, qLineH: 52, qLines: [], qContinued: false,
+                        rSize: 30, rLineH: 46, rLines: [], rContinued: false,
+                        includeInlineMedia: false,
+                        inlineImgH: 0
+                    });
                 }
 
-                const totalPages = slides.length;
-                return slides.map((s, idx) => ({ ...s, page: idx + 1, totalPages }));
+                const totalPages = textSlides.length;
+                return textSlides.map((s, idx) => ({
+                    ...s,
+                    page: idx + 1,
+                    totalPages,
+                    nextIsMedia: idx + 1 < totalPages && textSlides[idx + 1].type === 'media',
+                    nextIsVideo: idx + 1 < totalPages && textSlides[idx + 1].type === 'video'
+                }));
             }
 
-            function drawIGSlideToCanvas(canvas, slide, item, allSlides = []) {
+            function drawContainedRoundedImage(ctx, img, x, y, boxW, boxH, radius) {
+                const iw = img.naturalWidth || img.width;
+                const ih = img.naturalHeight || img.height;
+                if (!iw || !ih) return;
+
+                const scale = Math.min(boxW / iw, boxH / ih);
+                const drawW = Math.round(iw * scale);
+                const drawH = Math.round(ih * scale);
+                const drawX = Math.round(x + (boxW - drawW) / 2);
+                const drawY = Math.round(y + (boxH - drawH) / 2);
+
+                ctx.save();
+                drawRoundedRect(ctx, drawX, drawY, drawW, drawH, radius);
+                ctx.clip();
+                ctx.drawImage(img, drawX, drawY, drawW, drawH);
+                ctx.restore();
+
+                ctx.save();
+                drawRoundedRect(ctx, drawX, drawY, drawW, drawH, radius);
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawIGSlideToCanvas(canvas, slide, item) {
+                if (!slide || slide.type === 'video') return;
+
                 const cfg = IG_RATIOS[state.igShare.ratio] || IG_RATIOS['9:16'];
                 const W = cfg.width;
                 const H = cfg.height;
@@ -2254,7 +2244,7 @@
                 ctx.fill();
                 ctx.restore();
 
-                // 2. 計算卡片高度並垂直置中於安全區域
+                // 2. 卡片尺寸與置中計算
                 const cardW = 900;
                 const cardX = (W - cardW) / 2;
                 const padX = 64;
@@ -2264,22 +2254,33 @@
                 const contentBottomPad = 48;
                 const isMultiPage = slide.totalPages > 1;
                 const multiFooterH = isMultiPage ? 46 : 0;
-
-                const hasQ = slide.qLines.length > 0;
-                const hasMedia = Boolean(slide.includeMedia && slide.mediaBox && state.igShare.loadedImage);
-                const hasR = slide.rLines.length > 0;
-                const isDedicatedMedia = slide.slideType === 'media' && !hasQ && !hasR;
-                const showTopMeta = state.igShare.showTag || slide.qContinued || slide.rContinued;
-                const topMetaH = showTopMeta ? 66 : 0;
-                const qBlockH = hasQ ? slide.qLines.length * slide.qLineH : 0;
-                const mediaGap = (hasQ && hasMedia) ? 24 : 0;
-                const mediaH = hasMedia ? slide.mediaBox.drawH : 0;
-                const replyGap = ((hasQ || hasMedia) && hasR) ? 28 : 0;
-                const rBoxH = hasR ? slide.rLines.length * slide.rLineH + 84 : 0;
-
                 const maxCardH = H - cfg.topSafe - cfg.bottomSafe;
-                const actualCardH = headerH + contentTopPad + topMetaH + qBlockH + mediaGap + mediaH + replyGap + rBoxH + multiFooterH + contentBottomPad;
-                const cardH = Math.min(maxCardH, actualCardH);
+
+                let cardH = maxCardH;
+                const isMediaSlide = slide.type === 'media';
+                const hasQ = slide.qLines.length > 0;
+                const hasR = slide.rLines.length > 0;
+                const showTopMeta = !isMediaSlide
+                    ? (state.igShare.showTag || slide.qContinued || slide.rContinued)
+                    : state.igShare.showTag;
+                const topMetaH = showTopMeta ? 66 : 0;
+
+                if (isMediaSlide) {
+                    const img = state.igShare.loadedImage;
+                    const maxImgBoxH = maxCardH - headerH - contentTopPad - topMetaH - multiFooterH - contentBottomPad;
+                    const desiredImgH = img && img.naturalWidth
+                        ? Math.min(maxImgBoxH, Math.max(360, Math.round(contentW * (img.naturalHeight / img.naturalWidth))))
+                        : Math.min(maxImgBoxH, 680);
+                    cardH = Math.min(maxCardH, headerH + contentTopPad + topMetaH + desiredImgH + multiFooterH + contentBottomPad);
+                } else {
+                    const qBlockH = hasQ ? slide.qLines.length * slide.qLineH : 0;
+                    const inlineMediaH = slide.includeInlineMedia ? (slide.inlineImgH + 28) : 0;
+                    const replyGap = ((hasQ || slide.includeInlineMedia) && hasR) ? 28 : 0;
+                    const rBoxH = hasR ? slide.rLines.length * slide.rLineH + 84 : 0;
+                    const actualCardH = headerH + contentTopPad + topMetaH + qBlockH + inlineMediaH + replyGap + rBoxH + multiFooterH + contentBottomPad;
+                    cardH = Math.min(maxCardH, actualCardH);
+                }
+
                 const cardY = cfg.topSafe + Math.max(0, (maxCardH - cardH) / 2);
 
                 // 3. 卡片本體與陰影
@@ -2312,40 +2313,36 @@
                 ctx.fillRect(cardX + 2, cardY + headerH - 24, cardW - 4, 26);
 
                 const headerCenterY = cardY + (headerH - 20) / 2;
-                const headerSuffix = isDedicatedMedia
-                    ? '投稿附圖'
-                    : (slide.slideType === 'reply' ? '版主回覆' : '匿名提問');
+                const headerSuffix = isMediaSlide ? '投稿附圖' : '匿名提問';
                 const siteLabel = `${state.settings.avatar || '🌊'} ${state.settings.siteName || '匿名溪湖'} • ${headerSuffix}`;
 
                 ctx.save();
                 ctx.fillStyle = theme.headerText;
                 ctx.textBaseline = 'middle';
                 if (isMultiPage) {
+                    ctx.font = `900 36px ${fontFamily}`;
+                    ctx.textAlign = 'left';
+                    ctx.fillText(siteLabel, cardX + 46, headerCenterY);
+
                     const pageBadgeText = `${slide.page} / ${slide.totalPages}`;
                     ctx.font = `800 26px ${fontFamily}`;
                     const badgeW = ctx.measureText(pageBadgeText).width + 40;
                     const badgeX = cardX + cardW - 42 - badgeW;
-
-                    ctx.font = `900 36px ${fontFamily}`;
-                    ctx.textAlign = 'left';
-                    ctx.fillText(siteLabel, cardX + 46, headerCenterY, badgeX - (cardX + 46) - 20);
-
                     drawRoundedRect(ctx, badgeX, headerCenterY - 22, badgeW, 44, 22);
                     ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
                     ctx.fill();
 
                     ctx.fillStyle = '#FFFFFF';
-                    ctx.font = `800 26px ${fontFamily}`;
                     ctx.textAlign = 'center';
                     ctx.fillText(pageBadgeText, badgeX + badgeW / 2, headerCenterY + 1);
                 } else {
                     ctx.font = `900 40px ${fontFamily}`;
                     ctx.textAlign = 'center';
-                    ctx.fillText(siteLabel, W / 2, headerCenterY, cardW - 80);
+                    ctx.fillText(siteLabel, W / 2, headerCenterY);
                 }
                 ctx.restore();
 
-                // 5. 標籤列（含續頁或獨立附圖標示）
+                // 5. 標籤列
                 let cursorY = cardY + headerH + contentTopPad;
 
                 if (showTopMeta) {
@@ -2366,10 +2363,8 @@
                         pillX += tw + 16;
                     }
 
-                    if (slide.qContinued || slide.rContinued || isDedicatedMedia) {
-                        const contText = isDedicatedMedia
-                            ? '🖼️ 附加圖片'
-                            : (slide.qContinued ? '續上頁提問' : '續上頁回覆');
+                    if (!isMediaSlide && (slide.qContinued || slide.rContinued)) {
+                        const contText = slide.qContinued ? '續上頁提問' : '續上頁回覆';
                         ctx.font = `700 24px ${fontFamily}`;
                         const cw = ctx.measureText(contText).width + 36;
                         drawRoundedRect(ctx, pillX, cursorY + 2, cw, 44, 22);
@@ -2377,82 +2372,79 @@
                         ctx.fill();
                         ctx.fillStyle = theme.mutedText || theme.tagText;
                         ctx.fillText(contText, pillX + 18, cursorY + 25);
+                    } else if (isMediaSlide) {
+                        const subText = '🖼️ 匿名附圖';
+                        ctx.font = `700 24px ${fontFamily}`;
+                        const cw = ctx.measureText(subText).width + 36;
+                        drawRoundedRect(ctx, pillX, cursorY + 2, cw, 44, 22);
+                        ctx.fillStyle = 'rgba(148, 163, 184, 0.18)';
+                        ctx.fill();
+                        ctx.fillStyle = theme.mutedText || theme.tagText;
+                        ctx.fillText(subText, pillX + 18, cursorY + 25);
                     }
                     ctx.restore();
                     cursorY += topMetaH;
                 }
 
-                // 6. 繪製提問內文
-                if (hasQ) {
-                    ctx.save();
-                    ctx.fillStyle = theme.questionText;
-                    ctx.font = `700 ${slide.qSize}px ${fontFamily}`;
-                    ctx.textAlign = 'left';
-                    ctx.textBaseline = 'top';
-                    for (const line of slide.qLines) {
-                        ctx.fillText(line, cardX + padX, cursorY);
-                        cursorY += slide.qLineH;
+                // 6A. 獨立附圖頁面繪製
+                if (isMediaSlide) {
+                    const img = state.igShare.loadedImage;
+                    const availableImgH = (cardY + cardH - contentBottomPad - multiFooterH) - cursorY;
+                    if (img && availableImgH > 40) {
+                        drawContainedRoundedImage(ctx, img, cardX + padX, cursorY, contentW, availableImgH, 28);
                     }
-                    ctx.restore();
-                }
-
-                // 6.5 繪製投稿附圖（圓角等比例置中）
-                if (hasMedia) {
-                    cursorY += mediaGap;
-                    const { drawW, drawH } = slide.mediaBox;
-                    const imgX = cardX + padX + Math.round((contentW - drawW) / 2);
-
-                    ctx.save();
-                    ctx.shadowColor = 'rgba(15, 23, 42, 0.12)';
-                    ctx.shadowBlur = 24;
-                    ctx.shadowOffsetY = 8;
-                    drawRoundedRect(ctx, imgX, cursorY, drawW, drawH, 24);
-                    ctx.fillStyle = theme.cardBg;
-                    ctx.fill();
-                    ctx.restore();
-
-                    ctx.save();
-                    drawRoundedRect(ctx, imgX, cursorY, drawW, drawH, 24);
-                    ctx.clip();
-                    ctx.drawImage(state.igShare.loadedImage, imgX, cursorY, drawW, drawH);
-                    ctx.restore();
-
-                    drawRoundedRect(ctx, imgX, cursorY, drawW, drawH, 24);
-                    ctx.lineWidth = 2;
-                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-                    ctx.stroke();
-
-                    cursorY += drawH;
-                }
-
-                // 7. 繪製版主回覆氣泡
-                if (hasR) {
-                    cursorY += replyGap;
-                    drawRoundedRect(ctx, cardX + padX, cursorY, contentW, rBoxH, 28);
-                    ctx.fillStyle = theme.replyBg;
-                    ctx.fill();
-
-                    ctx.save();
-                    ctx.textAlign = 'left';
-                    ctx.textBaseline = 'top';
-                    ctx.fillStyle = theme.tagText;
-                    ctx.font = `800 26px ${fontFamily}`;
-                    const replyHeader = slide.rContinued
-                        ? `${state.settings.siteName || '匿名溪湖'} 回覆（續）：`
-                        : `${state.settings.siteName || '匿名溪湖'} 回覆：`;
-                    ctx.fillText(replyHeader, cardX + padX + 28, cursorY + 22);
-
-                    ctx.fillStyle = theme.replyText;
-                    ctx.font = `600 ${slide.rSize}px ${fontFamily}`;
-                    let ry = cursorY + 62;
-                    for (const line of slide.rLines) {
-                        ctx.fillText(line, cardX + padX + 28, ry);
-                        ry += slide.rLineH;
+                } else {
+                    // 6B. 文字提問繪製
+                    if (hasQ) {
+                        ctx.save();
+                        ctx.fillStyle = theme.questionText;
+                        ctx.font = `700 ${slide.qSize}px ${fontFamily}`;
+                        ctx.textAlign = 'left';
+                        ctx.textBaseline = 'top';
+                        for (const line of slide.qLines) {
+                            ctx.fillText(line, cardX + padX, cursorY);
+                            cursorY += slide.qLineH;
+                        }
+                        ctx.restore();
                     }
-                    ctx.restore();
+
+                    // 6C. 選擇「與問題合在同一張」時的內嵌附圖
+                    if (slide.includeInlineMedia && state.igShare.loadedImage && slide.inlineImgH > 0) {
+                        cursorY += 20;
+                        drawContainedRoundedImage(ctx, state.igShare.loadedImage, cardX + padX, cursorY, contentW, slide.inlineImgH, 24);
+                        cursorY += slide.inlineImgH + 8;
+                    }
+
+                    // 7. 版主回覆氣泡繪製
+                    if (hasR) {
+                        if (hasQ || slide.includeInlineMedia) cursorY += 28;
+                        const rBoxH = slide.rLines.length * slide.rLineH + 84;
+                        drawRoundedRect(ctx, cardX + padX, cursorY, contentW, rBoxH, 28);
+                        ctx.fillStyle = theme.replyBg;
+                        ctx.fill();
+
+                        ctx.save();
+                        ctx.textAlign = 'left';
+                        ctx.textBaseline = 'top';
+                        ctx.fillStyle = theme.tagText;
+                        ctx.font = `800 26px ${fontFamily}`;
+                        const replyHeader = slide.rContinued
+                            ? `${state.settings.siteName || '匿名溪湖'} 回覆（續）：`
+                            : `${state.settings.siteName || '匿名溪湖'} 回覆：`;
+                        ctx.fillText(replyHeader, cardX + padX + 28, cursorY + 22);
+
+                        ctx.fillStyle = theme.replyText;
+                        ctx.font = `600 ${slide.rSize}px ${fontFamily}`;
+                        let ry = cursorY + 62;
+                        for (const line of slide.rLines) {
+                            ctx.fillText(line, cardX + padX + 28, ry);
+                            ry += slide.rLineH;
+                        }
+                        ctx.restore();
+                    }
                 }
 
-                // 8. 多頁輪播卡片底部滑動提示（會依下一張內容智慧顯示提示文字）
+                // 8. 多頁輪播卡片底部進度圓點與滑動提示
                 if (isMultiPage) {
                     const hintY = cardY + cardH - 36;
                     ctx.save();
@@ -2473,14 +2465,9 @@
                     ctx.fillStyle = theme.tagText;
                     let swipeText = 'END · 歡迎匿名投稿';
                     if (slide.page < slide.totalPages) {
-                        const nextSlide = allSlides[slide.page];
-                        if (nextSlide?.slideType === 'media') {
-                            swipeText = '往左滑看附圖 →';
-                        } else if (nextSlide?.slideType === 'reply') {
-                            swipeText = '往左滑看回覆 →';
-                        } else {
-                            swipeText = '往左滑看全文 →';
-                        }
+                        if (slide.nextIsVideo) swipeText = '往左滑看影片 →';
+                        else if (slide.nextIsMedia) swipeText = '往左滑看附圖 →';
+                        else swipeText = '往左滑看全文 →';
                     }
                     ctx.fillText(swipeText, cardX + cardW - padX, hintY);
                     ctx.restore();
@@ -2500,30 +2487,47 @@
                 }
             }
 
+            function updateIGMediaLayoutButtons() {
+                const isSep = state.igShare.mediaLayout === 'separate';
+                const sepBtn = $('ig-media-separate');
+                const inlBtn = $('ig-media-inline');
+                if (sepBtn) {
+                    sepBtn.className = isSep
+                        ? 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition bg-rose-500 text-white shadow-sm'
+                        : 'py-1.5 px-2 rounded-lg text-[11px] font-bold transition text-slate-600 hover:bg-slate-100';
+                }
+                if (inlBtn) {
+                    inlBtn.className = !isSep
+                        ? 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition bg-rose-500 text-white shadow-sm'
+                        : 'py-1.5 px-2 rounded-lg text-[11px] font-bold transition text-slate-600 hover:bg-slate-100';
+                }
+            }
+
             function updateIGCarouselControls() {
                 const slides = state.igShare.slides || [];
                 const total = slides.length;
                 const idx = state.igShare.currentSlideIndex;
-                const curSlide = slides[idx];
                 const isMulti = total > 1;
+                const hasMediaSlide = slides.some(s => s.type === 'media');
+                const hasVideoSlide = slides.some(s => s.type === 'video');
+                const currentSlide = slides[idx];
 
                 const nav = $('ig-carousel-nav');
                 if (nav) nav.classList.toggle('hidden', !isMulti);
 
-                const slideTypeLabel = curSlide?.slideType === 'media'
-                    ? '附圖'
-                    : (curSlide?.slideType === 'reply' ? '回覆' : '問題');
-
                 if ($('ig-slide-counter')) {
-                    $('ig-slide-counter').textContent = `第 ${idx + 1} / ${Math.max(1, total)} 張（${slideTypeLabel}）`;
+                    const kindLabel = currentSlide?.type === 'video'
+                        ? '（影片）'
+                        : currentSlide?.type === 'media'
+                            ? '（附圖）'
+                            : '';
+                    $('ig-slide-counter').textContent = `第 ${idx + 1} / ${Math.max(1, total)} 頁${kindLabel}`;
                 }
                 if ($('ig-carousel-hint')) {
-                    const hasSeparateMedia = slides.some((s) => s.slideType === 'media');
-                    const questionCount = slides.filter((s) => s.slideType === 'question').length;
-                    if (hasSeparateMedia && questionCount <= 1) {
-                        $('ig-carousel-hint').textContent = `✨ 已將「問題」與「附圖」分開為 ${total} 張獨立卡片，適合直接發 IG 輪播`;
-                    } else if (hasSeparateMedia) {
-                        $('ig-carousel-hint').textContent = `✨ 已自動分頁並將「附圖」獨立成張，共 ${total} 張輪播圖`;
+                    if (hasVideoSlide) {
+                        $('ig-carousel-hint').textContent = `🎬 已組成「文字卡＋原始比例影片」共 ${total} 頁輪播素材`;
+                    } else if (hasMediaSlide) {
+                        $('ig-carousel-hint').textContent = `✨ 已將問題與附圖分開製作為 ${total} 張高畫質輪播圖`;
                     } else {
                         $('ig-carousel-hint').textContent = `✨ 字數較多，已自動切分為 ${total} 張輪播圖，完整顯示全文不破圖`;
                     }
@@ -2539,30 +2543,65 @@
                 const downloadCurBtn = $('btn-download-ig-current');
 
                 if (downloadAllBtn) {
-                    downloadAllBtn.textContent = isMulti
-                        ? `⬇️ 下載全部輪播圖 (${total} 張)`
-                        : '⬇️ 下載高畫質 PNG';
+                    if (hasVideoSlide && isMulti) {
+                        downloadAllBtn.textContent = `⬇️ 下載全部輪播素材 (${total} 個)`;
+                    } else if (hasVideoSlide) {
+                        downloadAllBtn.textContent = '⬇️ 下載原始比例影片';
+                    } else if (isMulti) {
+                        downloadAllBtn.textContent = `⬇️ 下載全部輪播圖 (${total} 張)`;
+                    } else {
+                        downloadAllBtn.textContent = '⬇️ 下載高畫質 PNG';
+                    }
                 }
                 if (shareBtn) {
                     shareBtn.textContent = isMulti
-                        ? `📤 系統分享全部 (${total} 張)`
+                        ? `📤 系統分享全部 (${total} 個)`
                         : '📤 系統分享至 IG';
                 }
                 if (downloadCurBtn) {
                     downloadCurBtn.classList.toggle('hidden', !isMulti);
                     if (isMulti) {
-                        downloadCurBtn.textContent = `⬇️ 僅下載目前這一張（${slideTypeLabel} ${idx + 1}/${total}）`;
+                        downloadCurBtn.textContent = currentSlide?.type === 'video'
+                            ? `⬇️ 僅下載目前這支影片 (第 ${idx + 1} / ${total} 頁)`
+                            : `⬇️ 僅下載目前這一張 (第 ${idx + 1} / ${total} 頁)`;
                     }
                 }
             }
 
             function renderCurrentIGSlide() {
                 const canvas = $('ig-canvas');
+                const videoWrap = $('ig-video-preview-wrap');
+                const previewVideo = $('ig-preview-video');
                 const item = state.igShare.item;
-                const slides = state.igShare.slides || [];
-                const slide = slides[state.igShare.currentSlideIndex];
+                const slide = state.igShare.slides[state.igShare.currentSlideIndex];
                 if (!canvas || !item || !slide) return;
-                drawIGSlideToCanvas(canvas, slide, item, slides);
+
+                if (slide.type === 'video') {
+                    canvas.classList.add('hidden');
+                    videoWrap?.classList.remove('hidden');
+                    if (previewVideo && item.mediaUrl) {
+                        const playableUrl = getPlayableVideoUrl(item.mediaUrl);
+                        if (previewVideo.dataset.videoUrl !== playableUrl) {
+                            previewVideo.dataset.videoUrl = playableUrl;
+                            previewVideo.innerHTML = '';
+                            const srcMp4 = document.createElement('source');
+                            srcMp4.src = playableUrl;
+                            srcMp4.type = 'video/mp4';
+                            previewVideo.appendChild(srcMp4);
+                            if (playableUrl !== item.mediaUrl) {
+                                const srcRaw = document.createElement('source');
+                                srcRaw.src = item.mediaUrl;
+                                previewVideo.appendChild(srcRaw);
+                            }
+                            previewVideo.load();
+                        }
+                    }
+                } else {
+                    stopIGVideoPreview();
+                    videoWrap?.classList.add('hidden');
+                    canvas.classList.remove('hidden');
+                    drawIGSlideToCanvas(canvas, slide, item);
+                }
                 updateIGCarouselControls();
             }
 
@@ -2582,9 +2621,56 @@
                 renderCurrentIGSlide();
             }
 
-            async function exportAllIGSlides() {
+            // 取得原始比例影片的 Blob（供輪播一鍵下載或系統多檔分享使用；完全不調整比例）
+            async function fetchOriginalRatioVideoFile(item, slide) {
+                const rawUrl = item?.mediaUrl;
+                if (!rawUrl) return null;
+                const playableUrl = getPlayableVideoUrl(rawUrl);
+                const siteName = (state.settings.siteName || '匿名溪湖').replace(/[\\/:*?"<>|]/g, '');
+                const stamp = Date.now();
+                const filename = slide && slide.totalPages > 1
+                    ? `${siteName}-影片-${slide.page}of${slide.totalPages}-${stamp}.mp4`
+                    : `${siteName}-原始比例影片-${stamp}.mp4`;
+
+                try {
+                    const res = await fetch(playableUrl, { mode: 'cors' });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const blob = await res.blob();
+                    return {
+                        blob,
+                        filename,
+                        file: new File([blob], filename, { type: blob.type || 'video/mp4' })
+                    };
+                } catch (err) {
+                    console.warn('無法以 Blob 下載影片，將改用直接下載連結:', err);
+                    return { blob: null, filename, fallbackUrl: getDownloadableMediaUrl(playableUrl) };
+                }
+            }
+
+            async function triggerOriginalRatioVideoDownload(item, slide) {
+                const res = await fetchOriginalRatioVideoFile(item, slide);
+                if (!res) return false;
+                if (res.blob) {
+                    const url = URL.createObjectURL(res.blob);
+                    const link = document.createElement('a');
+                    link.download = res.filename;
+                    link.href = url;
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 4000);
+                    return true;
+                }
+                if (res.fallbackUrl) {
+                    window.open(res.fallbackUrl, '_blank', 'noopener,noreferrer');
+                    return true;
+                }
+                return false;
+            }
+
+            async function exportAllIGPngSlides() {
                 const item = state.igShare.item;
-                const slides = state.igShare.slides || [];
+                const slides = (state.igShare.slides || []).filter(s => s.type !== 'video');
                 if (!item || slides.length === 0) return [];
 
                 const offscreen = document.createElement('canvas');
@@ -2593,47 +2679,52 @@
                 const siteName = (state.settings.siteName || '匿名溪湖').replace(/[\\/:*?"<>|]/g, '');
 
                 for (const slide of slides) {
-                    drawIGSlideToCanvas(offscreen, slide, item, slides);
-                    const blob = await new Promise((resolve, reject) => {
+                    drawIGSlideToCanvas(offscreen, slide, item);
+                    const blob = await new Promise((resolve) => {
                         try {
-                            offscreen.toBlob((b) => resolve(b), 'image/png', 1.0);
-                        } catch (e) {
-                            reject(e);
+                            offscreen.toBlob(resolve, 'image/png', 1.0);
+                        } catch (err) {
+                            console.warn('Canvas 匯出受跨域保護:', err);
+                            resolve(null);
                         }
                     });
-                    if (blob) {
-                        const partTag = slide.slideType === 'media'
-                            ? '附圖'
-                            : (slide.slideType === 'reply' ? '回覆' : '問題');
-                        const filename = slide.totalPages > 1
-                            ? `${siteName}-${slide.page}of${slide.totalPages}-${partTag}-${stamp}.png`
-                            : `${siteName}-IG分享-${stamp}.png`;
-                        results.push({
-                            blob,
-                            filename,
-                            file: new File([blob], filename, { type: 'image/png' })
-                        });
+                    if (!blob) {
+                        $('ig-cors-notice')?.classList.remove('hidden');
+                        throw new Error('CORS_BLOCKED');
                     }
+                    const typeTag = slide.type === 'media' ? '附圖' : '問題';
+                    const filename = slide.totalPages > 1
+                        ? `${siteName}-${typeTag}-${slide.page}of${slide.totalPages}-${stamp}.png`
+                        : `${siteName}-IG分享-${stamp}.png`;
+                    results.push({
+                        blob,
+                        filename,
+                        file: new File([blob], filename, { type: 'image/png' })
+                    });
                 }
                 return results;
             }
 
-            function openIGShareModal(item, preferredRatio) {
+            async function openIGShareModal(item) {
+                stopIGVideoPreview();
+                const previewVideo = $('ig-preview-video');
+                if (previewVideo) previewVideo.dataset.videoUrl = '';
+
                 state.igShare.item = item;
                 state.igShare.currentSlideIndex = 0;
                 state.igShare.loadedImage = null;
-                state.igShare.imageTainted = false;
-
-                if (preferredRatio && IG_RATIOS[preferredRatio]) {
-                    state.igShare.ratio = preferredRatio;
-                }
-                updateRatioButtonsUI();
-                $('modal-ig-share')?.classList.remove('hidden');
+                state.igShare.imageCorsBlocked = false;
 
                 const hasImg = item.mediaType === 'image' && Boolean(item.mediaUrl);
                 const hasVid = item.mediaType === 'video' && Boolean(item.mediaUrl);
 
-                $('ig-toggle-media-row')?.classList.toggle('hidden', !hasImg);
+                $('ig-toggle-media-row')?.classList.toggle('hidden', !hasImg && !hasVid);
+                if ($('ig-toggle-media-label')) {
+                    $('ig-toggle-media-label').textContent = hasVid
+                        ? '🎬 輪播包含投稿影片（原始比例）'
+                        : '🖼️ 匯出包含投稿附圖';
+                }
+                $('ig-media-layout-row')?.classList.toggle('hidden', !hasImg || !state.igShare.showMedia);
                 $('ig-video-notice')?.classList.toggle('hidden', !hasVid);
                 $('ig-cors-notice')?.classList.add('hidden');
 
@@ -2641,33 +2732,19 @@
                 if ($('ig-toggle-reply')) $('ig-toggle-reply').checked = state.igShare.showReply;
                 if ($('ig-toggle-tag')) $('ig-toggle-tag').checked = state.igShare.showTag;
                 if ($('ig-toggle-watermark')) $('ig-toggle-watermark').checked = state.igShare.showWatermark;
-                updateMediaLayoutUI();
+                updateIGMediaLayoutButtons();
 
+                $('modal-ig-share')?.classList.remove('hidden');
                 renderIGCanvas(true);
 
-                // Cloudinary 原生支援 CORS，附圖可直接繪製於 Canvas 並匯出高畫質 PNG
                 if (hasImg) {
-                    const img = new Image();
-                    img.crossOrigin = 'anonymous';
-                    img.onload = () => {
-                        if (state.igShare.item?.id !== item.id) return;
+                    const { img, corsBlocked } = await loadImageForCanvas(item.mediaUrl);
+                    if (state.igShare.item?.id === item.id) {
                         state.igShare.loadedImage = img;
-                        state.igShare.imageTainted = false;
-                        $('ig-cors-notice')?.classList.add('hidden');
+                        state.igShare.imageCorsBlocked = corsBlocked;
+                        $('ig-cors-notice')?.classList.toggle('hidden', !corsBlocked);
                         renderIGCanvas(true);
-                    };
-                    img.onerror = () => {
-                        const fallbackImg = new Image();
-                        fallbackImg.onload = () => {
-                            if (state.igShare.item?.id !== item.id) return;
-                            state.igShare.loadedImage = fallbackImg;
-                            state.igShare.imageTainted = true;
-                            $('ig-cors-notice')?.classList.remove('hidden');
-                            renderIGCanvas(true);
-                        };
-                        fallbackImg.src = item.mediaUrl;
-                    };
-                    img.src = item.mediaUrl;
+                    }
                 }
 
                 if (document.fonts && document.fonts.ready) {
@@ -2679,7 +2756,7 @@
                 }
             }
 
-            // 8. 綁定所有事件
+            // 9. 綁定所有事件
             function bindEvents() {
                 on('btn-retry-cloud', 'click', () => initCloud());
                 on('front-sync-badge', 'click', () => {
@@ -2698,6 +2775,7 @@
                 on('btn-copy-link-front', 'click', () => copyTextToClipboard(window.location.href));
                 on('btn-copy-link-admin', 'click', () => copyTextToClipboard(window.location.href));
 
+                // 標籤選擇
                 on('tag-selector', 'click', (e) => {
                     const btn = e.target.closest('button[data-tag]');
                     if (!btn) return;
@@ -2710,6 +2788,7 @@
                     });
                 });
 
+                // 字數計數與隨機靈感
                 const inputEl = $('question-input');
                 const charCountEl = $('char-count');
                 if (inputEl && charCountEl) {
@@ -2725,79 +2804,82 @@
                     inputEl.focus();
                 });
 
-                // 附件上傳點擊、選檔與拖曳事件
-                const mediaInput = $('media-file-input');
+                // 圖片／影片附件選取與拖曳
                 const dropzone = $('media-dropzone');
-                on('media-dropzone', 'click', () => mediaInput?.click());
-                if (mediaInput) {
-                    mediaInput.addEventListener('change', (e) => {
-                        const file = e.target.files?.[0];
-                        if (file) handleSelectMediaFile(file);
-                    });
-                }
+                const fileInput = $('media-file-input');
+                on('media-dropzone', 'click', () => fileInput?.click());
+                on('media-file-input', 'change', (e) => {
+                    const file = e.target.files?.[0];
+                    if (file) handleSelectedMediaFile(file);
+                });
+                on('btn-remove-media', 'click', () => clearPendingMedia(true));
+
                 if (dropzone) {
-                    dropzone.addEventListener('dragover', (e) => {
-                        e.preventDefault();
-                        dropzone.classList.add('border-rose-400', 'bg-rose-50/70');
+                    ['dragenter', 'dragover'].forEach((evt) => {
+                        dropzone.addEventListener(evt, (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            dropzone.classList.add('border-rose-400', 'bg-rose-50/70');
+                        });
                     });
-                    dropzone.addEventListener('dragleave', () => {
-                        dropzone.classList.remove('border-rose-400', 'bg-rose-50/70');
+                    ['dragleave', 'drop'].forEach((evt) => {
+                        dropzone.addEventListener(evt, (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            dropzone.classList.remove('border-rose-400', 'bg-rose-50/70');
+                        });
                     });
                     dropzone.addEventListener('drop', (e) => {
-                        e.preventDefault();
-                        dropzone.classList.remove('border-rose-400', 'bg-rose-50/70');
                         const file = e.dataTransfer?.files?.[0];
-                        if (file) handleSelectMediaFile(file);
+                        if (file) handleSelectedMediaFile(file);
                     });
                 }
-                on('btn-remove-media', 'click', () => clearPendingMedia());
 
+                // 送出匿名投稿（支援純文字、純附件或文字＋附件）
                 on('submission-form', 'submit', async (e) => {
                     e.preventDefault();
                     if (state.isSubmitting) return;
 
                     const text = (inputEl?.value || '').trim();
-                    const hasFile = Boolean(state.pendingMediaFile && state.settings.allowMedia !== false);
-                    if (!text && !hasFile) {
-                        showToast('請輸入想說的話，或附上一張圖片／影片再送出喔！', 'error');
+                    const hasPendingMedia = Boolean(state.pendingMedia?.file) && state.settings.allowMedia !== false;
+                    if (!text && !hasPendingMedia) {
+                        showToast('請輸入想說的話，或附上圖片／影片再送出喔！', 'error');
                         return;
                     }
                     if (!ensureCloudReady()) return;
 
                     state.isSubmitting = true;
+                    clearMediaError();
                     const submitBtn = $('btn-submit-question');
                     const submitLabel = $('btn-submit-label');
                     if (submitBtn) submitBtn.disabled = true;
+                    if (submitLabel) submitLabel.textContent = hasPendingMedia ? '正在上傳附件與送出中...' : '送出中...';
 
-                    let mediaData = {};
                     try {
-                        if (hasFile) {
-                            $('upload-progress-wrap')?.classList.remove('hidden');
-                            if (submitLabel) submitLabel.textContent = '正在上傳圖片／影片...';
-                            mediaData = await uploadMediaToCloudinary(state.pendingMediaFile, (pct) => {
-                                if ($('upload-progress-bar')) $('upload-progress-bar').style.width = `${pct}%`;
-                                if ($('upload-progress-percent')) $('upload-progress-percent').textContent = `${pct}%`;
-                            });
+                        let mediaInfo = null;
+                        if (hasPendingMedia) {
+                            mediaInfo = await uploadMediaToCloudinary(state.pendingMedia);
                         }
 
-                        if (submitLabel) submitLabel.textContent = '送出匿名訊息中...';
-                        const created = await createQuestion(state.selectedTag, text, mediaData);
+                        const created = await createQuestion(state.selectedTag, text, mediaInfo);
                         if (!created) return;
 
                         if (inputEl) inputEl.value = '';
                         if (charCountEl) charCountEl.textContent = '0 / 500';
-                        clearPendingMedia();
+                        clearPendingMedia(true);
                         $('submission-form')?.classList.add('hidden');
                         $('submission-success')?.classList.remove('hidden');
-                        showToast(hasFile ? '匿名訊息與附件已安全送達版主收件匣 ✨' : '匿名訊息已安全送達雲端收件匣 ✨', 'success');
+                        showToast('匿名訊息已安全送達雲端收件匣 ✨', 'success');
                     } catch (err) {
-                        console.warn('送出含附件投稿失敗:', err);
-                        $('upload-progress-wrap')?.classList.add('hidden');
-                        showToast(getMediaUploadErrorMessage(err), 'error');
+                        console.warn('送出投稿或上傳附件失敗:', err);
+                        updateUploadProgressUI(false);
+                        showMediaError('⚠️ 附件上傳失敗', err?.message || '請稍後再試一次');
+                        showToast('附件上傳失敗，請查看表單下方的紅色錯誤說明', 'error');
                     } finally {
                         state.isSubmitting = false;
                         if (submitBtn) submitBtn.disabled = false;
                         if (submitLabel) submitLabel.textContent = '送出匿名訊息';
+                        setTimeout(() => updateUploadProgressUI(false), 600);
                     }
                 });
 
@@ -2807,10 +2889,11 @@
                     inputEl?.focus();
                 });
 
+                // 精選問答牆互動（共鳴＋點擊圖片放大）
                 on('featured-list', 'click', async (e) => {
-                    const zoomEl = e.target.closest('[data-action="zoom-media"]');
-                    if (zoomEl) {
-                        openMediaLightbox(zoomEl.dataset.url);
+                    const zoomBtn = e.target.closest('button[data-action="zoom-media"]');
+                    if (zoomBtn) {
+                        openMediaLightbox(zoomBtn.dataset.url);
                         return;
                     }
                     const btn = e.target.closest('button[data-action="like"]');
@@ -2826,15 +2909,13 @@
                     if (ok) showToast('已送出共鳴 ❤️', 'success');
                 });
 
-                // 圖片燈箱關閉事件
-                on('btn-close-lightbox', 'click', () => $('modal-media-lightbox')?.classList.add('hidden'));
+                // 燈箱關閉
+                on('btn-close-lightbox', 'click', closeMediaLightbox);
                 on('modal-media-lightbox', 'click', (e) => {
-                    if (e.target === $('modal-media-lightbox')) {
-                        $('modal-media-lightbox')?.classList.add('hidden');
-                    }
+                    if (e.target === $('modal-media-lightbox')) closeMediaLightbox();
                 });
 
-                // 版主登入彈窗（Firebase 官方 Email / 密碼驗證）
+                // 版主登入彈窗
                 on('btn-open-admin', 'click', () => {
                     if (state.isAdminAuthed) {
                         populateSettingsForm();
@@ -2930,12 +3011,8 @@
                 });
 
                 on('btn-add-long-test-q', 'click', async () => {
-                    const created = await createQuestion('心情樹洞', LONG_TEST_QUESTION, {
-                        reply: LONG_TEST_REPLY
-                    });
-                    if (created) {
-                        showToast('已新增一則超長文輪播測試提問，請點「📸 分享至 IG」實測 ✨', 'success');
-                    }
+                    const created = await createQuestion('在地大小事', LONG_TEST_QUESTION, null, LONG_TEST_REPLY);
+                    if (created) showToast('已新增一則超長文測試提問，可點「📸 分享至 IG」實測輪播 ✨', 'success');
                 });
 
                 on('btn-manual-refresh', 'click', () => {
@@ -2944,12 +3021,14 @@
                     if (state.storageMode === 'error') initCloud();
                 });
 
+                // 後台收件匣操作
                 on('admin-inbox-list', 'click', async (e) => {
-                    const zoomEl = e.target.closest('[data-action="zoom-media"]');
-                    if (zoomEl) {
-                        openMediaLightbox(zoomEl.dataset.url);
+                    const zoomBtn = e.target.closest('button[data-action="zoom-media"]');
+                    if (zoomBtn) {
+                        openMediaLightbox(zoomBtn.dataset.url);
                         return;
                     }
+
                     const btn = e.target.closest('button[data-action]');
                     if (!btn) return;
                     const action = btn.dataset.action;
@@ -2968,7 +3047,7 @@
                     } else if (action === 'reply') {
                         state.activeReplyId = id;
                         if ($('reply-question-preview')) {
-                            $('reply-question-preview').textContent = item.question || '（此則為純圖片／影片投稿）';
+                            $('reply-question-preview').textContent = item.question || '（此則為純附件投稿）';
                         }
                         if ($('reply-textarea')) $('reply-textarea').value = item.reply || '';
                         if ($('reply-feature-checkbox')) $('reply-feature-checkbox').checked = Boolean(item.isFeatured);
@@ -2977,21 +3056,17 @@
                     } else if (action === 'share-ig') {
                         if (!item.isRead) updateQuestion(id, { isRead: true });
                         openIGShareModal(item);
-                    } else if (action === 'download-media') {
-                        triggerMediaDownload(item.mediaUrl, item.mediaName || 'anonymous-xihu-media');
                     } else if (action === 'remove-media') {
                         state.activeDeleteId = id;
                         state.activeDeleteMode = 'media';
-                        if ($('delete-modal-title')) $('delete-modal-title').textContent = '確定要移除這則附件？';
-                        if ($('delete-modal-desc')) $('delete-modal-desc').textContent = '將從網站移除附圖／影片顯示，並保留匿名提問文字。';
-                        if ($('btn-confirm-delete')) $('btn-confirm-delete').textContent = '確認移除附件';
+                        if ($('delete-modal-title')) $('delete-modal-title').textContent = '確定要移除這則投稿的附件？';
+                        if ($('delete-modal-desc')) $('delete-modal-desc').textContent = '將會移除圖片／影片顯示，並保留原本的匿名提問文字。';
                         $('modal-delete')?.classList.remove('hidden');
                     } else if (action === 'delete') {
                         state.activeDeleteId = id;
                         state.activeDeleteMode = 'question';
                         if ($('delete-modal-title')) $('delete-modal-title').textContent = '確定要刪除這則提問？';
                         if ($('delete-modal-desc')) $('delete-modal-desc').textContent = '刪除後將從網站永久移除，無法復原。';
-                        if ($('btn-confirm-delete')) $('btn-confirm-delete').textContent = '確認刪除';
                         $('modal-delete')?.classList.remove('hidden');
                     }
                 });
@@ -3020,20 +3095,23 @@
                 });
                 on('btn-confirm-delete', 'click', async () => {
                     if (!state.activeDeleteId) return;
-                    if (state.activeDeleteMode === 'media') {
-                        const ok = await removeQuestionMedia(state.activeDeleteId);
-                        if (ok) {
-                            state.activeDeleteId = null;
-                            $('modal-delete')?.classList.add('hidden');
-                            showToast('已從網站移除該則附件（提問文字已保留）🧹', 'info');
-                        }
+                    const id = state.activeDeleteId;
+                    const mode = state.activeDeleteMode;
+                    let ok = false;
+                    if (mode === 'media') {
+                        ok = await updateQuestion(id, {
+                            mediaUrl: '',
+                            mediaType: '',
+                            mediaName: '',
+                            mediaPublicId: ''
+                        });
                     } else {
-                        const ok = await deleteQuestion(state.activeDeleteId);
-                        if (ok) {
-                            state.activeDeleteId = null;
-                            $('modal-delete')?.classList.add('hidden');
-                            showToast('已永久刪除該則提問', 'info');
-                        }
+                        ok = await deleteQuestion(id);
+                    }
+                    if (ok) {
+                        state.activeDeleteId = null;
+                        $('modal-delete')?.classList.add('hidden');
+                        showToast(mode === 'media' ? '已移除該則投稿的附件 🧹' : '已永久刪除該則提問', 'info');
                     }
                 });
 
@@ -3106,22 +3184,33 @@
                     }
                 });
 
-                // IG 分享卡片生成器控制（含 9:16 / 4:5 / 1:1 比例、附圖獨立分頁與輪播翻頁）
-                on('btn-close-ig', 'click', () => $('modal-ig-share')?.classList.add('hidden'));
+                // IG 分享卡片生成器控制
+                on('btn-close-ig', 'click', () => {
+                    stopIGVideoPreview();
+                    $('modal-ig-share')?.classList.add('hidden');
+                });
+
+                const updateRatioButtons = () => {
+                    const activeCls = 'py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-rose-500 bg-rose-50 text-rose-600 transition';
+                    const idleCls = 'py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
+                    if ($('ig-ratio-916')) $('ig-ratio-916').className = state.igShare.ratio === '9:16' ? activeCls : idleCls;
+                    if ($('ig-ratio-45'))  $('ig-ratio-45').className  = state.igShare.ratio === '4:5'  ? activeCls : idleCls;
+                    if ($('ig-ratio-11'))  $('ig-ratio-11').className  = state.igShare.ratio === '1:1'  ? activeCls : idleCls;
+                };
 
                 on('ig-ratio-916', 'click', () => {
                     state.igShare.ratio = '9:16';
-                    updateRatioButtonsUI();
+                    updateRatioButtons();
                     renderIGCanvas(true);
                 });
                 on('ig-ratio-45', 'click', () => {
                     state.igShare.ratio = '4:5';
-                    updateRatioButtonsUI();
+                    updateRatioButtons();
                     renderIGCanvas(true);
                 });
                 on('ig-ratio-11', 'click', () => {
                     state.igShare.ratio = '1:1';
-                    updateRatioButtonsUI();
+                    updateRatioButtons();
                     renderIGCanvas(true);
                 });
 
@@ -3153,25 +3242,21 @@
 
                 on('ig-toggle-media', 'change', (e) => {
                     state.igShare.showMedia = e.target.checked;
-                    updateMediaLayoutUI();
+                    const isImg = state.igShare.item?.mediaType === 'image';
+                    $('ig-media-layout-row')?.classList.toggle('hidden', !isImg || !state.igShare.showMedia);
                     renderIGCanvas(true);
                 });
                 on('ig-media-separate', 'click', () => {
                     state.igShare.mediaLayout = 'separate';
-                    updateMediaLayoutUI();
+                    updateIGMediaLayoutButtons();
                     renderIGCanvas(true);
                 });
                 on('ig-media-inline', 'click', () => {
                     state.igShare.mediaLayout = 'inline';
-                    updateMediaLayoutUI();
+                    updateIGMediaLayoutButtons();
                     renderIGCanvas(true);
                 });
-                on('btn-ig-download-video', 'click', () => {
-                    const item = state.igShare.item;
-                    if (item?.mediaUrl) {
-                        triggerMediaDownload(item.mediaUrl, item.mediaName || 'anonymous-xihu-video.mp4');
-                    }
-                });
+
                 on('ig-toggle-reply', 'change', (e) => {
                     state.igShare.showReply = e.target.checked;
                     renderIGCanvas(true);
@@ -3185,14 +3270,24 @@
                     renderIGCanvas(false);
                 });
 
-                // 下載全部輪播圖（單張直接下載；多張間隔 350ms 依序下載）
-                on('btn-download-ig', 'click', async () => {
-                    try {
-                        const exported = await exportAllIGSlides();
-                        if (exported.length === 0) return;
+                on('btn-ig-download-video', 'click', async () => {
+                    const item = state.igShare.item;
+                    if (!item?.mediaUrl) return;
+                    const videoSlide = (state.igShare.slides || []).find(s => s.type === 'video');
+                    showToast('正在準備原始比例影片下載... 🎬', 'info');
+                    await triggerOriginalRatioVideoDownload(item, videoSlide);
+                });
 
-                        for (let i = 0; i < exported.length; i++) {
-                            const { blob, filename } = exported[i];
+                on('btn-download-ig', 'click', async () => {
+                    const btn = $('btn-download-ig');
+                    const slides = state.igShare.slides || [];
+                    const videoSlide = slides.find(s => s.type === 'video');
+                    if (btn) btn.disabled = true;
+
+                    try {
+                        const exportedPngs = await exportAllIGPngSlides();
+                        for (let i = 0; i < exportedPngs.length; i++) {
+                            const { blob, filename } = exportedPngs[i];
                             const url = URL.createObjectURL(blob);
                             const link = document.createElement('a');
                             link.download = filename;
@@ -3201,69 +3296,110 @@
                             link.click();
                             link.remove();
                             setTimeout(() => URL.revokeObjectURL(url), 2500);
-                            if (exported.length > 1 && i < exported.length - 1) {
+                            if (exportedPngs.length > 1 || videoSlide) {
                                 await new Promise((r) => setTimeout(r, 350));
                             }
                         }
 
-                        showToast(
-                            exported.length > 1
-                                ? `已開始依序下載全部 ${exported.length} 張輪播圖片 📸`
-                                : '已開始下載高畫質分享圖片 📸',
-                            'success'
-                        );
+                        if (videoSlide && state.igShare.item) {
+                            await triggerOriginalRatioVideoDownload(state.igShare.item, videoSlide);
+                        }
+
+                        if (videoSlide && exportedPngs.length > 0) {
+                            showToast(`已開始下載 ${exportedPngs.length} 張文字卡＋1 支原始比例影片 🎬`, 'success');
+                        } else if (videoSlide) {
+                            showToast('已開始下載原始比例影片 🎬', 'success');
+                        } else if (exportedPngs.length > 1) {
+                            showToast(`已開始依序下載全部 ${exportedPngs.length} 張輪播圖片 📸`, 'success');
+                        } else {
+                            showToast('已開始下載高畫質分享圖片 📸', 'success');
+                        }
                     } catch (err) {
-                        console.warn('匯出 IG 圖片失敗:', err);
-                        showToast('匯出卡片時發生錯誤，請先關閉「匯出包含投稿附圖」後再試一次', 'error');
+                        if (err?.message === 'CORS_BLOCKED') {
+                            showToast('附圖受跨域保護無法直接匯出，請先關閉「匯出包含投稿附圖」再下載', 'error');
+                        } else {
+                            showToast('匯出失敗，請稍後再試', 'error');
+                        }
+                    } finally {
+                        if (btn) btn.disabled = false;
                     }
                 });
 
-                // 多頁時可單獨下載目前預覽的這一張
-                on('btn-download-ig-current', 'click', () => {
+                on('btn-download-ig-current', 'click', async () => {
                     const canvas = $('ig-canvas');
                     const slide = state.igShare.slides[state.igShare.currentSlideIndex];
-                    if (!canvas || !slide) return;
+                    if (!slide) return;
+
+                    if (slide.type === 'video') {
+                        showToast('正在下載這支原始比例影片... 🎬', 'info');
+                        await triggerOriginalRatioVideoDownload(state.igShare.item, slide);
+                        return;
+                    }
+
+                    if (!canvas) return;
                     try {
                         const siteName = (state.settings.siteName || '匿名溪湖').replace(/[\\/:*?"<>|]/g, '');
-                        const partTag = slide.slideType === 'media'
-                            ? '附圖'
-                            : (slide.slideType === 'reply' ? '回覆' : '問題');
+                        const typeTag = slide.type === 'media' ? '附圖' : '問題';
                         const link = document.createElement('a');
-                        link.download = `${siteName}-${slide.page}of${slide.totalPages}-${partTag}-${Date.now()}.png`;
+                        link.download = `${siteName}-${typeTag}-${slide.page}of${slide.totalPages}-${Date.now()}.png`;
                         link.href = canvas.toDataURL('image/png', 1.0);
                         link.click();
-                        showToast(`已下載第 ${slide.page} / ${slide.totalPages} 張（${partTag}）圖片 📸`, 'success');
+                        showToast(`已下載第 ${slide.page} / ${slide.totalPages} 頁圖片 📸`, 'success');
                     } catch (err) {
-                        console.warn('下載單張卡片失敗:', err);
-                        showToast('下載單張卡片失敗，請稍後再試', 'error');
+                        $('ig-cors-notice')?.classList.remove('hidden');
+                        showToast('附圖受跨域保護無法直接匯出，請先關閉「匯出包含投稿附圖」再下載', 'error');
                     }
                 });
 
-                // 手機系統一次分享全部輪播圖
                 on('btn-native-share-ig', 'click', async () => {
+                    const btn = $('btn-native-share-ig');
+                    const slides = state.igShare.slides || [];
+                    const videoSlide = slides.find(s => s.type === 'video');
+                    if (btn) btn.disabled = true;
+
                     try {
-                        const exported = await exportAllIGSlides();
-                        if (exported.length === 0) throw new Error('無法產生圖片檔案');
-                        const files = exported.map((item) => item.file);
-                        if (navigator.canShare && navigator.canShare({ files })) {
+                        const exportedPngs = await exportAllIGPngSlides();
+                        const pngFiles = exportedPngs.map((item) => item.file);
+                        let allFiles = [...pngFiles];
+
+                        if (videoSlide && state.igShare.item) {
+                            const vidRes = await fetchOriginalRatioVideoFile(state.igShare.item, videoSlide);
+                            if (vidRes?.file) {
+                                allFiles.push(vidRes.file);
+                            }
+                        }
+
+                        if (allFiles.length > 0 && navigator.canShare && navigator.canShare({ files: allFiles })) {
                             await navigator.share({
-                                files,
+                                files: allFiles,
                                 title: `${state.settings.siteName || '匿名溪湖'} 匿名提問`
                             });
                             return;
                         }
-                    } catch (err) {
-                        if (err && err.name === 'AbortError') return;
-                        if (err && err.name === 'SecurityError') {
-                            showToast('附圖受限於跨域保護，請先關閉「匯出包含投稿附圖」後再分享', 'error');
+
+                        // 若系統不支援同時分享「圖片＋影片」，退回先分享文字卡並提醒單獨下載影片
+                        if (videoSlide && pngFiles.length > 0 && navigator.canShare && navigator.canShare({ files: pngFiles })) {
+                            await navigator.share({
+                                files: pngFiles,
+                                title: `${state.settings.siteName || '匿名溪湖'} 匿名提問`
+                            });
+                            showToast('已分享文字卡；影片請點擊「單獨下載原始比例影片」儲存 🎬', 'info');
                             return;
                         }
+                    } catch (err) {
+                        if (err && err.name === 'AbortError') return;
+                        if (err?.message === 'CORS_BLOCKED') {
+                            showToast('附圖受跨域保護無法直接匯出，請先關閉「匯出包含投稿附圖」再分享', 'error');
+                            return;
+                        }
+                    } finally {
+                        if (btn) btn.disabled = false;
                     }
-                    showToast('此瀏覽器不支援直接呼叫 IG 多圖分享，請改用「下載」按鈕再上傳喔！', 'info');
+                    showToast('此瀏覽器不支援直接呼叫 IG 多檔分享，請改用「下載」按鈕再上傳喔！', 'info');
                 });
             }
 
-            // 9. 啟動初始化
+            // 10. 啟動初始化
             function boot() {
                 bindEvents();
                 renderAll();
