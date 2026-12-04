@@ -146,27 +146,26 @@
                         </div>
                     </div>
 
-                    <!-- 附加圖片或影片區塊（選填，透過免費 Cloudinary 上傳） -->
+                    <!-- 附加照片區塊（選填，透過免費 Cloudinary 上傳） -->
                     <div id="media-upload-section" class="space-y-2">
                         <div class="flex items-center justify-between">
-                            <label class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">附上圖片或影片（選填）</label>
-                            <span class="text-[11px] font-bold text-slate-400">圖片 ≤ 10MB・影片 ≤ 100MB</span>
+                            <label class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">附上照片（選填）</label>
+                            <span class="text-[11px] font-bold text-slate-400">圖片上限 10MB</span>
                         </div>
 
-                        <input id="media-file-input" type="file" accept="image/*,video/*,.mp4,.mov,.m4v,.webm,.3gp,.mkv" class="hidden">
+                        <input id="media-file-input" type="file" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.heic,.heif" class="hidden">
 
                         <!-- 上傳點擊／拖曳區 -->
                         <button id="media-dropzone" type="button" class="w-full rounded-2xl border-2 border-dashed border-slate-200 hover:border-rose-400 bg-slate-50/70 hover:bg-rose-50/40 p-4 transition flex flex-col items-center justify-center gap-1.5 text-center group">
                             <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 group-hover:border-rose-200 flex items-center justify-center text-xl shadow-sm">🖼️</div>
-                            <p class="text-xs sm:text-sm font-bold text-slate-700 group-hover:text-rose-600">點擊選擇照片或影片（或拖曳到此處）</p>
-                            <p class="text-[11px] text-slate-400">支援 JPG、PNG、GIF、WebP 與 MP4、MOV、WebM 影片</p>
+                            <p class="text-xs sm:text-sm font-bold text-slate-700 group-hover:text-rose-600">點擊選擇照片（或拖曳到此處）</p>
+                            <p class="text-[11px] text-slate-400">支援 JPG、PNG、GIF、WebP 等圖片格式</p>
                         </button>
 
-                        <!-- 已選擇附件的即時預覽區 -->
+                        <!-- 已選擇照片的即時預覽區 -->
                         <div id="media-preview-box" class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2.5 animate-pop-in">
                             <div class="relative rounded-xl overflow-hidden bg-slate-900/5 flex items-center justify-center">
                                 <img id="media-preview-img" alt="附圖預覽" class="hidden max-h-64 w-auto max-w-full rounded-xl object-contain">
-                                <video id="media-preview-video" controls playsinline class="hidden max-h-64 w-full rounded-xl bg-black"></video>
                             </div>
                             <div class="flex items-center justify-between gap-2 px-1">
                                 <div class="min-w-0">
@@ -174,7 +173,7 @@
                                     <p id="media-preview-meta" class="text-[11px] text-slate-400 font-medium"></p>
                                 </div>
                                 <button id="btn-remove-media" type="button" class="shrink-0 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition active:scale-95">
-                                    移除附件
+                                    移除照片
                                 </button>
                             </div>
                         </div>
@@ -182,7 +181,7 @@
                         <!-- 上傳進度條 -->
                         <div id="upload-progress-wrap" class="hidden rounded-2xl bg-indigo-50 border border-indigo-200/80 p-3 space-y-1.5">
                             <div class="flex items-center justify-between text-xs font-bold text-indigo-700">
-                                <span id="upload-progress-label">正在加密上傳附件至雲端...</span>
+                                <span id="upload-progress-label">正在上傳照片至雲端...</span>
                                 <span id="upload-progress-percent">0%</span>
                             </div>
                             <div class="w-full h-2 rounded-full bg-indigo-100 overflow-hidden">
@@ -190,9 +189,9 @@
                             </div>
                         </div>
 
-                        <!-- 附件上傳錯誤診斷框（明確顯示失敗原因，不會自動消失） -->
+                        <!-- 圖片上傳錯誤診斷框 -->
                         <div id="media-error-box" class="hidden rounded-2xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800 space-y-1 animate-pop-in">
-                            <p id="media-error-title" class="font-extrabold text-rose-700">⚠️ 附件上傳失敗</p>
+                            <p id="media-error-title" class="font-extrabold text-rose-700">⚠️ 圖片上傳失敗</p>
                             <p id="media-error-detail" class="leading-relaxed break-anywhere"></p>
                         </div>
                     </div>
@@ -263,7 +262,7 @@
             <div id="admin-error-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 shadow-sm animate-pop-in">
                 <p class="text-xs font-extrabold text-amber-800">⚠️ 偵測到後台讀取權限受阻（permission-denied）</p>
                 <p class="text-xs text-amber-900/90 mt-1 leading-relaxed">
-                    請確認你已將 UID：<code id="admin-uid-display" class="px-1.5 py-0.5 rounded bg-amber-100 font-bold select-all"></code> 貼入 Console → Firestore Database → 規則 (Rules) 中並點擊「發佈」。
+                    請確認版主帳號的 UID：<code id="admin-uid-display" class="px-1.5 py-0.5 rounded bg-amber-100 font-bold select-all"></code> 貼入 Console → Firestore Database → 規則 (Rules) 中並點擊「發佈」。
                 </p>
             </div>
 
@@ -312,7 +311,7 @@
                             <option value="unread">未讀提問</option>
                             <option value="featured">已設為精選</option>
                             <option value="replied">已回覆</option>
-                            <option value="media">附有圖片／影片</option>
+                            <option value="media">附有照片</option>
                         </select>
                         <select id="admin-filter-tag" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 outline-none focus:border-rose-400">
                             <option value="all">全部標籤</option>
@@ -382,8 +381,8 @@
 
                     <label class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
                         <div>
-                            <p class="text-xs font-extrabold text-slate-800">允許投稿附上圖片或影片</p>
-                            <p class="text-[11px] text-slate-500">已串接免費 Cloudinary 空間（xihu）</p>
+                            <p class="text-xs font-extrabold text-slate-800">允許投稿附上照片</p>
+                            <p class="text-[11px] text-slate-500">已串接免費 Cloudinary 圖床空間（xihu）</p>
                         </div>
                         <input id="set-allow-media" type="checkbox" checked class="w-5 h-5 accent-rose-500 rounded cursor-pointer">
                     </label>
@@ -406,7 +405,7 @@
 
                     <div>
                         <label for="pwd-current" class="block text-xs font-bold text-slate-500 mb-1">目前密碼</label>
-                        <input id="pwd-current" type="password" required placeholder="請輸入目前的 Firebase 帳號密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400">
+                        <input id="pwd-current" type="password" required placeholder="請輸入目前的帳號密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400">
                     </div>
 
                     <div>
@@ -436,7 +435,7 @@
                 <h2 class="text-lg font-extrabold text-slate-800">🛡️ 版主後台登入</h2>
                 <button id="btn-close-login" type="button" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">✕</button>
             </div>
-            <p class="text-xs text-slate-500 leading-relaxed"> Email 與密碼登入</p>
+            <p class="text-xs text-slate-500 leading-relaxed">請使用 Firebase 版主 Email 與密碼登入</p>
             <form id="admin-login-form" class="space-y-3">
                 <div>
                     <label for="admin-email-input" class="block text-xs font-bold text-slate-500 mb-1">版主 Email</label>
@@ -489,51 +488,44 @@
         </div>
     </div>
 
-    <!-- ==================== 彈窗 4：Instagram 高畫質分享卡片生成器（支援附圖獨立成張＋原始比例影片輪播） ==================== -->
+    <!-- ==================== 彈窗 4：Instagram 高畫質分享卡片生成器（支援附圖獨立成張＋自動縮字分頁） ==================== -->
     <div id="modal-ig-share" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl w-full max-w-3xl p-4 sm:p-6 shadow-2xl animate-pop-in my-auto">
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h2 class="text-base sm:text-lg font-extrabold text-slate-800">📸 Instagram 分享卡片生成器</h2>
-                    <p class="text-[11px] text-slate-500">附圖與影片可獨立成頁輪播・自動縮字防破圖・保留影片原始比例</p>
+                    <p class="text-[11px] text-slate-500">附圖可與問題分開獨立成張・自動縮字與超長文輪播防破圖</p>
                 </div>
                 <button id="btn-close-ig" type="button" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-                <!-- 左側：Canvas／影片輪播預覽區與分頁導覽 -->
+                <!-- 左側：Canvas 預覽區與輪播分頁導覽 -->
                 <div class="md:col-span-6 space-y-2.5">
                     <div class="flex items-center justify-center bg-slate-100 rounded-2xl p-3 border border-slate-200 min-h-[260px]">
                         <canvas id="ig-canvas" class="max-h-[54vh] w-auto max-w-full rounded-xl shadow-lg"></canvas>
-                        <div id="ig-video-preview-wrap" class="hidden w-full flex flex-col items-center justify-center gap-2">
-                            <div class="w-full flex items-center justify-between px-1 text-[11px] font-extrabold text-indigo-700">
-                                <span>🎬 輪播影片頁</span>
-                                <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">保留原始比例</span>
-                            </div>
-                            <video id="ig-preview-video" controls playsinline preload="metadata" class="max-h-[48vh] w-auto max-w-full rounded-xl shadow-lg bg-black"></video>
-                        </div>
                     </div>
 
-                    <!-- 多頁輪播切換列（超過 1 頁時自動顯示） -->
+                    <!-- 多頁輪播切換列（超過 1 張時自動顯示） -->
                     <div id="ig-carousel-nav" class="hidden bg-indigo-50/90 border border-indigo-200/80 rounded-2xl p-2.5 space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <button id="btn-ig-prev" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-indigo-200 text-indigo-700 text-xs font-extrabold transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
-                                ◀ 上一頁
+                                ◀ 上一張
                             </button>
-                            <span id="ig-slide-counter" class="text-xs font-extrabold text-indigo-800">第 1 / 2 頁</span>
+                            <span id="ig-slide-counter" class="text-xs font-extrabold text-indigo-800">第 1 / 2 張</span>
                             <button id="btn-ig-next" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-indigo-200 text-indigo-700 text-xs font-extrabold transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
-                                下一頁 ▶
+                                下一張 ▶
                             </button>
                         </div>
-                        <p id="ig-carousel-hint" class="text-[11px] text-center font-bold text-indigo-600/90">✨ 已將問題與附件製作為多頁輪播素材</p>
+                        <p id="ig-carousel-hint" class="text-[11px] text-center font-bold text-indigo-600/90">✨ 已將問題與附圖分開製作為多張輪播圖</p>
                     </div>
                 </div>
 
                 <!-- 右側：樣式設定區 -->
                 <div class="md:col-span-6 space-y-4">
-                    <!-- 比例切換（僅套用於文字卡與附圖卡，不改變影片原始比例） -->
+                    <!-- 比例切換 -->
                     <div>
-                        <p class="text-xs font-extrabold text-slate-500 mb-2">文字卡片版面比例</p>
+                        <p class="text-xs font-extrabold text-slate-500 mb-2">版面比例</p>
                         <div class="grid grid-cols-3 gap-2">
                             <button id="ig-ratio-916" type="button" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-rose-500 bg-rose-50 text-rose-600 transition">
                                 📱 9:16<span class="block text-[10px] font-bold opacity-80 mt-0.5">限時動態</span>
@@ -563,10 +555,10 @@
                     <!-- 顯示項目開關 -->
                     <div class="space-y-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
                         <label id="ig-toggle-media-row" class="hidden flex items-center justify-between text-xs font-bold text-slate-700 cursor-pointer">
-                            <span id="ig-toggle-media-label">🖼️ 匯出包含投稿附圖</span>
+                            <span>🖼️ 匯出包含投稿附圖</span>
                             <input id="ig-toggle-media" type="checkbox" checked class="w-4 h-4 accent-rose-500">
                         </label>
-                        <!-- 附圖排版模式切換（預設與問題分開；影片固定獨立一頁不顯示此列） -->
+                        <!-- 附圖排版模式切換（預設與問題分開） -->
                         <div id="ig-media-layout-row" class="hidden">
                             <div class="grid grid-cols-2 gap-1.5 bg-white p-1 rounded-xl border border-slate-200">
                                 <button id="ig-media-separate" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition bg-rose-500 text-white shadow-sm">
@@ -591,17 +583,9 @@
                         </label>
                     </div>
 
-                    <!-- 影片輪播提示列（當投稿附有影片時顯示，強調保留原始比例） -->
-                    <div id="ig-video-notice" class="hidden rounded-2xl bg-indigo-50 border border-indigo-200/80 p-3 space-y-2">
-                        <p class="text-[11px] font-bold text-indigo-800 leading-relaxed">🎬 已開啟影片輪播模式，並保留原始影片比例不調整！下載文字卡與影片後，在 IG 貼文選取多個項目即可一起輪播。</p>
-                        <button id="btn-ig-download-video" type="button" class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition active:scale-95">
-                            ⬇️ 單獨下載原始比例影片
-                        </button>
-                    </div>
-
                     <!-- 附圖跨域異常提示列（備用容錯） -->
                     <div id="ig-cors-notice" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-3">
-                        <p class="text-[11px] font-bold text-amber-800 leading-relaxed">⚠️ 此附圖來源受限於跨域保護，若下載卡片失敗請先關閉「匯出包含投稿附圖」，或於後台直接下載原始附圖上傳 IG。</p>
+                        <p class="text-[11px] font-bold text-amber-800 leading-relaxed">⚠️ 此附圖來源受限於跨域保護，若下載卡片失敗請先關閉「匯出包含投稿附圖」，或於後台直接下載原始照片上傳 IG。</p>
                     </div>
 
                     <!-- 匯出與分享按鈕 -->
@@ -615,7 +599,7 @@
                             </button>
                         </div>
                         <button id="btn-download-ig-current" type="button" class="hidden w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-[0.99]">
-                            ⬇️ 僅下載目前這一頁
+                            ⬇️ 僅下載目前這一張
                         </button>
                     </div>
                 </div>
@@ -636,7 +620,7 @@
         <img id="lightbox-img" alt="附件大圖" class="max-h-[82vh] max-w-full rounded-2xl shadow-2xl object-contain animate-pop-in">
     </div>
 
-    <!-- ==================== 核心腳本（Firebase 官方帳號防護 + Cloudinary 免費圖影附件 + IG 圖影輪播引擎） ==================== -->
+    <!-- ==================== 核心腳本（Firebase 官方帳號防護 + Cloudinary 免費照片附件 + IG 輪播卡片引擎） ==================== -->
     <script type="module">
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import {
@@ -664,7 +648,7 @@
         (function () {
             'use strict';
 
-            // 1. 常數與雲端設定（密碼完全交由 Google Firebase Auth 伺服器管理；圖影空間使用免費 Cloudinary）
+            // 1. 常數與雲端設定（密碼完全交由 Google Firebase Auth 伺服器管理；圖床使用免費 Cloudinary）
             const appId = 'anonymous-xihu-prod';
 
             const CUSTOM_FIREBASE_CONFIG = {
@@ -680,8 +664,7 @@
             const CLOUDINARY_CONFIG = {
                 cloudName: 'xihu',
                 uploadPreset: 'xihu_upload',
-                imageUploadUrl: 'https://api.cloudinary.com/v1_1/xihu/image/upload',
-                videoUploadUrl: 'https://api.cloudinary.com/v1_1/xihu/video/upload'
+                imageUploadUrl: 'https://api.cloudinary.com/v1_1/xihu/image/upload'
             };
 
             const DEFAULT_SETTINGS = {
@@ -693,8 +676,7 @@
                 allowMedia: true
             };
 
-            const MAX_IMAGE_SIZE = 10 * 1024 * 1024;   // 圖片上限 10MB
-            const MAX_VIDEO_SIZE = 100 * 1024 * 1024;  // 影片上限 100MB
+            const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 圖片上限 10MB
 
             const RANDOM_PROMPTS = [
                 '最近在溪湖最推薦的隱藏版美食是哪一間？',
@@ -832,7 +814,7 @@
                 activeDeleteId: null,
                 activeDeleteMode: 'question', // 'question' | 'media'
                 isSubmitting: false,
-                pendingMedia: null, // { file, kind: 'image'|'video', previewUrl }
+                pendingMedia: null, // { file, previewUrl }
                 igShare: {
                     item: null,
                     ratio: '9:16',
@@ -841,7 +823,7 @@
                     showTag: true,
                     showWatermark: true,
                     showMedia: true,
-                    mediaLayout: 'separate', // 'separate'（預設與問題分開） | 'inline'（合在同一張，僅圖片）
+                    mediaLayout: 'separate', // 'separate'（預設與問題分開） | 'inline'（合在同一張）
                     loadedImage: null,
                     imageCorsBlocked: false,
                     slides: [],
@@ -885,16 +867,10 @@
                 return `${(n / (1024 * 1024)).toFixed(2)} MB`;
             }
 
-            function detectMediaKind(file) {
+            function isImageFile(file) {
                 const mime = String(file?.type || '').toLowerCase();
                 const name = String(file?.name || '').toLowerCase();
-                if (mime.startsWith('image/') || /\.(jpe?g|png|gif|webp|bmp|heic|heif|avif)$/.test(name)) {
-                    return 'image';
-                }
-                if (mime.startsWith('video/') || /\.(mp4|mov|m4v|webm|3gp|mkv|avi|ogg|ogv)$/.test(name)) {
-                    return 'video';
-                }
-                return null;
+                return mime.startsWith('image/') || /\.(jpe?g|png|gif|webp|bmp|heic|heif|avif)$/.test(name);
             }
 
             function normalizeQuestion(raw, fallbackId) {
@@ -919,16 +895,7 @@
                 };
             }
 
-            // 轉為跨瀏覽器相容的 MP4（僅轉換封裝與畫質，完全保留影片原始比例、不裁切不加邊）
-            function getPlayableVideoUrl(url) {
-                if (!url || !url.includes('res.cloudinary.com') || !url.includes('/video/upload/')) {
-                    return url;
-                }
-                const transformed = url.replace('/video/upload/', '/video/upload/f_mp4,q_auto/');
-                return transformed.replace(/\.(mov|mkv|avi|3gp|m4v)(\?.*)?$/i, '.mp4$2');
-            }
-
-            // 將 Cloudinary 資源加上 fl_attachment 以利直接下載原檔（保留原始比例）
+            // 將 Cloudinary 圖片加上 fl_attachment 以利直接下載原圖
             function getDownloadableMediaUrl(url) {
                 if (!url) return '';
                 if (url.includes('res.cloudinary.com') && url.includes('/upload/') && !url.includes('fl_attachment')) {
@@ -957,37 +924,37 @@
                 }, 3200);
             }
 
+            function copyTextToClipboard(text) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.focus();
+                    ta.select();
+                    const ok = document.execCommand('copy');
+                    ta.remove();
+                    if (ok) {
+                        showToast('已複製投稿連結，快貼到 IG 個人簡介吧 🔗', 'success');
+                        return;
+                    }
+                } catch (err) {
+                    console.warn('execCommand 複製失敗:', err);
+                }
+                showToast('無法自動複製，請手動複製網址列連結', 'error');
+            }
+
             function showMediaError(title, detail) {
                 const box = $('media-error-box');
                 if (!box) return;
-                if ($('media-error-title')) $('media-error-title').textContent = title || '⚠️ 附件上傳失敗';
+                if ($('media-error-title')) $('media-error-title').textContent = title || '⚠️ 圖片上傳失敗';
                 if ($('media-error-detail')) $('media-error-detail').textContent = detail || '';
                 box.classList.remove('hidden');
             }
 
             function clearMediaError() {
                 $('media-error-box')?.classList.add('hidden');
-            }
-
-            async function copyTextToClipboard(text) {
-                try {
-                    if (navigator.clipboard && window.isSecureContext) {
-                        await navigator.clipboard.writeText(text);
-                    } else {
-                        const ta = document.createElement('textarea');
-                        ta.value = text;
-                        ta.style.position = 'fixed';
-                        ta.style.opacity = '0';
-                        document.body.appendChild(ta);
-                        ta.select();
-                        document.execCommand('copy');
-                        ta.remove();
-                    }
-                    showToast('已複製投稿連結，快貼到 IG 個人簡介吧 🔗', 'success');
-                } catch (err) {
-                    console.warn('複製連結失敗:', err);
-                    showToast('無法自動複製，請手動複製網址列連結', 'error');
-                }
             }
 
             function openMediaLightbox(url) {
@@ -1006,7 +973,7 @@
                 if (img) img.src = '';
             }
 
-            // 4. 附件選取、輕量化圖片壓縮與 Cloudinary 上傳
+            // 4. 圖片選取、輕量化壓縮與 Cloudinary 上傳
             function clearPendingMedia(resetFileInput = true) {
                 if (state.pendingMedia?.previewUrl) {
                     try { URL.revokeObjectURL(state.pendingMedia.previewUrl); } catch (_) {}
@@ -1017,13 +984,7 @@
                 }
                 $('media-preview-box')?.classList.add('hidden');
                 $('media-preview-img')?.classList.add('hidden');
-                $('media-preview-video')?.classList.add('hidden');
                 if ($('media-preview-img')) $('media-preview-img').src = '';
-                if ($('media-preview-video')) {
-                    $('media-preview-video').pause();
-                    $('media-preview-video').removeAttribute('src');
-                    $('media-preview-video').load();
-                }
                 $('media-dropzone')?.classList.remove('hidden');
                 $('upload-progress-wrap')?.classList.add('hidden');
                 clearMediaError();
@@ -1033,60 +994,37 @@
                 if (!file) return;
                 clearMediaError();
 
-                const kind = detectMediaKind(file);
-                if (!kind) {
-                    showMediaError('⚠️ 不支援的檔案格式', '請選擇常見圖片（JPG、PNG、GIF、WebP）或影片（MP4、MOV、WebM）。');
-                    showToast('不支援此檔案格式', 'error');
+                if (!isImageFile(file)) {
+                    showMediaError('⚠️ 僅支援上傳照片', '目前僅支援圖片格式（JPG、PNG、GIF、WebP），無法上傳影片或其他檔案。');
+                    showToast('目前僅支援上傳照片喔！', 'error');
                     return;
                 }
 
-                if (kind === 'image' && file.size > MAX_IMAGE_SIZE) {
-                    showMediaError('⚠️ 圖片檔案過大', `目前選擇的圖片為 ${formatFileSize(file.size)}，上限為 10MB，請換一張較小的圖片。`);
-                    showToast('圖片大小超過 10MB 上限', 'error');
-                    return;
-                }
-                if (kind === 'video' && file.size > MAX_VIDEO_SIZE) {
-                    showMediaError('⚠️ 影片檔案過大', `目前選擇的影片為 ${formatFileSize(file.size)}，免費空間單支影片上限為 100MB，建議先剪短或壓縮後再上傳。`);
-                    showToast('影片大小超過 100MB 上限', 'error');
+                if (file.size > MAX_IMAGE_SIZE) {
+                    showMediaError('⚠️ 圖片檔案過大', `目前選擇的照片為 ${formatFileSize(file.size)}，上限為 10MB，請換一張較小的照片。`);
+                    showToast('照片大小超過 10MB 上限', 'error');
                     return;
                 }
 
-                // 釋放舊預覽（注意：不清空 file input，避免 iOS Safari 釋放剛選取的影片）
                 if (state.pendingMedia?.previewUrl) {
                     try { URL.revokeObjectURL(state.pendingMedia.previewUrl); } catch (_) {}
                 }
 
                 const previewUrl = URL.createObjectURL(file);
-                state.pendingMedia = { file, kind, previewUrl };
+                state.pendingMedia = { file, previewUrl };
 
                 $('media-dropzone')?.classList.add('hidden');
                 $('media-preview-box')?.classList.remove('hidden');
 
                 const imgEl = $('media-preview-img');
-                const vidEl = $('media-preview-video');
-                if (kind === 'image') {
-                    if (vidEl) {
-                        vidEl.classList.add('hidden');
-                        vidEl.removeAttribute('src');
-                    }
-                    if (imgEl) {
-                        imgEl.src = previewUrl;
-                        imgEl.classList.remove('hidden');
-                    }
-                } else {
-                    if (imgEl) {
-                        imgEl.classList.add('hidden');
-                        imgEl.src = '';
-                    }
-                    if (vidEl) {
-                        vidEl.src = previewUrl;
-                        vidEl.classList.remove('hidden');
-                    }
+                if (imgEl) {
+                    imgEl.src = previewUrl;
+                    imgEl.classList.remove('hidden');
                 }
 
-                if ($('media-preview-name')) $('media-preview-name').textContent = file.name || (kind === 'image' ? '已選擇圖片' : '已選擇影片');
+                if ($('media-preview-name')) $('media-preview-name').textContent = file.name || '已選擇照片';
                 if ($('media-preview-meta')) {
-                    $('media-preview-meta').textContent = `${kind === 'image' ? '🖼️ 圖片' : '🎬 影片'} • ${formatFileSize(file.size)}`;
+                    $('media-preview-meta').textContent = `🖼️ 照片 • ${formatFileSize(file.size)}`;
                 }
             }
 
@@ -1148,35 +1086,26 @@
                 }
             }
 
-            function diagnoseCloudinaryError(status, rawMsg, kind) {
+            function diagnoseCloudinaryError(status, rawMsg) {
                 const msg = String(rawMsg || '');
                 if (/upload preset.*not found|must be whitelisted for unsigned/i.test(msg)) {
                     return `Cloudinary 預設集設定異常（${msg}）。請至 Cloudinary Settings → Upload → Upload presets 確認「${CLOUDINARY_CONFIG.uploadPreset}」存在且 Signing mode 設為「Unsigned」。`;
                 }
                 if (/file size too large|maximum is/i.test(msg)) {
-                    return `檔案大小超過 Cloudinary 單檔上限（${msg}），請稍微剪短或壓縮影片後再試一次。`;
+                    return `圖片大小超過 Cloudinary 單檔上限（${msg}），請換一張較小的照片再試。`;
                 }
-                if (/unsupported|invalid video|invalid image|resource_type/i.test(msg)) {
-                    return `Cloudinary 無法解析此${kind === 'video' ? '影片' : '圖片'}格式（${msg}），建議轉成標準 MP4 或 JPG 後再試。`;
+                if (/unsupported|invalid image|resource_type/i.test(msg)) {
+                    return `Cloudinary 無法解析此圖片格式（${msg}），建議改傳 JPG 或 PNG 格式。`;
                 }
                 if (status === 0) {
-                    return '網路連線中斷或上傳逾時，請確認網路穩定（若是較大的手機影片，建議切換至 Wi-Fi 再試）。';
+                    return '網路連線中斷或上傳逾時，請確認網路穩定後再試一次。';
                 }
                 return `Cloudinary 回應錯誤（HTTP ${status}：${msg || '未知錯誤'}）。`;
             }
 
             async function uploadMediaToCloudinary(pending) {
-                const { kind } = pending;
-                let uploadFile = pending.file;
-
-                if (kind === 'image') {
-                    updateUploadProgressUI(true, 5, '正在最佳化圖片大小...');
-                    uploadFile = await compressImageIfNeeded(uploadFile);
-                }
-
-                const endpoint = kind === 'video'
-                    ? CLOUDINARY_CONFIG.videoUploadUrl
-                    : CLOUDINARY_CONFIG.imageUploadUrl;
+                updateUploadProgressUI(true, 5, '正在最佳化圖片大小...');
+                const uploadFile = await compressImageIfNeeded(pending.file);
 
                 const formData = new FormData();
                 formData.append('file', uploadFile);
@@ -1185,15 +1114,13 @@
 
                 return new Promise((resolve, reject) => {
                     const xhr = new XMLHttpRequest();
-                    xhr.open('POST', endpoint, true);
-                    xhr.timeout = kind === 'video' ? 180000 : 60000;
+                    xhr.open('POST', CLOUDINARY_CONFIG.imageUploadUrl, true);
+                    xhr.timeout = 60000;
 
                     xhr.upload.onprogress = (e) => {
                         if (e.lengthComputable && e.total > 0) {
                             const pct = (e.loaded / e.total) * 100;
-                            const label = pct >= 99
-                                ? (kind === 'video' ? '檔案已傳送，雲端正在處理影片中...' : '雲端正在儲存圖片...')
-                                : `正在上傳${kind === 'video' ? '影片' : '圖片'}至雲端...`;
+                            const label = pct >= 99 ? '雲端正在儲存照片...' : '正在上傳照片至雲端...';
                             updateUploadProgressUI(true, pct, label);
                         }
                     };
@@ -1203,27 +1130,27 @@
                         try { parsed = JSON.parse(xhr.responseText || '{}'); } catch (_) {}
 
                         if (xhr.status >= 200 && xhr.status < 300 && parsed?.secure_url) {
-                            updateUploadProgressUI(true, 100, '附件上傳完成 ✨');
+                            updateUploadProgressUI(true, 100, '照片上傳完成 ✨');
                             resolve({
                                 mediaUrl: parsed.secure_url,
-                                mediaType: kind,
-                                mediaName: pending.file.name || (kind === 'video' ? 'video.mp4' : 'image.jpg'),
+                                mediaType: 'image',
+                                mediaName: pending.file.name || 'image.jpg',
                                 mediaPublicId: parsed.public_id || ''
                             });
                         } else {
                             const errMsg = parsed?.error?.message || xhr.statusText || '上傳失敗';
-                            reject(new Error(diagnoseCloudinaryError(xhr.status, errMsg, kind)));
+                            reject(new Error(diagnoseCloudinaryError(xhr.status, errMsg)));
                         }
                     };
 
                     xhr.onerror = () => {
-                        reject(new Error(diagnoseCloudinaryError(0, 'Network Error', kind)));
+                        reject(new Error(diagnoseCloudinaryError(0, 'Network Error')));
                     };
                     xhr.ontimeout = () => {
-                        reject(new Error('上傳逾時，影片檔案可能較大或網路較慢，請稍後再試一次。'));
+                        reject(new Error('上傳逾時，請檢查網路連線後再試一次。'));
                     };
 
-                    updateUploadProgressUI(true, 8, `正在上傳${kind === 'video' ? '影片' : '圖片'}至雲端...`);
+                    updateUploadProgressUI(true, 10, '正在上傳照片至雲端...');
                     xhr.send(formData);
                 });
             }
@@ -1272,7 +1199,7 @@
             function getAuthLoginErrorMessage(err) {
                 const code = err?.code || '';
                 if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-                    return 'Email 或密碼不正確，請確認已在 Firebase Console 建立該版主帳號。';
+                    return 'Email 或密碼不正確。';
                 }
                 if (code === 'auth/invalid-email') {
                     return 'Email 格式不正確，請重新輸入。';
@@ -1571,7 +1498,7 @@
                 }
             }
 
-            // 7. 介面渲染函式（含附圖／影片視覺分隔卡片）
+            // 7. 介面渲染函式（含附圖視覺分隔卡片）
             function renderMediaCardBlock(item) {
                 if (!item.mediaUrl) return '';
                 const safeUrl = escapeHTML(item.mediaUrl);
@@ -1579,7 +1506,7 @@
                 if (item.mediaType === 'image') {
                     return `
                         <div class="mt-3.5 pt-3 border-t border-slate-100 space-y-1.5">
-                            <p class="text-[11px] font-extrabold text-slate-400">🖼️ 附加圖片（點擊可放大）</p>
+                            <p class="text-[11px] font-extrabold text-slate-400">🖼️ 附加照片（點擊可放大）</p>
                             <button type="button" data-action="zoom-media" data-url="${safeUrl}" class="block w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/80 hover:opacity-95 transition text-left">
                                 <img src="${safeUrl}" alt="匿名投稿附圖" loading="lazy" class="max-h-80 w-full object-contain bg-slate-900/5">
                             </button>
@@ -1587,17 +1514,13 @@
                     `;
                 }
 
+                // 若資料庫中留有早期測試影片，提供簡易外部開啟連結以相容舊資料
                 if (item.mediaType === 'video') {
-                    const playableUrl = escapeHTML(getPlayableVideoUrl(item.mediaUrl));
                     return `
-                        <div class="mt-3.5 pt-3 border-t border-slate-100 space-y-1.5">
-                            <p class="text-[11px] font-extrabold text-slate-400">🎬 附加影片</p>
-                            <div class="rounded-2xl overflow-hidden bg-black border border-slate-200/80">
-                                <video controls playsinline preload="metadata" class="max-h-80 w-full bg-black">
-                                    <source src="${playableUrl}" type="video/mp4">
-                                    <source src="${safeUrl}">
-                                </video>
-                            </div>
+                        <div class="mt-3.5 pt-3 border-t border-slate-100">
+                            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                                <span>🎬 開啟早期附加檔案</span>
+                            </a>
                         </div>
                     `;
                 }
@@ -1702,7 +1625,7 @@
 
                     const questionBlock = item.question
                         ? `<p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed whitespace-pre-wrap break-anywhere">${escapeHTML(item.question)}</p>`
-                        : `<p class="text-xs font-bold text-slate-400 italic">（純附件投稿）</p>`;
+                        : `<p class="text-xs font-bold text-slate-400 italic">（純照片投稿）</p>`;
 
                     const mediaBlock = renderMediaCardBlock(item);
 
@@ -1806,10 +1729,8 @@
                         : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">已讀</span>';
 
                     const mediaBadge = item.mediaType === 'image'
-                        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-50 text-sky-600 border border-sky-200/70">🖼️ 附圖片</span>'
-                        : item.mediaType === 'video'
-                            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-50 text-purple-600 border border-purple-200/70">🎬 附影片</span>'
-                            : '';
+                        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-50 text-sky-600 border border-sky-200/70">🖼️ 附照片</span>'
+                        : '';
 
                     const featuredBtnClass = item.isFeatured
                         ? 'bg-amber-100 text-amber-800 border-amber-300'
@@ -1817,7 +1738,7 @@
 
                     const questionBlock = item.question
                         ? `<p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed whitespace-pre-wrap break-anywhere">${escapeHTML(item.question)}</p>`
-                        : `<p class="text-xs font-bold text-slate-400 italic">（訪客僅附加圖片／影片，未填寫文字）</p>`;
+                        : `<p class="text-xs font-bold text-slate-400 italic">（訪客僅附加照片，未填寫文字）</p>`;
 
                     const mediaBlock = renderMediaCardBlock(item);
 
@@ -1828,10 +1749,10 @@
                     const mediaActionBtns = item.mediaUrl
                         ? `
                             <a href="${escapeHTML(getDownloadableMediaUrl(item.mediaUrl))}" target="_blank" rel="noopener noreferrer" download class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold active:scale-95 transition">
-                                ⬇️ 下載附件
+                                ⬇️ 下載照片
                             </a>
                             <button type="button" data-action="remove-media" data-id="${escapeHTML(item.id)}" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-bold active:scale-95 transition">
-                                🧹 移除附件
+                                🧹 移除照片
                             </button>
                           `
                         : '';
@@ -1895,7 +1816,7 @@
                 }
             }
 
-            // 8. HTML5 Canvas Instagram 分享卡片渲染（附圖獨立成張 ＋ 原始比例影片輪播 ＋ 自動縮字）
+            // 8. HTML5 Canvas Instagram 分享卡片渲染（附圖獨立成張 ＋ 自動縮字與超長文輪播）
             function drawRoundedRect(ctx, x, y, w, h, r) {
                 const radius = Math.min(r, w / 2, h / 2);
                 ctx.beginPath();
@@ -1961,13 +1882,6 @@
                 return Math.min(maxH, Math.max(200, Math.round(maxW * aspect)));
             }
 
-            function stopIGVideoPreview() {
-                const vid = $('ig-preview-video');
-                if (vid) {
-                    try { vid.pause(); } catch (_) {}
-                }
-            }
-
             function buildIGSlides(ctx, item) {
                 const cfg = IG_RATIOS[state.igShare.ratio] || IG_RATIOS['9:16'];
                 const cardW = 900;
@@ -1991,11 +1905,10 @@
                 const tagRowH = showTag ? 66 : 0;
 
                 const hasUsableImage = item.mediaType === 'image' && Boolean(state.igShare.loadedImage) && state.igShare.showMedia;
-                const hasUsableVideo = item.mediaType === 'video' && Boolean(item.mediaUrl) && state.igShare.showMedia;
                 const wantSeparateMedia = hasUsableImage && state.igShare.mediaLayout === 'separate';
                 const wantInlineMedia = hasUsableImage && state.igShare.mediaLayout === 'inline';
 
-                // 純圖片、無文字且無回覆時，直接產生單張附圖卡片
+                // 純照片、無文字且無回覆時，直接產生單張附圖卡片
                 if (!questionText && !replyText && hasUsableImage) {
                     return [{
                         type: 'media',
@@ -2004,35 +1917,18 @@
                         qSize: 34, qLineH: 52, qLines: [], qContinued: false,
                         rSize: 30, rLineH: 46, rLines: [], rContinued: false,
                         includeInlineMedia: false,
-                        nextIsMedia: false,
-                        nextIsVideo: false
-                    }];
-                }
-
-                // 純影片、無文字且無回覆時，直接呈現原始比例影片頁
-                if (!questionText && !replyText && hasUsableVideo) {
-                    return [{
-                        type: 'video',
-                        page: 1,
-                        totalPages: 1,
-                        qSize: 34, qLineH: 52, qLines: [], qContinued: false,
-                        rSize: 30, rLineH: 46, rLines: [], rContinued: false,
-                        includeInlineMedia: false,
-                        nextIsMedia: false,
-                        nextIsVideo: false
+                        inlineImgH: 0,
+                        nextIsMedia: false
                     }];
                 }
 
                 const textSlides = [];
-                const effectiveQuestion = questionText || (item.mediaType === 'video' ? '（匿名投稿附上了一支影片）' : '（匿名投稿附圖）');
+                const effectiveQuestion = questionText || '（匿名投稿照片）';
 
-                // 若為「附圖合在同一張」，保留適度附圖區塊高度
                 const inlineImgMaxH = state.igShare.ratio === '9:16' ? 460 : (state.igShare.ratio === '4:5' ? 340 : 250);
                 const inlineImgH = wantInlineMedia ? calcInlineMediaHeight(state.igShare.loadedImage, contentW, inlineImgMaxH) : 0;
                 const inlineMediaReserve = wantInlineMedia ? (inlineImgH + 28) : 0;
-
-                // 若後面還有附圖或影片頁，需預留卡片底部「往左滑」提示列高度
-                const singleTryBudget = (wantSeparateMedia || hasUsableVideo) ? maxBodyMulti : maxBodySingle;
+                const singleTryBudget = wantSeparateMedia ? maxBodyMulti : maxBodySingle;
 
                 // 階段一：單頁自動縮字（42px 降至 30px）
                 let fitInOneTextSlide = false;
@@ -2145,7 +2041,6 @@
                         }
                     }
 
-                    // 若原本選 inline 模式但文字太長已分頁，自動把附圖補在獨立一頁避免擠壓文字
                     if (wantInlineMedia) {
                         textSlides.push({
                             type: 'media',
@@ -2157,18 +2052,10 @@
                     }
                 }
 
-                // 附圖分開頁或影片輪播頁（影片保留原始比例獨立為最後一頁）
+                // 預設「與問題分開」模式：附圖獨立成下一張卡片
                 if (wantSeparateMedia) {
                     textSlides.push({
                         type: 'media',
-                        qSize: 34, qLineH: 52, qLines: [], qContinued: false,
-                        rSize: 30, rLineH: 46, rLines: [], rContinued: false,
-                        includeInlineMedia: false,
-                        inlineImgH: 0
-                    });
-                } else if (hasUsableVideo) {
-                    textSlides.push({
-                        type: 'video',
                         qSize: 34, qLineH: 52, qLines: [], qContinued: false,
                         rSize: 30, rLineH: 46, rLines: [], rContinued: false,
                         includeInlineMedia: false,
@@ -2181,8 +2068,7 @@
                     ...s,
                     page: idx + 1,
                     totalPages,
-                    nextIsMedia: idx + 1 < totalPages && textSlides[idx + 1].type === 'media',
-                    nextIsVideo: idx + 1 < totalPages && textSlides[idx + 1].type === 'video'
+                    nextIsMedia: idx + 1 < totalPages && textSlides[idx + 1].type === 'media'
                 }));
             }
 
@@ -2212,7 +2098,7 @@
             }
 
             function drawIGSlideToCanvas(canvas, slide, item) {
-                if (!slide || slide.type === 'video') return;
+                if (!slide) return;
 
                 const cfg = IG_RATIOS[state.igShare.ratio] || IG_RATIOS['9:16'];
                 const W = cfg.width;
@@ -2465,9 +2351,7 @@
                     ctx.fillStyle = theme.tagText;
                     let swipeText = 'END · 歡迎匿名投稿';
                     if (slide.page < slide.totalPages) {
-                        if (slide.nextIsVideo) swipeText = '往左滑看影片 →';
-                        else if (slide.nextIsMedia) swipeText = '往左滑看附圖 →';
-                        else swipeText = '往左滑看全文 →';
+                        swipeText = slide.nextIsMedia ? '往左滑看附圖 →' : '往左滑看全文 →';
                     }
                     ctx.fillText(swipeText, cardX + cardW - padX, hintY);
                     ctx.restore();
@@ -2509,28 +2393,19 @@
                 const idx = state.igShare.currentSlideIndex;
                 const isMulti = total > 1;
                 const hasMediaSlide = slides.some(s => s.type === 'media');
-                const hasVideoSlide = slides.some(s => s.type === 'video');
                 const currentSlide = slides[idx];
 
                 const nav = $('ig-carousel-nav');
                 if (nav) nav.classList.toggle('hidden', !isMulti);
 
                 if ($('ig-slide-counter')) {
-                    const kindLabel = currentSlide?.type === 'video'
-                        ? '（影片）'
-                        : currentSlide?.type === 'media'
-                            ? '（附圖）'
-                            : '';
-                    $('ig-slide-counter').textContent = `第 ${idx + 1} / ${Math.max(1, total)} 頁${kindLabel}`;
+                    const kindLabel = currentSlide?.type === 'media' ? '（附圖）' : '';
+                    $('ig-slide-counter').textContent = `第 ${idx + 1} / ${Math.max(1, total)} 張${kindLabel}`;
                 }
                 if ($('ig-carousel-hint')) {
-                    if (hasVideoSlide) {
-                        $('ig-carousel-hint').textContent = `🎬 已組成「文字卡＋原始比例影片」共 ${total} 頁輪播素材`;
-                    } else if (hasMediaSlide) {
-                        $('ig-carousel-hint').textContent = `✨ 已將問題與附圖分開製作為 ${total} 張高畫質輪播圖`;
-                    } else {
-                        $('ig-carousel-hint').textContent = `✨ 字數較多，已自動切分為 ${total} 張輪播圖，完整顯示全文不破圖`;
-                    }
+                    $('ig-carousel-hint').textContent = hasMediaSlide
+                        ? `✨ 已將問題與附圖分開製作為 ${total} 張高畫質輪播圖`
+                        : `✨ 字數較多，已自動切分為 ${total} 張輪播圖，完整顯示全文不破圖`;
                 }
 
                 const prevBtn = $('btn-ig-prev');
@@ -2543,65 +2418,29 @@
                 const downloadCurBtn = $('btn-download-ig-current');
 
                 if (downloadAllBtn) {
-                    if (hasVideoSlide && isMulti) {
-                        downloadAllBtn.textContent = `⬇️ 下載全部輪播素材 (${total} 個)`;
-                    } else if (hasVideoSlide) {
-                        downloadAllBtn.textContent = '⬇️ 下載原始比例影片';
-                    } else if (isMulti) {
-                        downloadAllBtn.textContent = `⬇️ 下載全部輪播圖 (${total} 張)`;
-                    } else {
-                        downloadAllBtn.textContent = '⬇️ 下載高畫質 PNG';
-                    }
+                    downloadAllBtn.textContent = isMulti
+                        ? `⬇️ 下載全部輪播圖 (${total} 張)`
+                        : '⬇️ 下載高畫質 PNG';
                 }
                 if (shareBtn) {
                     shareBtn.textContent = isMulti
-                        ? `📤 系統分享全部 (${total} 個)`
+                        ? `📤 系統分享全部 (${total} 張)`
                         : '📤 系統分享至 IG';
                 }
                 if (downloadCurBtn) {
                     downloadCurBtn.classList.toggle('hidden', !isMulti);
                     if (isMulti) {
-                        downloadCurBtn.textContent = currentSlide?.type === 'video'
-                            ? `⬇️ 僅下載目前這支影片 (第 ${idx + 1} / ${total} 頁)`
-                            : `⬇️ 僅下載目前這一張 (第 ${idx + 1} / ${total} 頁)`;
+                        downloadCurBtn.textContent = `⬇️ 僅下載目前這一張 (第 ${idx + 1} / ${total} 張)`;
                     }
                 }
             }
 
             function renderCurrentIGSlide() {
                 const canvas = $('ig-canvas');
-                const videoWrap = $('ig-video-preview-wrap');
-                const previewVideo = $('ig-preview-video');
                 const item = state.igShare.item;
                 const slide = state.igShare.slides[state.igShare.currentSlideIndex];
                 if (!canvas || !item || !slide) return;
-
-                if (slide.type === 'video') {
-                    canvas.classList.add('hidden');
-                    videoWrap?.classList.remove('hidden');
-                    if (previewVideo && item.mediaUrl) {
-                        const playableUrl = getPlayableVideoUrl(item.mediaUrl);
-                        if (previewVideo.dataset.videoUrl !== playableUrl) {
-                            previewVideo.dataset.videoUrl = playableUrl;
-                            previewVideo.innerHTML = '';
-                            const srcMp4 = document.createElement('source');
-                            srcMp4.src = playableUrl;
-                            srcMp4.type = 'video/mp4';
-                            previewVideo.appendChild(srcMp4);
-                            if (playableUrl !== item.mediaUrl) {
-                                const srcRaw = document.createElement('source');
-                                srcRaw.src = item.mediaUrl;
-                                previewVideo.appendChild(srcRaw);
-                            }
-                            previewVideo.load();
-                        }
-                    }
-                } else {
-                    stopIGVideoPreview();
-                    videoWrap?.classList.add('hidden');
-                    canvas.classList.remove('hidden');
-                    drawIGSlideToCanvas(canvas, slide, item);
-                }
+                drawIGSlideToCanvas(canvas, slide, item);
                 updateIGCarouselControls();
             }
 
@@ -2621,56 +2460,9 @@
                 renderCurrentIGSlide();
             }
 
-            // 取得原始比例影片的 Blob（供輪播一鍵下載或系統多檔分享使用；完全不調整比例）
-            async function fetchOriginalRatioVideoFile(item, slide) {
-                const rawUrl = item?.mediaUrl;
-                if (!rawUrl) return null;
-                const playableUrl = getPlayableVideoUrl(rawUrl);
-                const siteName = (state.settings.siteName || '匿名溪湖').replace(/[\\/:*?"<>|]/g, '');
-                const stamp = Date.now();
-                const filename = slide && slide.totalPages > 1
-                    ? `${siteName}-影片-${slide.page}of${slide.totalPages}-${stamp}.mp4`
-                    : `${siteName}-原始比例影片-${stamp}.mp4`;
-
-                try {
-                    const res = await fetch(playableUrl, { mode: 'cors' });
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    const blob = await res.blob();
-                    return {
-                        blob,
-                        filename,
-                        file: new File([blob], filename, { type: blob.type || 'video/mp4' })
-                    };
-                } catch (err) {
-                    console.warn('無法以 Blob 下載影片，將改用直接下載連結:', err);
-                    return { blob: null, filename, fallbackUrl: getDownloadableMediaUrl(playableUrl) };
-                }
-            }
-
-            async function triggerOriginalRatioVideoDownload(item, slide) {
-                const res = await fetchOriginalRatioVideoFile(item, slide);
-                if (!res) return false;
-                if (res.blob) {
-                    const url = URL.createObjectURL(res.blob);
-                    const link = document.createElement('a');
-                    link.download = res.filename;
-                    link.href = url;
-                    document.body.appendChild(link);
-                    link.click();
-                    link.remove();
-                    setTimeout(() => URL.revokeObjectURL(url), 4000);
-                    return true;
-                }
-                if (res.fallbackUrl) {
-                    window.open(res.fallbackUrl, '_blank', 'noopener,noreferrer');
-                    return true;
-                }
-                return false;
-            }
-
             async function exportAllIGPngSlides() {
                 const item = state.igShare.item;
-                const slides = (state.igShare.slides || []).filter(s => s.type !== 'video');
+                const slides = state.igShare.slides || [];
                 if (!item || slides.length === 0) return [];
 
                 const offscreen = document.createElement('canvas');
@@ -2706,26 +2498,15 @@
             }
 
             async function openIGShareModal(item) {
-                stopIGVideoPreview();
-                const previewVideo = $('ig-preview-video');
-                if (previewVideo) previewVideo.dataset.videoUrl = '';
-
                 state.igShare.item = item;
                 state.igShare.currentSlideIndex = 0;
                 state.igShare.loadedImage = null;
                 state.igShare.imageCorsBlocked = false;
 
                 const hasImg = item.mediaType === 'image' && Boolean(item.mediaUrl);
-                const hasVid = item.mediaType === 'video' && Boolean(item.mediaUrl);
 
-                $('ig-toggle-media-row')?.classList.toggle('hidden', !hasImg && !hasVid);
-                if ($('ig-toggle-media-label')) {
-                    $('ig-toggle-media-label').textContent = hasVid
-                        ? '🎬 輪播包含投稿影片（原始比例）'
-                        : '🖼️ 匯出包含投稿附圖';
-                }
+                $('ig-toggle-media-row')?.classList.toggle('hidden', !hasImg);
                 $('ig-media-layout-row')?.classList.toggle('hidden', !hasImg || !state.igShare.showMedia);
-                $('ig-video-notice')?.classList.toggle('hidden', !hasVid);
                 $('ig-cors-notice')?.classList.add('hidden');
 
                 if ($('ig-toggle-media')) $('ig-toggle-media').checked = state.igShare.showMedia;
@@ -2804,7 +2585,7 @@
                     inputEl.focus();
                 });
 
-                // 圖片／影片附件選取與拖曳
+                // 照片選取與拖曳
                 const dropzone = $('media-dropzone');
                 const fileInput = $('media-file-input');
                 on('media-dropzone', 'click', () => fileInput?.click());
@@ -2835,7 +2616,7 @@
                     });
                 }
 
-                // 送出匿名投稿（支援純文字、純附件或文字＋附件）
+                // 送出匿名投稿（支援純文字、純照片或文字＋照片）
                 on('submission-form', 'submit', async (e) => {
                     e.preventDefault();
                     if (state.isSubmitting) return;
@@ -2843,7 +2624,7 @@
                     const text = (inputEl?.value || '').trim();
                     const hasPendingMedia = Boolean(state.pendingMedia?.file) && state.settings.allowMedia !== false;
                     if (!text && !hasPendingMedia) {
-                        showToast('請輸入想說的話，或附上圖片／影片再送出喔！', 'error');
+                        showToast('請輸入想說的話，或附上一張照片再送出喔！', 'error');
                         return;
                     }
                     if (!ensureCloudReady()) return;
@@ -2853,7 +2634,7 @@
                     const submitBtn = $('btn-submit-question');
                     const submitLabel = $('btn-submit-label');
                     if (submitBtn) submitBtn.disabled = true;
-                    if (submitLabel) submitLabel.textContent = hasPendingMedia ? '正在上傳附件與送出中...' : '送出中...';
+                    if (submitLabel) submitLabel.textContent = hasPendingMedia ? '正在上傳照片與送出中...' : '送出中...';
 
                     try {
                         let mediaInfo = null;
@@ -2871,10 +2652,10 @@
                         $('submission-success')?.classList.remove('hidden');
                         showToast('匿名訊息已安全送達雲端收件匣 ✨', 'success');
                     } catch (err) {
-                        console.warn('送出投稿或上傳附件失敗:', err);
+                        console.warn('送出投稿或上傳照片失敗:', err);
                         updateUploadProgressUI(false);
-                        showMediaError('⚠️ 附件上傳失敗', err?.message || '請稍後再試一次');
-                        showToast('附件上傳失敗，請查看表單下方的紅色錯誤說明', 'error');
+                        showMediaError('⚠️ 圖片上傳失敗', err?.message || '請稍後再試一次');
+                        showToast('照片上傳失敗，請查看表單下方的紅色錯誤說明', 'error');
                     } finally {
                         state.isSubmitting = false;
                         if (submitBtn) submitBtn.disabled = false;
@@ -3047,7 +2828,7 @@
                     } else if (action === 'reply') {
                         state.activeReplyId = id;
                         if ($('reply-question-preview')) {
-                            $('reply-question-preview').textContent = item.question || '（此則為純附件投稿）';
+                            $('reply-question-preview').textContent = item.question || '（此則為純照片投稿）';
                         }
                         if ($('reply-textarea')) $('reply-textarea').value = item.reply || '';
                         if ($('reply-feature-checkbox')) $('reply-feature-checkbox').checked = Boolean(item.isFeatured);
@@ -3059,8 +2840,8 @@
                     } else if (action === 'remove-media') {
                         state.activeDeleteId = id;
                         state.activeDeleteMode = 'media';
-                        if ($('delete-modal-title')) $('delete-modal-title').textContent = '確定要移除這則投稿的附件？';
-                        if ($('delete-modal-desc')) $('delete-modal-desc').textContent = '將會移除圖片／影片顯示，並保留原本的匿名提問文字。';
+                        if ($('delete-modal-title')) $('delete-modal-title').textContent = '確定要移除這則投稿的照片？';
+                        if ($('delete-modal-desc')) $('delete-modal-desc').textContent = '將會移除照片顯示，並保留原本的匿名提問文字。';
                         $('modal-delete')?.classList.remove('hidden');
                     } else if (action === 'delete') {
                         state.activeDeleteId = id;
@@ -3111,7 +2892,7 @@
                     if (ok) {
                         state.activeDeleteId = null;
                         $('modal-delete')?.classList.add('hidden');
-                        showToast(mode === 'media' ? '已移除該則投稿的附件 🧹' : '已永久刪除該則提問', 'info');
+                        showToast(mode === 'media' ? '已移除該則投稿的照片 🧹' : '已永久刪除該則提問', 'info');
                     }
                 });
 
@@ -3186,7 +2967,6 @@
 
                 // IG 分享卡片生成器控制
                 on('btn-close-ig', 'click', () => {
-                    stopIGVideoPreview();
                     $('modal-ig-share')?.classList.add('hidden');
                 });
 
@@ -3270,18 +3050,8 @@
                     renderIGCanvas(false);
                 });
 
-                on('btn-ig-download-video', 'click', async () => {
-                    const item = state.igShare.item;
-                    if (!item?.mediaUrl) return;
-                    const videoSlide = (state.igShare.slides || []).find(s => s.type === 'video');
-                    showToast('正在準備原始比例影片下載... 🎬', 'info');
-                    await triggerOriginalRatioVideoDownload(item, videoSlide);
-                });
-
                 on('btn-download-ig', 'click', async () => {
                     const btn = $('btn-download-ig');
-                    const slides = state.igShare.slides || [];
-                    const videoSlide = slides.find(s => s.type === 'video');
                     if (btn) btn.disabled = true;
 
                     try {
@@ -3296,24 +3066,17 @@
                             link.click();
                             link.remove();
                             setTimeout(() => URL.revokeObjectURL(url), 2500);
-                            if (exportedPngs.length > 1 || videoSlide) {
+                            if (exportedPngs.length > 1 && i < exportedPngs.length - 1) {
                                 await new Promise((r) => setTimeout(r, 350));
                             }
                         }
 
-                        if (videoSlide && state.igShare.item) {
-                            await triggerOriginalRatioVideoDownload(state.igShare.item, videoSlide);
-                        }
-
-                        if (videoSlide && exportedPngs.length > 0) {
-                            showToast(`已開始下載 ${exportedPngs.length} 張文字卡＋1 支原始比例影片 🎬`, 'success');
-                        } else if (videoSlide) {
-                            showToast('已開始下載原始比例影片 🎬', 'success');
-                        } else if (exportedPngs.length > 1) {
-                            showToast(`已開始依序下載全部 ${exportedPngs.length} 張輪播圖片 📸`, 'success');
-                        } else {
-                            showToast('已開始下載高畫質分享圖片 📸', 'success');
-                        }
+                        showToast(
+                            exportedPngs.length > 1
+                                ? `已開始依序下載全部 ${exportedPngs.length} 張輪播圖片 📸`
+                                : '已開始下載高畫質分享圖片 📸',
+                            'success'
+                        );
                     } catch (err) {
                         if (err?.message === 'CORS_BLOCKED') {
                             showToast('附圖受跨域保護無法直接匯出，請先關閉「匯出包含投稿附圖」再下載', 'error');
@@ -3325,18 +3088,11 @@
                     }
                 });
 
-                on('btn-download-ig-current', 'click', async () => {
+                on('btn-download-ig-current', 'click', () => {
                     const canvas = $('ig-canvas');
                     const slide = state.igShare.slides[state.igShare.currentSlideIndex];
-                    if (!slide) return;
+                    if (!canvas || !slide) return;
 
-                    if (slide.type === 'video') {
-                        showToast('正在下載這支原始比例影片... 🎬', 'info');
-                        await triggerOriginalRatioVideoDownload(state.igShare.item, slide);
-                        return;
-                    }
-
-                    if (!canvas) return;
                     try {
                         const siteName = (state.settings.siteName || '匿名溪湖').replace(/[\\/:*?"<>|]/g, '');
                         const typeTag = slide.type === 'media' ? '附圖' : '問題';
@@ -3344,7 +3100,7 @@
                         link.download = `${siteName}-${typeTag}-${slide.page}of${slide.totalPages}-${Date.now()}.png`;
                         link.href = canvas.toDataURL('image/png', 1.0);
                         link.click();
-                        showToast(`已下載第 ${slide.page} / ${slide.totalPages} 頁圖片 📸`, 'success');
+                        showToast(`已下載第 ${slide.page} / ${slide.totalPages} 張圖片 📸`, 'success');
                     } catch (err) {
                         $('ig-cors-notice')?.classList.remove('hidden');
                         showToast('附圖受跨域保護無法直接匯出，請先關閉「匯出包含投稿附圖」再下載', 'error');
@@ -3353,37 +3109,17 @@
 
                 on('btn-native-share-ig', 'click', async () => {
                     const btn = $('btn-native-share-ig');
-                    const slides = state.igShare.slides || [];
-                    const videoSlide = slides.find(s => s.type === 'video');
                     if (btn) btn.disabled = true;
 
                     try {
                         const exportedPngs = await exportAllIGPngSlides();
-                        const pngFiles = exportedPngs.map((item) => item.file);
-                        let allFiles = [...pngFiles];
+                        const files = exportedPngs.map((item) => item.file);
 
-                        if (videoSlide && state.igShare.item) {
-                            const vidRes = await fetchOriginalRatioVideoFile(state.igShare.item, videoSlide);
-                            if (vidRes?.file) {
-                                allFiles.push(vidRes.file);
-                            }
-                        }
-
-                        if (allFiles.length > 0 && navigator.canShare && navigator.canShare({ files: allFiles })) {
+                        if (files.length > 0 && navigator.canShare && navigator.canShare({ files })) {
                             await navigator.share({
-                                files: allFiles,
+                                files,
                                 title: `${state.settings.siteName || '匿名溪湖'} 匿名提問`
                             });
-                            return;
-                        }
-
-                        // 若系統不支援同時分享「圖片＋影片」，退回先分享文字卡並提醒單獨下載影片
-                        if (videoSlide && pngFiles.length > 0 && navigator.canShare && navigator.canShare({ files: pngFiles })) {
-                            await navigator.share({
-                                files: pngFiles,
-                                title: `${state.settings.siteName || '匿名溪湖'} 匿名提問`
-                            });
-                            showToast('已分享文字卡；影片請點擊「單獨下載原始比例影片」儲存 🎬', 'info');
                             return;
                         }
                     } catch (err) {
@@ -3395,7 +3131,7 @@
                     } finally {
                         if (btn) btn.disabled = false;
                     }
-                    showToast('此瀏覽器不支援直接呼叫 IG 多檔分享，請改用「下載」按鈕再上傳喔！', 'info');
+                    showToast('此瀏覽器不支援直接呼叫 IG 多圖分享，請改用「下載」按鈕再上傳喔！', 'info');
                 });
             }
 
