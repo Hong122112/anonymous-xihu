@@ -2,6 +2,8 @@
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#e11d48">
     <meta name="google-site-verification" content="VPl5okPV-nj8he63oPqRouQjdrndKMfoCK82_iudYGA" />
     <title>匿名溪湖 • 匿名投稿</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -9,9 +11,20 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
     <style>
-        body {
+        html, body {
             font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
             -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+            max-width: 100%;
+        }
+        button, a, select, input, textarea {
+            touch-action: manipulation;
+        }
+        .pb-safe {
+            padding-bottom: max(4rem, calc(2rem + env(safe-area-inset-bottom)));
+        }
+        .pt-safe {
+            padding-top: max(1rem, env(safe-area-inset-top));
         }
         @keyframes popIn {
             0% { opacity: 0; transform: translateY(-8px) scale(0.96); }
@@ -31,42 +44,42 @@
 <body class="bg-slate-50 text-slate-800 min-h-screen antialiased selection:bg-rose-200 selection:text-rose-900">
 
     <!-- ==================== 全域通知容器 (Toast) ==================== -->
-    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[90vw] max-w-sm pointer-events-none"></div>
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[92vw] max-w-sm pointer-events-none" style="top: max(1rem, env(safe-area-inset-top));"></div>
 
     <!-- ==================== 前台視圖：匿名投稿與精選問答牆 ==================== -->
-    <div id="view-frontend" class="min-h-screen pb-16">
+    <div id="view-frontend" class="min-h-screen pb-safe">
         <!-- 頂部品牌主視覺橫幅 -->
         <header class="relative overflow-hidden bg-gradient-to-br from-rose-500 via-pink-600 to-indigo-600 text-white rounded-b-[2rem] shadow-lg">
             <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(circle at 20% 20%, #fff 0%, transparent 45%), radial-gradient(circle at 80% 80%, #fde047 0%, transparent 45%);"></div>
 
-            <div class="relative max-w-2xl mx-auto px-4 pt-4 pb-8">
-                <!-- 頂部工具列 -->
-                <div class="flex items-center justify-between gap-2 mb-6">
-                    <button id="front-sync-badge" type="button" class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-black/20 hover:bg-black/30 backdrop-blur-md text-white/95 px-3 py-1.5 rounded-full transition">
-                        <span id="front-sync-dot" class="w-2 h-2 rounded-full bg-sky-300 animate-pulse"></span>
-                        <span id="front-sync-text">連線雲端中...</span>
+            <div class="relative max-w-2xl mx-auto px-3.5 sm:px-4 pt-safe pb-8">
+                <!-- 頂部工具列（手機窄螢幕自適應不擠壓） -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-5 sm:mb-6">
+                    <button id="front-sync-badge" type="button" class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-black/20 hover:bg-black/30 backdrop-blur-md text-white/95 px-2.5 sm:px-3 py-1.5 rounded-full transition max-w-[52vw] sm:max-w-none">
+                        <span id="front-sync-dot" class="w-2 h-2 rounded-full bg-sky-300 animate-pulse shrink-0"></span>
+                        <span id="front-sync-text" class="truncate">連線雲端中...</span>
                     </button>
 
-                    <div class="flex items-center gap-2">
-                        <button id="btn-copy-link-front" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 transition text-xs font-bold backdrop-blur-md">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244"/></svg>
-                            <span>分享連結</span>
+                    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                        <button id="btn-copy-link-front" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 transition text-xs font-bold backdrop-blur-md">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244"/></svg>
+                            <span>分享</span>
                         </button>
-                        <button id="btn-open-admin" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/40 hover:bg-slate-900/60 active:scale-95 transition text-xs font-bold backdrop-blur-md border border-white/20">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/></svg>
+                        <button id="btn-open-admin" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-900/40 hover:bg-slate-900/60 active:scale-95 transition text-xs font-bold backdrop-blur-md border border-white/20">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/></svg>
                             <span id="btn-open-admin-label">版主後台</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- 橫幅主標題與簡介 -->
-                <div class="text-center space-y-2.5">
-                    <div id="front-avatar" class="w-16 h-16 mx-auto rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-3xl shadow-inner">🌊</div>
-                    <h1 id="front-sitename" class="text-3xl sm:text-4xl font-black tracking-tight drop-shadow-sm">匿名溪湖</h1>
-                    <p id="front-bio" class="text-sm sm:text-base text-white/90 font-medium max-w-md mx-auto leading-relaxed">說出你不敢說的心裡話，完全匿名・安心樹洞</p>
+                <div class="text-center space-y-2">
+                    <div id="front-avatar" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-2xl sm:text-3xl shadow-inner">🌊</div>
+                    <h1 id="front-sitename" class="text-2xl sm:text-4xl font-black tracking-tight drop-shadow-sm">匿名溪湖</h1>
+                    <p id="front-bio" class="text-xs sm:text-base text-white/90 font-medium max-w-md mx-auto leading-relaxed px-2">說出你不敢說的心裡話，完全匿名・安心樹洞</p>
                     <div class="pt-1">
                         <span id="front-ig-handle" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold tracking-wide">
-                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
                             <span>@anonymous_xihu</span>
                         </span>
                     </div>
@@ -75,36 +88,36 @@
         </header>
 
         <!-- 主內容容器 -->
-        <main class="max-w-2xl mx-auto px-4 -mt-4 relative z-10">
+        <main class="max-w-2xl mx-auto px-3.5 sm:px-4 -mt-4 relative z-10">
             <!-- 雲端連線異常診斷提示列 -->
-            <div id="cloud-error-banner" class="hidden mb-4 bg-rose-50 border border-rose-200 rounded-2xl p-4 shadow-sm animate-pop-in">
-                <div class="flex items-start justify-between gap-3">
-                    <div class="space-y-1">
-                        <p class="text-xs font-extrabold text-rose-700 flex items-center gap-1.5">
+            <div id="cloud-error-banner" class="hidden mb-4 bg-rose-50 border border-rose-200 rounded-2xl p-3.5 sm:p-4 shadow-sm animate-pop-in">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div class="space-y-1 min-w-0">
+                        <p class="text-xs font-extrabold text-rose-700 flex flex-wrap items-center gap-1.5">
                             <span>⚠️ Firebase 雲端連線診斷</span>
                             <code id="cloud-error-code" class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px]"></code>
                         </p>
-                        <p id="cloud-error-hint" class="text-xs text-rose-800/90 leading-relaxed"></p>
+                        <p id="cloud-error-hint" class="text-xs text-rose-800/90 leading-relaxed break-anywhere"></p>
                     </div>
-                    <button id="btn-retry-cloud" type="button" class="shrink-0 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition active:scale-95">
+                    <button id="btn-retry-cloud" type="button" class="shrink-0 w-full sm:w-auto px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition active:scale-95">
                         重試連線
                     </button>
                 </div>
             </div>
 
             <!-- 前台雙分頁切換 -->
-            <div class="bg-white p-1.5 rounded-2xl shadow-md border border-slate-100 grid grid-cols-2 gap-1.5 mb-5">
-                <button id="tab-front-submit" type="button" class="py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-rose-500 text-white shadow-sm">
+            <div class="bg-white p-1.5 rounded-2xl shadow-md border border-slate-100 grid grid-cols-2 gap-1.5 mb-4 sm:mb-5">
+                <button id="tab-front-submit" type="button" class="py-3 sm:py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-rose-500 text-white shadow-sm">
                     <span>✉️ 我要匿名投稿</span>
                 </button>
-                <button id="tab-front-featured" type="button" class="py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+                <button id="tab-front-featured" type="button" class="py-3 sm:py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100">
                     <span>✨ 精選問答牆</span>
-                    <span id="front-featured-count" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-600">0</span>
+                    <span id="front-featured-count" class="px-1.5 sm:px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-600">0</span>
                 </button>
             </div>
 
             <!-- 分頁一：匿名投稿表單 -->
-            <section id="panel-front-submit" class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+            <section id="panel-front-submit" class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-4 sm:p-6">
                 <!-- 暫停投稿提示 -->
                 <div id="closed-banner" class="hidden text-center py-8 px-4">
                     <div class="text-4xl mb-3">🌙</div>
@@ -117,32 +130,33 @@
                     <div>
                         <label class="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">選擇主題標籤</label>
                         <div id="tag-selector" class="flex flex-wrap gap-2">
-                            <button type="button" data-tag="心情樹洞" class="tag-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-rose-500 text-white border-rose-500 shadow-sm">心情樹洞</button>
-                            <button type="button" data-tag="校園日常" class="tag-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">校園日常</button>
-                            <button type="button" data-tag="感情煩惱" class="tag-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">感情煩惱</button>
-                            <button type="button" data-tag="純粹想問" class="tag-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">純粹想問</button>
-                            <button type="button" data-tag="偷偷告白" class="tag-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">偷偷告白</button>
-                            <button type="button" data-tag="在地大小事" class="tag-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">在地大小事</button>
+                            <button type="button" data-tag="心情樹洞" class="tag-pill px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold border transition bg-rose-500 text-white border-rose-500 shadow-sm">心情樹洞</button>
+                            <button type="button" data-tag="校園日常" class="tag-pill px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">校園日常</button>
+                            <button type="button" data-tag="感情煩惱" class="tag-pill px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">感情煩惱</button>
+                            <button type="button" data-tag="純粹想問" class="tag-pill px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">純粹想問</button>
+                            <button type="button" data-tag="偷偷告白" class="tag-pill px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">偷偷告白</button>
+                            <button type="button" data-tag="在地大小事" class="tag-pill px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">在地大小事</button>
                         </div>
                     </div>
 
                     <div>
-                        <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center justify-between gap-2 mb-2">
                             <label for="question-input" class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">想對匿名溪湖說什麼？</label>
-                            <button id="btn-random-prompt" type="button" class="text-xs font-bold text-rose-500 hover:text-rose-600 active:scale-95 transition flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-rose-50">
+                            <button id="btn-random-prompt" type="button" class="text-xs font-bold text-rose-500 hover:text-rose-600 active:scale-95 transition flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50/70 hover:bg-rose-50 shrink-0">
                                 <span>🎲 幫我想個問題</span>
                             </button>
                         </div>
+                        <!-- text-base (16px) 防止 iOS Safari 點擊輸入框時自動放大畫面 -->
                         <textarea
                             id="question-input"
                             rows="5"
                             maxlength="500"
                             placeholder="在這裡寫下你的提問、秘密或告白... 不會紀錄任何個人身分資訊 🔒"
-                            class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-rose-400 focus:ring-4 focus:ring-rose-100 p-4 text-sm sm:text-base text-slate-800 placeholder:text-slate-400 outline-none transition resize-none leading-relaxed"
+                            class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-rose-400 focus:ring-4 focus:ring-rose-100 p-3.5 sm:p-4 text-base text-slate-800 placeholder:text-slate-400 outline-none transition resize-none leading-relaxed"
                         ></textarea>
-                        <div class="flex items-center justify-between mt-1.5 px-1">
+                        <div class="flex items-center justify-between mt-1.5 px-1 gap-2">
                             <span class="text-[11px] text-slate-400 font-medium">🔒 全程匿名加密傳輸，請友善發言</span>
-                            <span id="char-count" class="text-[11px] font-bold text-slate-400">0 / 500</span>
+                            <span id="char-count" class="text-[11px] font-bold text-slate-400 shrink-0">0 / 500</span>
                         </div>
                     </div>
 
@@ -156,23 +170,23 @@
                         <input id="media-file-input" type="file" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.heic,.heif" class="hidden">
 
                         <!-- 上傳點擊／拖曳區 -->
-                        <button id="media-dropzone" type="button" class="w-full rounded-2xl border-2 border-dashed border-slate-200 hover:border-rose-400 bg-slate-50/70 hover:bg-rose-50/40 p-4 transition flex flex-col items-center justify-center gap-1.5 text-center group">
+                        <button id="media-dropzone" type="button" class="w-full rounded-2xl border-2 border-dashed border-slate-200 hover:border-rose-400 active:bg-rose-50/60 bg-slate-50/70 hover:bg-rose-50/40 p-4 transition flex flex-col items-center justify-center gap-1.5 text-center group">
                             <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 group-hover:border-rose-200 flex items-center justify-center text-xl shadow-sm">🖼️</div>
-                            <p class="text-xs sm:text-sm font-bold text-slate-700 group-hover:text-rose-600">點擊選擇照片（或拖曳到此處）</p>
+                            <p class="text-xs sm:text-sm font-bold text-slate-700 group-hover:text-rose-600">點擊從相簿選擇照片（或拖曳至此）</p>
                             <p class="text-[11px] text-slate-400">支援 JPG、PNG、GIF、WebP 等圖片格式</p>
                         </button>
 
                         <!-- 已選擇照片的即時預覽區 -->
                         <div id="media-preview-box" class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2.5 animate-pop-in">
                             <div class="relative rounded-xl overflow-hidden bg-slate-900/5 flex items-center justify-center">
-                                <img id="media-preview-img" alt="附圖預覽" class="hidden max-h-64 w-auto max-w-full rounded-xl object-contain">
+                                <img id="media-preview-img" alt="附圖預覽" class="hidden max-h-56 sm:max-h-64 w-auto max-w-full rounded-xl object-contain">
                             </div>
                             <div class="flex items-center justify-between gap-2 px-1">
                                 <div class="min-w-0">
                                     <p id="media-preview-name" class="text-xs font-bold text-slate-700 truncate"></p>
                                     <p id="media-preview-meta" class="text-[11px] text-slate-400 font-medium"></p>
                                 </div>
-                                <button id="btn-remove-media" type="button" class="shrink-0 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition active:scale-95">
+                                <button id="btn-remove-media" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition active:scale-95">
                                     移除照片
                                 </button>
                             </div>
@@ -196,9 +210,9 @@
                         </div>
                     </div>
 
-                    <button id="btn-submit-question" type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-600 to-indigo-600 hover:opacity-95 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-rose-500/25 transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:pointer-events-none">
+                    <button id="btn-submit-question" type="submit" class="w-full py-4 sm:py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-600 to-indigo-600 hover:opacity-95 active:scale-[0.99] text-white font-extrabold text-base shadow-lg shadow-rose-500/25 transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:pointer-events-none">
                         <span id="btn-submit-label">送出匿名訊息</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5"/></svg>
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5"/></svg>
                     </button>
                 </form>
 
@@ -207,18 +221,18 @@
                     <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl">💌</div>
                     <div>
                         <h2 class="text-xl font-extrabold text-slate-800">已安全送出！</h2>
-                        <p class="text-sm text-slate-500 mt-1">你的匿名訊息已送達「匿名溪湖」版主收件匣，敬請留意 Instagram 貼文與精選問答牆回覆 ✨</p>
+                        <p class="text-sm text-slate-500 mt-1 leading-relaxed">你的匿名訊息已送達「匿名溪湖」版主收件匣，敬請留意 Instagram 貼文與精選問答牆回覆 ✨</p>
                     </div>
-                    <button id="btn-submit-another" type="button" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition active:scale-95">
+                    <button id="btn-submit-another" type="button" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition active:scale-95">
                         <span>再問一個問題</span>
                     </button>
                 </div>
             </section>
 
             <!-- 分頁二：精選問答牆 -->
-            <section id="panel-front-featured" class="hidden space-y-4">
-                <div id="featured-list" class="space-y-4"></div>
-                <div id="featured-empty" class="hidden bg-white rounded-3xl border border-slate-200/80 p-10 text-center">
+            <section id="panel-front-featured" class="hidden space-y-3.5 sm:space-y-4">
+                <div id="featured-list" class="space-y-3.5 sm:space-y-4"></div>
+                <div id="featured-empty" class="hidden bg-white rounded-3xl border border-slate-200/80 p-8 sm:p-10 text-center">
                     <div class="text-4xl mb-3">✨</div>
                     <h3 class="text-base font-extrabold text-slate-800">目前還沒有精選問答</h3>
                     <p class="text-xs sm:text-sm text-slate-500 mt-1">快去送出第一則匿名提問，版主精選後就會出現在這裡喔！</p>
@@ -228,59 +242,61 @@
     </div>
 
     <!-- ==================== 後台視圖：版主管理中心 ==================== -->
-    <div id="view-admin" class="hidden min-h-screen pb-16 bg-slate-100/80">
-        <!-- 後台頂部導覽列 -->
-        <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
-            <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-base font-extrabold text-slate-800 leading-tight truncate">版主管理後台</h1>
-                        <span id="storage-mode-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">🛡️ 官方帳號防護中</span>
+    <div id="view-admin" class="hidden min-h-screen pb-safe bg-slate-100/80">
+        <!-- 後台頂部導覽列（手機版上下兩列清晰排版，不擠壓） -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
+            <div class="max-w-4xl mx-auto px-3.5 sm:px-4 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                <div class="flex items-center justify-between gap-2 min-w-0">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base font-extrabold text-slate-800 leading-tight truncate">版主管理後台</h1>
+                            <span id="storage-mode-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">🛡️ 官方帳號防護中</span>
+                        </div>
+                        <p id="admin-header-meta" class="text-[11px] text-slate-500 font-medium truncate">匿名溪湖</p>
                     </div>
-                    <p id="admin-header-meta" class="text-[11px] text-slate-500 font-medium truncate">匿名溪湖</p>
                 </div>
 
-                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                    <button id="btn-manual-refresh" type="button" title="重新同步" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition active:scale-95">
+                <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar shrink-0">
+                    <button id="btn-manual-refresh" type="button" title="重新同步" class="p-2.5 sm:p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition active:scale-95 shrink-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
                     </button>
-                    <button id="btn-copy-link-admin" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition active:scale-95">
-                        複製投稿連結
+                    <button id="btn-copy-link-admin" type="button" class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition active:scale-95 whitespace-nowrap">
+                        複製連結
                     </button>
-                    <button id="btn-back-front" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-95">
+                    <button id="btn-back-front" type="button" class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-95 whitespace-nowrap">
                         回前台
                     </button>
-                    <button id="btn-admin-logout" type="button" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition active:scale-95">
+                    <button id="btn-admin-logout" type="button" class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition active:scale-95 whitespace-nowrap">
                         登出
                     </button>
                 </div>
             </div>
         </header>
 
-        <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+        <main class="max-w-4xl mx-auto px-3.5 sm:px-4 pt-4 sm:pt-5 space-y-4 sm:space-y-5">
             <!-- 後台權限診斷列（若 Firestore 規則 UID 未設定正確時提示） -->
             <div id="admin-error-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 shadow-sm animate-pop-in">
                 <p class="text-xs font-extrabold text-amber-800">⚠️ 偵測到後台讀取權限受阻（permission-denied）</p>
-                <p class="text-xs text-amber-900/90 mt-1 leading-relaxed">
+                <p class="text-xs text-amber-900/90 mt-1 leading-relaxed break-anywhere">
                     請確認版主帳號的 UID：<code id="admin-uid-display" class="px-1.5 py-0.5 rounded bg-amber-100 font-bold select-all"></code> 貼入 Console → Firestore Database → 規則 (Rules) 中並點擊「發佈」。
                 </p>
             </div>
 
             <!-- 數據總覽卡片 -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm">
                     <p class="text-[11px] font-bold text-slate-400">總匿名投稿</p>
                     <p id="stat-total" class="text-2xl font-black text-slate-800 mt-1">0</p>
                 </div>
-                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm">
                     <p class="text-[11px] font-bold text-rose-500">尚未閱讀</p>
                     <p id="stat-unread" class="text-2xl font-black text-rose-600 mt-1">0</p>
                 </div>
-                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm">
                     <p class="text-[11px] font-bold text-amber-500">精選問答牆</p>
                     <p id="stat-featured" class="text-2xl font-black text-amber-600 mt-1">0</p>
                 </div>
-                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm">
                     <p class="text-[11px] font-bold text-emerald-500">已撰寫回覆</p>
                     <p id="stat-replied" class="text-2xl font-black text-emerald-600 mt-1">0</p>
                 </div>
@@ -288,32 +304,32 @@
 
             <!-- 後台主分頁切換 -->
             <div class="bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm grid grid-cols-2 gap-1.5">
-                <button id="tab-admin-inbox" type="button" class="py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-slate-900 text-white">
+                <button id="tab-admin-inbox" type="button" class="py-3 sm:py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-slate-900 text-white">
                     <span>📥 匿名收件匣</span>
-                    <span id="admin-unread-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500 text-white">0</span>
+                    <span id="admin-unread-badge" class="hidden px-1.5 sm:px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500 text-white">0</span>
                 </button>
-                <button id="tab-admin-settings" type="button" class="py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
-                    <span>⚙️ 版主與帳號安全</span>
+                <button id="tab-admin-settings" type="button" class="py-3 sm:py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100">
+                    <span>⚙️ 版主與安全</span>
                 </button>
             </div>
 
             <!-- 後台分頁一：匿名收件匣 -->
-            <section id="panel-admin-inbox" class="space-y-4">
-                <!-- 搜尋與篩選列 -->
-                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-2.5">
+            <section id="panel-admin-inbox" class="space-y-3.5 sm:space-y-4">
+                <!-- 搜尋與篩選列（手機版整齊兩欄網格） -->
+                <div class="bg-white rounded-2xl p-3 sm:p-3.5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-2.5">
                     <div class="relative flex-1">
-                        <input id="admin-search-input" type="text" placeholder="搜尋提問內容或回覆關鍵字..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm outline-none focus:bg-white focus:border-rose-400">
+                        <input id="admin-search-input" type="text" placeholder="搜尋提問內容或回覆關鍵字..." class="w-full pl-9 pr-3 py-2.5 sm:py-2 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm outline-none focus:bg-white focus:border-rose-400">
                         <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
                     </div>
-                    <div class="flex flex-wrap gap-2">
-                        <select id="admin-filter-status" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 outline-none focus:border-rose-400">
+                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+                        <select id="admin-filter-status" class="w-full sm:w-auto px-3 py-2.5 sm:py-2 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs font-bold text-slate-700 outline-none focus:border-rose-400">
                             <option value="all">全部狀態</option>
                             <option value="unread">未讀提問</option>
                             <option value="featured">已設為精選</option>
                             <option value="replied">已回覆</option>
                             <option value="media">附有照片</option>
                         </select>
-                        <select id="admin-filter-tag" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 outline-none focus:border-rose-400">
+                        <select id="admin-filter-tag" class="w-full sm:w-auto px-3 py-2.5 sm:py-2 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs font-bold text-slate-700 outline-none focus:border-rose-400">
                             <option value="all">全部標籤</option>
                             <option value="心情樹洞">心情樹洞</option>
                             <option value="校園日常">校園日常</option>
@@ -322,10 +338,10 @@
                             <option value="偷偷告白">偷偷告白</option>
                             <option value="在地大小事">在地大小事</option>
                         </select>
-                        <button id="btn-add-test-q" type="button" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-bold transition whitespace-nowrap">
+                        <button id="btn-add-test-q" type="button" class="px-3 py-2.5 sm:py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-bold transition whitespace-nowrap">
                             + 測試提問
                         </button>
-                        <button id="btn-add-long-test-q" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition whitespace-nowrap">
+                        <button id="btn-add-long-test-q" type="button" class="px-3 py-2.5 sm:py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition whitespace-nowrap">
                             + 長文輪播測試
                         </button>
                     </div>
@@ -335,7 +351,7 @@
                 <div id="admin-inbox-list" class="space-y-3"></div>
 
                 <!-- 空狀態 -->
-                <div id="admin-inbox-empty" class="hidden bg-white rounded-3xl border border-slate-200/80 p-10 text-center">
+                <div id="admin-inbox-empty" class="hidden bg-white rounded-3xl border border-slate-200/80 p-8 sm:p-10 text-center">
                     <div class="text-4xl mb-2">📭</div>
                     <h3 class="text-base font-extrabold text-slate-800">沒有符合條件的匿名提問</h3>
                     <p class="text-xs text-slate-500 mt-1">試著切換篩選條件，或點擊上方「+ 測試提問」建立一筆範例。</p>
@@ -345,82 +361,82 @@
             <!-- 後台分頁二：版主與帳號安全 -->
             <section id="panel-admin-settings" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
                 <!-- 基本資料表單 -->
-                <form id="settings-form" class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+                <form id="settings-form" class="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
                     <h2 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
                         <span>🎨 網站外觀與版主資訊</span>
                     </h2>
 
                     <div>
                         <label for="set-name" class="block text-xs font-bold text-slate-500 mb-1">網站 / 橫幅名稱</label>
-                        <input id="set-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium outline-none focus:bg-white focus:border-rose-400">
+                        <input id="set-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm font-medium outline-none focus:bg-white focus:border-rose-400">
                     </div>
 
-                    <div class="grid grid-cols-3 gap-3">
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
                         <div class="col-span-2">
-                            <label for="set-ig-handle" class="block text-xs font-bold text-slate-500 mb-1">Instagram 帳號（顯示於分享圖）</label>
-                            <input id="set-ig-handle" type="text" placeholder="@anonymous_xihu" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium outline-none focus:bg-white focus:border-rose-400">
+                            <label for="set-ig-handle" class="block text-xs font-bold text-slate-500 mb-1">Instagram 帳號（分享圖）</label>
+                            <input id="set-ig-handle" type="text" placeholder="@anonymous_xihu" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm font-medium outline-none focus:bg-white focus:border-rose-400">
                         </div>
                         <div>
                             <label for="set-avatar" class="block text-xs font-bold text-slate-500 mb-1">頭像 Emoji</label>
-                            <input id="set-avatar" type="text" maxlength="4" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center text-lg outline-none focus:bg-white focus:border-rose-400">
+                            <input id="set-avatar" type="text" maxlength="4" class="w-full px-2 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center text-lg outline-none focus:bg-white focus:border-rose-400">
                         </div>
                     </div>
 
                     <div>
                         <label for="set-bio" class="block text-xs font-bold text-slate-500 mb-1">前台簡介標語</label>
-                        <textarea id="set-bio" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400 resize-none"></textarea>
+                        <textarea id="set-bio" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm outline-none focus:bg-white focus:border-rose-400 resize-none"></textarea>
                     </div>
 
-                    <label class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <label class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
                         <div>
                             <p class="text-xs font-extrabold text-slate-800">開放接收匿名投稿</p>
                             <p class="text-[11px] text-slate-500">關閉後前台將暫時隱藏投稿表單</p>
                         </div>
-                        <input id="set-is-open" type="checkbox" class="w-5 h-5 accent-rose-500 rounded cursor-pointer">
+                        <input id="set-is-open" type="checkbox" class="w-5 h-5 accent-rose-500 rounded cursor-pointer shrink-0">
                     </label>
 
-                    <label class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <label class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
                         <div>
                             <p class="text-xs font-extrabold text-slate-800">允許投稿附上照片</p>
                             <p class="text-[11px] text-slate-500">已串接免費 Cloudinary 圖床空間（xihu）</p>
                         </div>
-                        <input id="set-allow-media" type="checkbox" checked class="w-5 h-5 accent-rose-500 rounded cursor-pointer">
+                        <input id="set-allow-media" type="checkbox" checked class="w-5 h-5 accent-rose-500 rounded cursor-pointer shrink-0">
                     </label>
 
-                    <button type="submit" class="w-full py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-extrabold shadow-md shadow-rose-500/20 transition active:scale-[0.99]">
+                    <button type="submit" class="w-full py-3.5 sm:py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-extrabold shadow-md shadow-rose-500/20 transition active:scale-[0.99]">
                         儲存網站設定
                     </button>
                 </form>
 
                 <!-- Firebase 官方帳號密碼變更表單 -->
-                <form id="password-form" class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+                <form id="password-form" class="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
                     <h2 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
                         <span>🛡️ 修改版主帳號密碼</span>
                     </h2>
                     <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-[11px] text-emerald-800 space-y-1">
                         <p class="font-extrabold">已啟用 Google Firebase 伺服器級密碼防護</p>
-                        <p>目前登入帳號：<span id="settings-admin-email" class="font-bold"></span></p>
+                        <p class="break-all">目前登入帳號：<span id="settings-admin-email" class="font-bold"></span></p>
                         <p class="break-all">版主專屬 UID：<code id="settings-admin-uid" class="px-1 py-0.5 rounded bg-emerald-100 font-bold select-all"></code></p>
                     </div>
 
                     <div>
                         <label for="pwd-current" class="block text-xs font-bold text-slate-500 mb-1">目前密碼</label>
-                        <input id="pwd-current" type="password" required placeholder="請輸入目前的帳號密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400">
+                        <input id="pwd-current" type="password" required placeholder="請輸入目前的帳號密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm outline-none focus:bg-white focus:border-rose-400">
                     </div>
 
                     <div>
                         <label for="pwd-new" class="block text-xs font-bold text-slate-500 mb-1">新密碼（至少 6 碼）</label>
-                        <input id="pwd-new" type="password" required minlength="6" placeholder="請輸入新密碼（至少 6 個字元）" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400">
+                        <input id="pwd-new" type="password" required minlength="6" placeholder="請輸入新密碼（至少 6 個字元）" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm outline-none focus:bg-white focus:border-rose-400">
                     </div>
 
                     <div>
                         <label for="pwd-confirm" class="block text-xs font-bold text-slate-500 mb-1">確認新密碼</label>
-                        <input id="pwd-confirm" type="password" required minlength="6" placeholder="再次輸入新密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400">
+                        <input id="pwd-confirm" type="password" required minlength="6" placeholder="再次輸入新密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm outline-none focus:bg-white focus:border-rose-400">
                     </div>
 
                     <p id="pwd-error-msg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl"></p>
 
-                    <button id="btn-update-pwd" type="submit" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition active:scale-[0.99]">
+                    <button id="btn-update-pwd" type="submit" class="w-full py-3.5 sm:py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition active:scale-[0.99]">
                         更新 Firebase 登入密碼
                     </button>
                 </form>
@@ -429,24 +445,24 @@
     </div>
 
     <!-- ==================== 彈窗 1：版主官方帳號登入 ==================== -->
-    <div id="modal-admin-login" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl animate-pop-in space-y-4">
+    <div id="modal-admin-login" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3.5 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-5 sm:p-6 shadow-2xl animate-pop-in space-y-4 my-auto">
             <div class="flex items-center justify-between">
                 <h2 class="text-lg font-extrabold text-slate-800">🛡️ 版主後台登入</h2>
-                <button id="btn-close-login" type="button" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">✕</button>
+                <button id="btn-close-login" type="button" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">✕</button>
             </div>
-            <p class="text-xs text-slate-500 leading-relaxed"> Email 與密碼登入</p>
+            <p class="text-xs text-slate-500 leading-relaxed">請使用 Email 與密碼登入</p>
             <form id="admin-login-form" class="space-y-3">
                 <div>
                     <label for="admin-email-input" class="block text-xs font-bold text-slate-500 mb-1">版主 Email</label>
-                    <input id="admin-email-input" type="email" required autocomplete="username" placeholder="example@gmail.com" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400 focus:ring-4 focus:ring-rose-100">
+                    <input id="admin-email-input" type="email" required autocomplete="username" placeholder="example@gmail.com" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-base sm:text-sm outline-none focus:bg-white focus:border-rose-400 focus:ring-4 focus:ring-rose-100">
                 </div>
                 <div>
                     <label for="admin-password-input" class="block text-xs font-bold text-slate-500 mb-1">版主密碼</label>
-                    <input id="admin-password-input" type="password" required autocomplete="current-password" placeholder="請輸入密碼" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400 focus:ring-4 focus:ring-rose-100">
+                    <input id="admin-password-input" type="password" required autocomplete="current-password" placeholder="請輸入密碼" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-base sm:text-sm outline-none focus:bg-white focus:border-rose-400 focus:ring-4 focus:ring-rose-100">
                 </div>
                 <p id="admin-login-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl leading-relaxed"></p>
-                <button id="btn-login-submit" type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-indigo-600 text-white text-sm font-extrabold shadow-md active:scale-[0.99] transition">
+                <button id="btn-login-submit" type="submit" class="w-full py-3.5 sm:py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-indigo-600 text-white text-sm font-extrabold shadow-md active:scale-[0.99] transition">
                     安全登入後台
                 </button>
             </form>
@@ -454,153 +470,157 @@
     </div>
 
     <!-- ==================== 彈窗 2：撰寫 / 編輯版主回覆 ==================== -->
-    <div id="modal-reply" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl animate-pop-in space-y-4">
+    <div id="modal-reply" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3.5 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl w-full max-w-md p-5 sm:p-6 shadow-2xl animate-pop-in space-y-4 my-auto max-h-[92dvh] overflow-y-auto">
             <div class="flex items-center justify-between">
                 <h2 class="text-base font-extrabold text-slate-800">💬 撰寫版主回覆</h2>
-                <button id="btn-close-reply" type="button" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">✕</button>
+                <button id="btn-close-reply" type="button" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">✕</button>
             </div>
             <div id="reply-question-preview" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed max-h-32 overflow-y-auto whitespace-pre-wrap break-anywhere"></div>
-            <textarea id="reply-textarea" rows="4" placeholder="寫下你的公開回覆（也會同步顯示於精選問答牆與 IG 分享圖）..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-rose-400 resize-none"></textarea>
-            <label class="flex items-center gap-2.5 text-xs font-bold text-slate-700 cursor-pointer select-none">
-                <input id="reply-feature-checkbox" type="checkbox" class="w-4 h-4 accent-amber-500 rounded">
+            <textarea id="reply-textarea" rows="4" placeholder="寫下你的公開回覆（也會同步顯示於精選問答牆與 IG 分享圖）..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-base sm:text-sm outline-none focus:bg-white focus:border-rose-400 resize-none"></textarea>
+            <label class="flex items-center gap-2.5 text-xs font-bold text-slate-700 cursor-pointer select-none py-1">
+                <input id="reply-feature-checkbox" type="checkbox" class="w-4 h-4 accent-amber-500 rounded shrink-0">
                 <span>⭐ 同時設為精選（顯示於前台精選問答牆）</span>
             </label>
             <div class="flex gap-2 pt-1">
-                <button id="btn-cancel-reply" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">取消</button>
-                <button id="btn-save-reply" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-extrabold shadow-sm">儲存回覆</button>
+                <button id="btn-cancel-reply" type="button" class="flex-1 py-3 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">取消</button>
+                <button id="btn-save-reply" type="button" class="flex-1 py-3 sm:py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-extrabold shadow-sm">儲存回覆</button>
             </div>
         </div>
     </div>
 
     <!-- ==================== 彈窗 3：確認刪除提問 / 移除附件 ==================== -->
     <div id="modal-delete" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl w-full max-w-xs p-6 shadow-2xl animate-pop-in text-center space-y-4">
+        <div class="bg-white rounded-3xl w-full max-w-xs p-5 sm:p-6 shadow-2xl animate-pop-in text-center space-y-4">
             <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl">🗑️</div>
             <div>
                 <h3 id="delete-modal-title" class="text-base font-extrabold text-slate-800">確定要刪除這則提問？</h3>
                 <p id="delete-modal-desc" class="text-xs text-slate-500 mt-1">刪除後將從網站永久移除，無法復原。</p>
             </div>
             <div class="flex gap-2">
-                <button id="btn-cancel-delete" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">取消</button>
-                <button id="btn-confirm-delete" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">確認刪除</button>
+                <button id="btn-cancel-delete" type="button" class="flex-1 py-3 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">取消</button>
+                <button id="btn-confirm-delete" type="button" class="flex-1 py-3 sm:py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">確認刪除</button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== 彈窗 4：Instagram 高畫質分享卡片生成器（支援附圖獨立成張＋自動縮字分頁） ==================== -->
-    <div id="modal-ig-share" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl w-full max-w-3xl p-4 sm:p-6 shadow-2xl animate-pop-in my-auto">
-            <div class="flex items-center justify-between mb-4">
-                <div>
-                    <h2 class="text-base sm:text-lg font-extrabold text-slate-800">📸 Instagram 分享卡片生成器</h2>
-                    <p class="text-[11px] text-slate-500">附圖可與問題分開獨立成張・自動縮字與超長文輪播防破圖</p>
+    <!-- ==================== 彈窗 4：Instagram 高畫質分享卡片生成器（手機可滑動換頁＋獨立捲動） ==================== -->
+    <div id="modal-ig-share" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-3xl max-h-[92dvh] flex flex-col shadow-2xl animate-pop-in overflow-hidden">
+            <!-- 彈窗固定標頭（捲動時關閉鈕永遠看得到） -->
+            <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 shrink-0 bg-white">
+                <div class="min-w-0 pr-2">
+                    <h2 class="text-base sm:text-lg font-extrabold text-slate-800 truncate">📸 Instagram 分享卡片生成器</h2>
+                    <p class="text-[11px] text-slate-500 truncate">附圖可獨立成張・自動縮字防破圖</p>
                 </div>
-                <button id="btn-close-ig" type="button" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
+                <button id="btn-close-ig" type="button" class="p-2 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800 shrink-0">✕</button>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-                <!-- 左側：Canvas 預覽區與輪播分頁導覽 -->
-                <div class="md:col-span-6 space-y-2.5">
-                    <div class="flex items-center justify-center bg-slate-100 rounded-2xl p-3 border border-slate-200 min-h-[260px]">
-                        <canvas id="ig-canvas" class="max-h-[54vh] w-auto max-w-full rounded-xl shadow-lg"></canvas>
-                    </div>
-
-                    <!-- 多頁輪播切換列（超過 1 張時自動顯示） -->
-                    <div id="ig-carousel-nav" class="hidden bg-indigo-50/90 border border-indigo-200/80 rounded-2xl p-2.5 space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <button id="btn-ig-prev" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-indigo-200 text-indigo-700 text-xs font-extrabold transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
-                                ◀ 上一張
-                            </button>
-                            <span id="ig-slide-counter" class="text-xs font-extrabold text-indigo-800">第 1 / 2 張</span>
-                            <button id="btn-ig-next" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-indigo-200 text-indigo-700 text-xs font-extrabold transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
-                                下一張 ▶
-                            </button>
+            <!-- 彈窗可捲動內容區 -->
+            <div class="overflow-y-auto p-4 sm:p-6 pb-8 sm:pb-6">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 items-start">
+                    <!-- 左側：Canvas 預覽區與輪播分頁導覽（支援手機左右滑動切換） -->
+                    <div class="md:col-span-6 space-y-2.5">
+                        <div class="flex items-center justify-center bg-slate-100 rounded-2xl p-2.5 sm:p-3 border border-slate-200 min-h-[220px]">
+                            <canvas id="ig-canvas" class="max-h-[42vh] sm:max-h-[54vh] w-auto max-w-full rounded-xl shadow-lg touch-pan-y select-none"></canvas>
                         </div>
-                        <p id="ig-carousel-hint" class="text-[11px] text-center font-bold text-indigo-600/90">✨ 已將問題與附圖分開製作為多張輪播圖</p>
-                    </div>
-                </div>
 
-                <!-- 右側：樣式設定區 -->
-                <div class="md:col-span-6 space-y-4">
-                    <!-- 比例切換 -->
-                    <div>
-                        <p class="text-xs font-extrabold text-slate-500 mb-2">版面比例</p>
-                        <div class="grid grid-cols-3 gap-2">
-                            <button id="ig-ratio-916" type="button" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-rose-500 bg-rose-50 text-rose-600 transition">
-                                📱 9:16<span class="block text-[10px] font-bold opacity-80 mt-0.5">限時動態</span>
-                            </button>
-                            <button id="ig-ratio-45" type="button" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">
-                                🖼️ 4:5<span class="block text-[10px] font-bold opacity-80 mt-0.5">直式貼文</span>
-                            </button>
-                            <button id="ig-ratio-11" type="button" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">
-                                🟦 1:1<span class="block text-[10px] font-bold opacity-80 mt-0.5">方形貼文</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 背景主題 -->
-                    <div>
-                        <p class="text-xs font-extrabold text-slate-500 mb-2">背景質感主題</p>
-                        <div id="ig-theme-picker" class="grid grid-cols-3 gap-2">
-                            <button type="button" data-theme="sunset" class="ig-theme-btn p-2 rounded-xl border-2 border-rose-500 text-xs font-bold text-white shadow-sm" style="background: linear-gradient(135deg,#FF512F,#DD2476);">漸層夕陽</button>
-                            <button type="button" data-theme="aurora" class="ig-theme-btn p-2 rounded-xl border-2 border-transparent text-xs font-bold text-white shadow-sm" style="background: linear-gradient(135deg,#4FACFE,#7B2CBF);">極光紫藍</button>
-                            <button type="button" data-theme="milk" class="ig-theme-btn p-2 rounded-xl border-2 border-slate-200 text-xs font-bold text-stone-700 shadow-sm" style="background: linear-gradient(135deg,#FAF7F2,#EAE0D0);">極簡奶白</button>
-                            <button type="button" data-theme="midnight" class="ig-theme-btn p-2 rounded-xl border-2 border-transparent text-xs font-bold text-amber-200 shadow-sm" style="background: linear-gradient(135deg,#0F172A,#312E81);">午夜黑金</button>
-                            <button type="button" data-theme="matcha" class="ig-theme-btn p-2 rounded-xl border-2 border-transparent text-xs font-bold text-emerald-950 shadow-sm" style="background: linear-gradient(135deg,#D4E7C5,#99BC85);">抹茶清新</button>
-                            <button type="button" data-theme="pastel" class="ig-theme-btn p-2 rounded-xl border-2 border-transparent text-xs font-bold text-purple-900 shadow-sm" style="background: linear-gradient(135deg,#FBC2EB,#A6C1EE);">粉彩夢幻</button>
-                        </div>
-                    </div>
-
-                    <!-- 顯示項目開關 -->
-                    <div class="space-y-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
-                        <label id="ig-toggle-media-row" class="hidden flex items-center justify-between text-xs font-bold text-slate-700 cursor-pointer">
-                            <span>🖼️ 匯出包含投稿附圖</span>
-                            <input id="ig-toggle-media" type="checkbox" checked class="w-4 h-4 accent-rose-500">
-                        </label>
-                        <!-- 附圖排版模式切換（預設與問題分開） -->
-                        <div id="ig-media-layout-row" class="hidden">
-                            <div class="grid grid-cols-2 gap-1.5 bg-white p-1 rounded-xl border border-slate-200">
-                                <button id="ig-media-separate" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition bg-rose-500 text-white shadow-sm">
-                                    📑 與問題分開（獨立成張）
+                        <!-- 多頁輪播切換列（超過 1 張時自動顯示） -->
+                        <div id="ig-carousel-nav" class="hidden bg-indigo-50/90 border border-indigo-200/80 rounded-2xl p-2.5 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <button id="btn-ig-prev" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-indigo-200 text-indigo-700 text-xs font-extrabold transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
+                                    ◀ 上一張
                                 </button>
-                                <button id="ig-media-inline" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition text-slate-600 hover:bg-slate-100">
-                                    🧩 與問題合在同一張
+                                <span id="ig-slide-counter" class="text-xs font-extrabold text-indigo-800">第 1 / 2 張</span>
+                                <button id="btn-ig-next" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-indigo-200 text-indigo-700 text-xs font-extrabold transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
+                                    下一張 ▶
+                                </button>
+                            </div>
+                            <p id="ig-carousel-hint" class="text-[11px] text-center font-bold text-indigo-600/90">✨ 可左右滑動預覽圖切換輪播頁面</p>
+                        </div>
+                    </div>
+
+                    <!-- 右側：樣式設定區 -->
+                    <div class="md:col-span-6 space-y-4">
+                        <!-- 比例切換 -->
+                        <div>
+                            <p class="text-xs font-extrabold text-slate-500 mb-2">版面比例</p>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button id="ig-ratio-916" type="button" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-rose-500 bg-rose-50 text-rose-600 transition">
+                                    📱 9:16<span class="block text-[10px] font-bold opacity-80 mt-0.5">限時動態</span>
+                                </button>
+                                <button id="ig-ratio-45" type="button" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">
+                                    🖼️ 4:5<span class="block text-[10px] font-bold opacity-80 mt-0.5">直式貼文</span>
+                                </button>
+                                <button id="ig-ratio-11" type="button" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">
+                                    🟦 1:1<span class="block text-[10px] font-bold opacity-80 mt-0.5">方形貼文</span>
                                 </button>
                             </div>
                         </div>
-                        <label class="flex items-center justify-between text-xs font-bold text-slate-700 cursor-pointer">
-                            <span>顯示版主回覆氣泡</span>
-                            <input id="ig-toggle-reply" type="checkbox" checked class="w-4 h-4 accent-rose-500">
-                        </label>
-                        <label class="flex items-center justify-between text-xs font-bold text-slate-700 cursor-pointer">
-                            <span>顯示主題分類標籤</span>
-                            <input id="ig-toggle-tag" type="checkbox" checked class="w-4 h-4 accent-rose-500">
-                        </label>
-                        <label class="flex items-center justify-between text-xs font-bold text-slate-700 cursor-pointer">
-                            <span>顯示底部 IG 帳號浮水印</span>
-                            <input id="ig-toggle-watermark" type="checkbox" checked class="w-4 h-4 accent-rose-500">
-                        </label>
-                    </div>
 
-                    <!-- 附圖跨域異常提示列（備用容錯） -->
-                    <div id="ig-cors-notice" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-3">
-                        <p class="text-[11px] font-bold text-amber-800 leading-relaxed">⚠️ 此附圖來源受限於跨域保護，若下載卡片失敗請先關閉「匯出包含投稿附圖」，或於後台直接下載原始照片上傳 IG。</p>
-                    </div>
+                        <!-- 背景主題 -->
+                        <div>
+                            <p class="text-xs font-extrabold text-slate-500 mb-2">背景質感主題</p>
+                            <div id="ig-theme-picker" class="grid grid-cols-3 gap-2">
+                                <button type="button" data-theme="sunset" class="ig-theme-btn py-2.5 px-2 rounded-xl border-2 border-rose-500 text-xs font-bold text-white shadow-sm" style="background: linear-gradient(135deg,#FF512F,#DD2476);">漸層夕陽</button>
+                                <button type="button" data-theme="aurora" class="ig-theme-btn py-2.5 px-2 rounded-xl border-2 border-transparent text-xs font-bold text-white shadow-sm" style="background: linear-gradient(135deg,#4FACFE,#7B2CBF);">極光紫藍</button>
+                                <button type="button" data-theme="milk" class="ig-theme-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 text-xs font-bold text-stone-700 shadow-sm" style="background: linear-gradient(135deg,#FAF7F2,#EAE0D0);">極簡奶白</button>
+                                <button type="button" data-theme="midnight" class="ig-theme-btn py-2.5 px-2 rounded-xl border-2 border-transparent text-xs font-bold text-amber-200 shadow-sm" style="background: linear-gradient(135deg,#0F172A,#312E81);">午夜黑金</button>
+                                <button type="button" data-theme="matcha" class="ig-theme-btn py-2.5 px-2 rounded-xl border-2 border-transparent text-xs font-bold text-emerald-950 shadow-sm" style="background: linear-gradient(135deg,#D4E7C5,#99BC85);">抹茶清新</button>
+                                <button type="button" data-theme="pastel" class="ig-theme-btn py-2.5 px-2 rounded-xl border-2 border-transparent text-xs font-bold text-purple-900 shadow-sm" style="background: linear-gradient(135deg,#FBC2EB,#A6C1EE);">粉彩夢幻</button>
+                            </div>
+                        </div>
 
-                    <!-- 匯出與分享按鈕 -->
-                    <div class="space-y-2 pt-1">
-                        <div class="flex flex-col sm:flex-row gap-2">
-                            <button id="btn-download-ig" type="button" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-600 to-indigo-600 text-white text-xs sm:text-sm font-extrabold shadow-md active:scale-[0.99] transition disabled:opacity-60">
-                                ⬇️ 下載高畫質 PNG
-                            </button>
-                            <button id="btn-native-share-ig" type="button" class="py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition active:scale-[0.99] disabled:opacity-60">
-                                📤 系統分享至 IG
+                        <!-- 顯示項目開關 -->
+                        <div class="space-y-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                            <label id="ig-toggle-media-row" class="hidden flex items-center justify-between text-xs font-bold text-slate-700 cursor-pointer">
+                                <span>🖼️ 匯出包含投稿附圖</span>
+                                <input id="ig-toggle-media" type="checkbox" checked class="w-4 h-4 accent-rose-500">
+                            </label>
+                            <!-- 附圖排版模式切換（預設與問題分開） -->
+                            <div id="ig-media-layout-row" class="hidden">
+                                <div class="grid grid-cols-2 gap-1.5 bg-white p-1 rounded-xl border border-slate-200">
+                                    <button id="ig-media-separate" type="button" class="py-2 px-2 rounded-lg text-[11px] font-extrabold transition bg-rose-500 text-white shadow-sm">
+                                        📑 附圖獨立成張
+                                    </button>
+                                    <button id="ig-media-inline" type="button" class="py-2 px-2 rounded-lg text-[11px] font-bold transition text-slate-600 hover:bg-slate-100">
+                                        🧩 合在同一張
+                                    </button>
+                                </div>
+                            </div>
+                            <label class="flex items-center justify-between text-xs font-bold text-slate-700 cursor-pointer">
+                                <span>顯示版主回覆氣泡</span>
+                                <input id="ig-toggle-reply" type="checkbox" checked class="w-4 h-4 accent-rose-500">
+                            </label>
+                            <label class="flex items-center justify-between text-xs font-bold text-slate-700 cursor-pointer">
+                                <span>顯示主題分類標籤</span>
+                                <input id="ig-toggle-tag" type="checkbox" checked class="w-4 h-4 accent-rose-500">
+                            </label>
+                            <label class="flex items-center justify-between text-xs font-bold text-slate-700 cursor-pointer">
+                                <span>顯示底部 IG 帳號浮水印</span>
+                                <input id="ig-toggle-watermark" type="checkbox" checked class="w-4 h-4 accent-rose-500">
+                            </label>
+                        </div>
+
+                        <!-- 附圖跨域異常提示列（備用容錯） -->
+                        <div id="ig-cors-notice" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-3">
+                            <p class="text-[11px] font-bold text-amber-800 leading-relaxed">⚠️ 此附圖來源受限於跨域保護，若下載卡片失敗請先關閉「匯出包含投稿附圖」，或於後台直接下載原始照片上傳 IG。</p>
+                        </div>
+
+                        <!-- 匯出與分享按鈕 -->
+                        <div class="space-y-2 pt-1">
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <button id="btn-download-ig" type="button" class="flex-1 py-3.5 sm:py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-600 to-indigo-600 text-white text-sm font-extrabold shadow-md active:scale-[0.99] transition disabled:opacity-60">
+                                    ⬇️ 下載高畫質 PNG
+                                </button>
+                                <button id="btn-native-share-ig" type="button" class="py-3.5 sm:py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition active:scale-[0.99] disabled:opacity-60">
+                                    📤 系統分享至 IG
+                                </button>
+                            </div>
+                            <button id="btn-download-ig-current" type="button" class="hidden w-full py-3 sm:py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-[0.99]">
+                                ⬇️ 僅下載目前這一張
                             </button>
                         </div>
-                        <button id="btn-download-ig-current" type="button" class="hidden w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-[0.99]">
-                            ⬇️ 僅下載目前這一張
-                        </button>
                     </div>
                 </div>
             </div>
@@ -608,16 +628,16 @@
     </div>
 
     <!-- ==================== 彈窗 5：圖片全螢幕放大檢視燈箱 ==================== -->
-    <div id="modal-media-lightbox" class="hidden fixed inset-0 z-[70] bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center p-4">
+    <div id="modal-media-lightbox" class="hidden fixed inset-0 z-[70] bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center p-4 pt-safe">
         <div class="w-full max-w-4xl flex items-center justify-end gap-2 mb-3">
-            <a id="lightbox-download-link" href="#" target="_blank" rel="noopener noreferrer" download class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
+            <a id="lightbox-download-link" href="#" target="_blank" rel="noopener noreferrer" download class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
                 ⬇️ 開啟原圖
             </a>
-            <button id="btn-close-lightbox" type="button" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold transition">
+            <button id="btn-close-lightbox" type="button" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold transition">
                 ✕ 關閉
             </button>
         </div>
-        <img id="lightbox-img" alt="附件大圖" class="max-h-[82vh] max-w-full rounded-2xl shadow-2xl object-contain animate-pop-in">
+        <img id="lightbox-img" alt="附件大圖" class="max-h-[80dvh] max-w-full rounded-2xl shadow-2xl object-contain animate-pop-in">
     </div>
 
     <!-- ==================== 核心腳本（Firebase 官方帳號防護 + Cloudinary 免費照片附件 + IG 輪播卡片引擎） ==================== -->
@@ -1508,7 +1528,7 @@
                         <div class="mt-3.5 pt-3 border-t border-slate-100 space-y-1.5">
                             <p class="text-[11px] font-extrabold text-slate-400">🖼️ 附加照片（點擊可放大）</p>
                             <button type="button" data-action="zoom-media" data-url="${safeUrl}" class="block w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/80 hover:opacity-95 transition text-left">
-                                <img src="${safeUrl}" alt="匿名投稿附圖" loading="lazy" class="max-h-80 w-full object-contain bg-slate-900/5">
+                                <img src="${safeUrl}" alt="匿名投稿附圖" loading="lazy" class="max-h-72 sm:max-h-80 w-full object-contain bg-slate-900/5">
                             </button>
                         </div>
                     `;
@@ -1546,17 +1566,17 @@
                 if (!dot || !txt || !adminBadge) return;
 
                 if (state.storageMode === 'cloud') {
-                    dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-                    txt.textContent = state.isAdminAuthed ? '雲端同步中（版主已登入）' : '雲端同步中';
+                    dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                    txt.textContent = state.isAdminAuthed ? '雲端同步（版主）' : '雲端同步中';
                     adminBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0';
                     adminBadge.textContent = '🛡️ 官方帳號防護中';
                 } else if (state.storageMode === 'error') {
-                    dot.className = 'w-2 h-2 rounded-full bg-rose-400';
-                    txt.textContent = '雲端連線異常（點此重試）';
+                    dot.className = 'w-2 h-2 rounded-full bg-rose-400 shrink-0';
+                    txt.textContent = '連線異常（點此重試）';
                     adminBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 shrink-0';
                     adminBadge.textContent = '雲端連線異常';
                 } else {
-                    dot.className = 'w-2 h-2 rounded-full bg-sky-300 animate-pulse';
+                    dot.className = 'w-2 h-2 rounded-full bg-sky-300 animate-pulse shrink-0';
                     txt.textContent = '連線雲端中...';
                     adminBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 shrink-0';
                     adminBadge.textContent = '連線雲端中...';
@@ -1595,11 +1615,11 @@
                 const tabFeatured = $('tab-front-featured');
                 if (tabSubmit && tabFeatured) {
                     tabSubmit.className = isSubmit
-                        ? 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-rose-500 text-white shadow-sm'
-                        : 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100';
+                        ? 'py-3 sm:py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-rose-500 text-white shadow-sm'
+                        : 'py-3 sm:py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100';
                     tabFeatured.className = !isSubmit
-                        ? 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-rose-500 text-white shadow-sm'
-                        : 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100';
+                        ? 'py-3 sm:py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-rose-500 text-white shadow-sm'
+                        : 'py-3 sm:py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100';
                 }
 
                 const featuredItems = state.submissions.filter(item => item.isFeatured);
@@ -1624,7 +1644,7 @@
                     const likeLabel = hasLiked ? '❤️ 已共鳴' : '🤍 共鳴';
 
                     const questionBlock = item.question
-                        ? `<p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed whitespace-pre-wrap break-anywhere">${escapeHTML(item.question)}</p>`
+                        ? `<p class="text-[15px] sm:text-base font-bold text-slate-800 leading-relaxed whitespace-pre-wrap break-anywhere">${escapeHTML(item.question)}</p>`
                         : `<p class="text-xs font-bold text-slate-400 italic">（純照片投稿）</p>`;
 
                     const mediaBlock = renderMediaCardBlock(item);
@@ -1640,7 +1660,7 @@
                         : '';
 
                     return `
-                        <article class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm">
+                        <article class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
                             <div class="flex items-center justify-between gap-2 mb-2.5">
                                 <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-50 text-rose-600">#${escapeHTML(item.tag)}</span>
                                 <span class="text-[11px] text-slate-400 font-medium">${formatTime(item.createdAt)}</span>
@@ -1648,9 +1668,9 @@
                             ${questionBlock}
                             ${mediaBlock}
                             ${replyBlock}
-                            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                                 <span class="text-[11px] text-slate-400 font-medium">匿名投稿 • 精選收錄</span>
-                                <button type="button" data-action="like" data-id="${escapeHTML(item.id)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold transition active:scale-95 ${likeBtnClass}">
+                                <button type="button" data-action="like" data-id="${escapeHTML(item.id)}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-bold transition active:scale-95 ${likeBtnClass}">
                                     <span>${likeLabel}</span>
                                     <span>${item.likes || 0}</span>
                                 </button>
@@ -1691,11 +1711,11 @@
                 const tabSettings = $('tab-admin-settings');
                 if (tabInbox && tabSettings) {
                     tabInbox.className = isInbox
-                        ? 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-slate-900 text-white'
-                        : 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100';
+                        ? 'py-3 sm:py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-slate-900 text-white'
+                        : 'py-3 sm:py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100';
                     tabSettings.className = !isInbox
-                        ? 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-slate-900 text-white'
-                        : 'py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100';
+                        ? 'py-3 sm:py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-slate-900 text-white'
+                        : 'py-3 sm:py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100';
                 }
 
                 const q = state.searchQuery.trim().toLowerCase();
@@ -1737,7 +1757,7 @@
                         : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-amber-50 hover:text-amber-700';
 
                     const questionBlock = item.question
-                        ? `<p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed whitespace-pre-wrap break-anywhere">${escapeHTML(item.question)}</p>`
+                        ? `<p class="text-[15px] sm:text-base font-bold text-slate-800 leading-relaxed whitespace-pre-wrap break-anywhere">${escapeHTML(item.question)}</p>`
                         : `<p class="text-xs font-bold text-slate-400 italic">（訪客僅附加照片，未填寫文字）</p>`;
 
                     const mediaBlock = renderMediaCardBlock(item);
@@ -1748,10 +1768,10 @@
 
                     const mediaActionBtns = item.mediaUrl
                         ? `
-                            <a href="${escapeHTML(getDownloadableMediaUrl(item.mediaUrl))}" target="_blank" rel="noopener noreferrer" download class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold active:scale-95 transition">
+                            <a href="${escapeHTML(getDownloadableMediaUrl(item.mediaUrl))}" target="_blank" rel="noopener noreferrer" download class="inline-flex items-center justify-center px-3 py-2.5 sm:py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold active:scale-95 transition">
                                 ⬇️ 下載照片
                             </a>
-                            <button type="button" data-action="remove-media" data-id="${escapeHTML(item.id)}" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-bold active:scale-95 transition">
+                            <button type="button" data-action="remove-media" data-id="${escapeHTML(item.id)}" class="px-3 py-2.5 sm:py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-bold active:scale-95 transition">
                                 🧹 移除照片
                             </button>
                           `
@@ -1773,21 +1793,22 @@
                             ${mediaBlock}
                             ${replyPreview}
 
+                            <!-- 操作按鈕列：手機版好點擊、自動整齊換行 -->
                             <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
-                                <button type="button" data-action="share-ig" data-id="${escapeHTML(item.id)}" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-500 via-pink-600 to-indigo-600 text-white text-xs font-extrabold shadow-sm active:scale-95 transition">
+                                <button type="button" data-action="share-ig" data-id="${escapeHTML(item.id)}" class="flex-1 sm:flex-none px-3.5 py-2.5 sm:py-2 rounded-xl bg-gradient-to-r from-rose-500 via-pink-600 to-indigo-600 text-white text-xs font-extrabold shadow-sm active:scale-95 transition whitespace-nowrap">
                                     📸 分享至 IG
                                 </button>
-                                <button type="button" data-action="reply" data-id="${escapeHTML(item.id)}" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold active:scale-95 transition">
+                                <button type="button" data-action="reply" data-id="${escapeHTML(item.id)}" class="flex-1 sm:flex-none px-3 py-2.5 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold active:scale-95 transition whitespace-nowrap">
                                     💬 ${item.reply ? '編輯回覆' : '撰寫回覆'}
                                 </button>
-                                <button type="button" data-action="toggle-feature" data-id="${escapeHTML(item.id)}" class="px-3 py-2 rounded-xl border text-xs font-bold active:scale-95 transition ${featuredBtnClass}">
+                                <button type="button" data-action="toggle-feature" data-id="${escapeHTML(item.id)}" class="px-3 py-2.5 sm:py-2 rounded-xl border text-xs font-bold active:scale-95 transition whitespace-nowrap ${featuredBtnClass}">
                                     ${item.isFeatured ? '⭐ 已精選' : '☆ 設為精選'}
                                 </button>
-                                <button type="button" data-action="toggle-read" data-id="${escapeHTML(item.id)}" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold active:scale-95 transition">
+                                <button type="button" data-action="toggle-read" data-id="${escapeHTML(item.id)}" class="px-3 py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold active:scale-95 transition whitespace-nowrap">
                                     ${item.isRead ? '標為未讀' : '標為已讀'}
                                 </button>
                                 ${mediaActionBtns}
-                                <button type="button" data-action="delete" data-id="${escapeHTML(item.id)}" class="ml-auto px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold active:scale-95 transition">
+                                <button type="button" data-action="delete" data-id="${escapeHTML(item.id)}" class="ml-auto px-3 py-2.5 sm:py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold active:scale-95 transition whitespace-nowrap">
                                     刪除
                                 </button>
                             </div>
@@ -2377,13 +2398,13 @@
                 const inlBtn = $('ig-media-inline');
                 if (sepBtn) {
                     sepBtn.className = isSep
-                        ? 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition bg-rose-500 text-white shadow-sm'
-                        : 'py-1.5 px-2 rounded-lg text-[11px] font-bold transition text-slate-600 hover:bg-slate-100';
+                        ? 'py-2 px-2 rounded-lg text-[11px] font-extrabold transition bg-rose-500 text-white shadow-sm'
+                        : 'py-2 px-2 rounded-lg text-[11px] font-bold transition text-slate-600 hover:bg-slate-100';
                 }
                 if (inlBtn) {
                     inlBtn.className = !isSep
-                        ? 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition bg-rose-500 text-white shadow-sm'
-                        : 'py-1.5 px-2 rounded-lg text-[11px] font-bold transition text-slate-600 hover:bg-slate-100';
+                        ? 'py-2 px-2 rounded-lg text-[11px] font-extrabold transition bg-rose-500 text-white shadow-sm'
+                        : 'py-2 px-2 rounded-lg text-[11px] font-bold transition text-slate-600 hover:bg-slate-100';
                 }
             }
 
@@ -2404,8 +2425,8 @@
                 }
                 if ($('ig-carousel-hint')) {
                     $('ig-carousel-hint').textContent = hasMediaSlide
-                        ? `✨ 已將問題與附圖分開製作為 ${total} 張高畫質輪播圖`
-                        : `✨ 字數較多，已自動切分為 ${total} 張輪播圖，完整顯示全文不破圖`;
+                        ? `✨ 已分成 ${total} 張輪播圖（可在上方圖片左右滑動切換）`
+                        : `✨ 字數較多已自動分為 ${total} 張（可在上方圖片左右滑動）`;
                 }
 
                 const prevBtn = $('btn-ig-prev');
@@ -2564,8 +2585,8 @@
                     document.querySelectorAll('#tag-selector .tag-pill').forEach(el => {
                         const active = el.dataset.tag === state.selectedTag;
                         el.className = active
-                            ? 'tag-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-rose-500 text-white border-rose-500 shadow-sm'
-                            : 'tag-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+                            ? 'tag-pill px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold border transition bg-rose-500 text-white border-rose-500 shadow-sm'
+                            : 'tag-pill px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
                     });
                 });
 
@@ -2965,10 +2986,36 @@
                     }
                 });
 
-                // IG 分享卡片生成器控制
+                // IG 分享卡片生成器控制（含手機觸控左右滑動切頁）
                 on('btn-close-ig', 'click', () => {
                     $('modal-ig-share')?.classList.add('hidden');
                 });
+
+                const igCanvasEl = $('ig-canvas');
+                if (igCanvasEl) {
+                    let touchStartX = 0;
+                    let touchStartY = 0;
+                    igCanvasEl.addEventListener('touchstart', (e) => {
+                        if (e.touches.length === 1) {
+                            touchStartX = e.touches[0].clientX;
+                            touchStartY = e.touches[0].clientY;
+                        }
+                    }, { passive: true });
+                    igCanvasEl.addEventListener('touchend', (e) => {
+                        if (e.changedTouches.length !== 1 || state.igShare.slides.length <= 1) return;
+                        const dx = e.changedTouches[0].clientX - touchStartX;
+                        const dy = e.changedTouches[0].clientY - touchStartY;
+                        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+                            if (dx < 0 && state.igShare.currentSlideIndex < state.igShare.slides.length - 1) {
+                                state.igShare.currentSlideIndex++;
+                                renderCurrentIGSlide();
+                            } else if (dx > 0 && state.igShare.currentSlideIndex > 0) {
+                                state.igShare.currentSlideIndex--;
+                                renderCurrentIGSlide();
+                            }
+                        }
+                    }, { passive: true });
+                }
 
                 const updateRatioButtons = () => {
                     const activeCls = 'py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-rose-500 bg-rose-50 text-rose-600 transition';
