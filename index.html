@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
+    <!-- 關鍵：補回手機視窗適配標籤，並保留你的 Google Search Console 驗證碼 -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#e11d48">
     <meta name="google-site-verification" content="VPl5okPV-nj8he63oPqRouQjdrndKMfoCK82_iudYGA" />
@@ -94,7 +95,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div class="space-y-1 min-w-0">
                         <p class="text-xs font-extrabold text-rose-700 flex flex-wrap items-center gap-1.5">
-                            <span>⚠️ Firebase 雲端連線診斷</span>
+                            <span>雲端連線診斷</span>
                             <code id="cloud-error-code" class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px]"></code>
                         </p>
                         <p id="cloud-error-hint" class="text-xs text-rose-800/90 leading-relaxed break-anywhere"></p>
@@ -105,14 +106,44 @@
                 </div>
             </div>
 
-            <!-- 前台雙分頁切換 -->
-            <div class="bg-white p-1.5 rounded-2xl shadow-md border border-slate-100 grid grid-cols-2 gap-1.5 mb-4 sm:mb-5">
-                <button id="tab-front-submit" type="button" class="py-3 sm:py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-rose-500 text-white shadow-sm">
-                    <span>✉️ 我要匿名投稿</span>
+            <!-- 溪湖即時天氣與空氣品質快覽卡（前台常駐，免 API Key 即時更新） -->
+            <div id="xihu-weather-mini" class="mb-3.5 sm:mb-4 bg-white/95 backdrop-blur-md rounded-2xl shadow-sm border border-slate-200/80 px-3.5 py-3 transition">
+                <div class="flex items-center justify-between gap-2.5">
+                    <button id="btn-open-local-from-weather" type="button" class="flex-1 min-w-0 flex items-center gap-2.5 sm:gap-3 text-left group">
+                        <div id="mini-weather-icon" class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-50 to-indigo-50 border border-sky-100 flex items-center justify-center text-2xl shrink-0">🌤️</div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                <span class="text-xs font-extrabold text-slate-800">📍 彰化溪湖</span>
+                                <span id="mini-weather-temp" class="text-sm font-black text-rose-600">--°C</span>
+                                <span id="mini-weather-desc" class="text-xs font-bold text-slate-600 truncate">讀取即時氣象中...</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                <span id="mini-aqi-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold border bg-slate-100 text-slate-500 border-slate-200">
+                                    <span id="mini-aqi-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                                    <span id="mini-aqi-text">空氣品質讀取中</span>
+                                </span>
+                                <span id="mini-rain-badge" class="text-[11px] font-bold text-sky-600">💧 降雨 --%</span>
+                                <span class="text-[10px] font-bold text-slate-400 group-hover:text-rose-500 transition hidden sm:inline">點擊看在地情報 →</span>
+                            </div>
+                        </div>
+                    </button>
+                    <button id="btn-refresh-weather-mini" type="button" title="更新溪湖天氣與空品" class="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-500 hover:text-slate-700 border border-slate-200/70 transition active:scale-95 shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 前台三分頁切換（匿名投稿 / 精選問答牆 / 溪湖在地情報） -->
+            <div class="bg-white p-1.5 rounded-2xl shadow-md border border-slate-100 grid grid-cols-3 gap-1 sm:gap-1.5 mb-4 sm:mb-5">
+                <button id="tab-front-submit" type="button" class="py-3 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1 bg-rose-500 text-white shadow-sm">
+                    <span>✉️ 匿名投稿</span>
                 </button>
-                <button id="tab-front-featured" type="button" class="py-3 sm:py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100">
-                    <span>✨ 精選問答牆</span>
-                    <span id="front-featured-count" class="px-1.5 sm:px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-600">0</span>
+                <button id="tab-front-featured" type="button" class="py-3 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1 text-slate-600 hover:bg-slate-100">
+                    <span>✨ 精選牆</span>
+                    <span id="front-featured-count" class="px-1.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-extrabold bg-rose-100 text-rose-600">0</span>
+                </button>
+                <button id="tab-front-local" type="button" class="py-3 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1 text-slate-600 hover:bg-slate-100">
+                    <span>📍 溪湖情報</span>
                 </button>
             </div>
 
@@ -236,6 +267,157 @@
                     <div class="text-4xl mb-3">✨</div>
                     <h3 class="text-base font-extrabold text-slate-800">目前還沒有精選問答</h3>
                     <p class="text-xs sm:text-sm text-slate-500 mt-1">快去送出第一則匿名提問，版主精選後就會出現在這裡喔！</p>
+                </div>
+            </section>
+
+            <!-- 分頁三：溪湖在地情報與詳細天氣空氣品質 -->
+            <section id="panel-front-local" class="hidden space-y-4">
+                <!-- 版主自訂在地公告（後台有填寫時自動顯示） -->
+                <div id="local-admin-notice-box" class="hidden bg-gradient-to-br from-amber-50 via-orange-50/70 to-rose-50/60 rounded-3xl p-4 sm:p-5 border border-amber-200/80 shadow-sm">
+                    <div class="flex items-center gap-1.5 text-xs font-extrabold text-amber-700 mb-1.5">
+                        <span>📢 溪湖在地快訊・版主公告</span>
+                    </div>
+                    <p id="local-admin-notice-text" class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap break-anywhere font-medium"></p>
+                </div>
+
+                <!-- 溪湖詳細天氣與空氣品質儀表板 -->
+                <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-800 flex items-center gap-1.5">
+                                <span>🌦️ 彰化溪湖即時天氣與空品</span>
+                            </h2>
+                            <p id="local-weather-updated" class="text-[11px] text-slate-400 font-medium mt-0.5">資料來源：Open-Meteo 氣象與空氣品質監測</p>
+                        </div>
+                        <button id="btn-refresh-weather-detail" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-95 shrink-0">
+                            🔄 更新數據
+                        </button>
+                    </div>
+
+                    <!-- 即時氣象與空品雙主卡 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- 即時天氣主卡 -->
+                        <div class="rounded-2xl bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-600 text-white p-4 shadow-sm flex flex-col justify-between gap-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="text-[11px] font-bold text-white/80">彰化縣溪湖鎮 • 即時天氣</p>
+                                    <p id="detail-weather-temp" class="text-4xl font-black tracking-tight mt-1">--°C</p>
+                                    <p id="detail-weather-desc" class="text-xs font-bold text-white/95 mt-1">讀取中...</p>
+                                </div>
+                                <div id="detail-weather-icon" class="text-5xl leading-none drop-shadow-sm">🌤️</div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-white/20 text-center">
+                                <div>
+                                    <p class="text-[10px] text-white/75 font-bold">體感溫度</p>
+                                    <p id="detail-weather-feels" class="text-xs font-extrabold mt-0.5">--°C</p>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-white/75 font-bold">相對濕度</p>
+                                    <p id="detail-weather-humidity" class="text-xs font-extrabold mt-0.5">--%</p>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-white/75 font-bold">風速</p>
+                                    <p id="detail-weather-wind" class="text-xs font-extrabold mt-0.5">-- km/h</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 即時空氣品質主卡 -->
+                        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 flex flex-col justify-between gap-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="text-[11px] font-bold text-slate-400">溪湖即時空氣品質 (AQI)</p>
+                                    <div class="flex items-baseline gap-2 mt-1">
+                                        <span id="detail-aqi-value" class="text-4xl font-black text-slate-800">--</span>
+                                        <span id="detail-aqi-label" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold border bg-slate-100 text-slate-500 border-slate-200">讀取中</span>
+                                    </div>
+                                </div>
+                                <span class="text-3xl leading-none">🍃</span>
+                            </div>
+                            <p id="detail-aqi-tip" class="text-xs text-slate-600 font-medium leading-relaxed">正在取得最新 PM2.5 與空氣品質指標...</p>
+                            <div class="grid grid-cols-2 gap-2 pt-2.5 border-t border-slate-200/80">
+                                <div class="bg-white rounded-xl px-3 py-2 border border-slate-200/70">
+                                    <p class="text-[10px] font-bold text-slate-400">PM2.5 細懸浮微粒</p>
+                                    <p id="detail-pm25" class="text-xs font-extrabold text-slate-700 mt-0.5">-- μg/m³</p>
+                                </div>
+                                <div class="bg-white rounded-xl px-3 py-2 border border-slate-200/70">
+                                    <p class="text-[10px] font-bold text-slate-400">PM10 懸浮微粒</p>
+                                    <p id="detail-pm10" class="text-xs font-extrabold text-slate-700 mt-0.5">-- μg/m³</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 未來 3 天天氣預報 -->
+                    <div>
+                        <p class="text-xs font-extrabold text-slate-500 mb-2">📅 溪湖未來 3 天預報</p>
+                        <div id="detail-forecast-list" class="grid grid-cols-3 gap-2"></div>
+                    </div>
+
+                    <!-- 官方氣象與空品外部連結 -->
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <a href="https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000712" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold transition">
+                            <span>🏛️ 中央氣象署溪湖鎮預報 ↗</span>
+                        </a>
+                        <a href="https://airtw.moenv.gov.tw/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">
+                            <span>🌿 環境部空氣品質監測網 ↗</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 溪湖・彰化即時新聞專區（串接 Google 新聞 RSS 即時抓取，免 API Key） -->
+                <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-3.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <h2 class="text-base font-extrabold text-slate-800 flex items-center gap-1.5">
+                                <span>📰 溪湖・彰化即時新聞</span>
+                            </h2>
+                            <p id="local-news-updated" class="text-[11px] text-slate-400 font-medium mt-0.5 truncate">正在同步最新在地報導...</p>
+                        </div>
+                        <button id="btn-refresh-news" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-95 shrink-0">
+                            🔄 更新新聞
+                        </button>
+                    </div>
+
+                    <!-- 新聞範圍切換（溪湖即時 / 彰化焦點） -->
+                    <div class="grid grid-cols-2 gap-1.5 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/70">
+                        <button id="btn-news-xihu" type="button" class="py-2 px-3 rounded-xl text-xs font-extrabold transition bg-white text-rose-600 shadow-sm">
+                            📍 溪湖即時
+                        </button>
+                        <button id="btn-news-changhua" type="button" class="py-2 px-3 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-800">
+                            🗞️ 彰化焦點
+                        </button>
+                    </div>
+
+                    <!-- 即時新聞列表容器 -->
+                    <div id="local-news-list" class="space-y-2.5"></div>
+
+                    <!-- 查看更多新聞外部捷徑 -->
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <a href="https://news.google.com/search?q=%E5%BD%B0%E5%8C%96+%E6%BA%AA%E6%B9%96&hl=zh-TW&gl=TW&ceid=TW%3Azh-Hant" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
+                            <span>🔍 Google 新聞看更多溪湖報導 ↗</span>
+                        </a>
+                        <a href="https://news.google.com/search?q=%E5%BD%B0%E5%8C%96%E7%B8%A3&hl=zh-TW&gl=TW&ceid=TW%3Azh-Hant" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                            <span>🗞️ 更多彰化縣新聞 ↗</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 溪湖實用生活服務與聯絡電話 -->
+                <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-3.5">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-800">📞 溪湖生活實用資訊與緊急聯絡</h2>
+                        <p class="text-[11px] text-slate-500 mt-0.5">手機點擊電話按鈕即可快速撥號</p>
+                    </div>
+                    <div id="local-contacts-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <a href="https://chbus.chcg.gov.tw/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+                            <span>🚌 彰化公車即時動態 ↗</span>
+                        </a>
+                        <a href="https://town.chcg.gov.tw/xihu/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                            <span>🏛️ 溪湖鎮公所官網 ↗</span>
+                        </a>
+                    </div>
                 </div>
             </section>
         </main>
@@ -387,12 +569,17 @@
                         <textarea id="set-bio" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm outline-none focus:bg-white focus:border-rose-400 resize-none"></textarea>
                     </div>
 
+                    <div>
+                        <label for="set-local-notice" class="block text-xs font-bold text-slate-500 mb-1">溪湖在地快訊／版主公告（顯示於「溪湖情報」頁，選填）</label>
+                        <textarea id="set-local-notice" rows="2" placeholder="例如：週末溪湖糖廠有假日市集，歡迎大家去逛逛！" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm outline-none focus:bg-white focus:border-rose-400 resize-none"></textarea>
+                    </div>
+
                     <label class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
                         <div>
                             <p class="text-xs font-extrabold text-slate-800">開放接收匿名投稿</p>
                             <p class="text-[11px] text-slate-500">關閉後前台將暫時隱藏投稿表單</p>
                         </div>
-                        <input id="set-is-open" type="checkbox" class="w-5 h-5 accent-rose-500 rounded cursor-pointer shrink-0">
+                        <input id="set-is-open" type="checkbox" checked class="w-5 h-5 accent-rose-500 rounded cursor-pointer shrink-0">
                     </label>
 
                     <label class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
@@ -414,7 +601,7 @@
                         <span>🛡️ 修改版主帳號密碼</span>
                     </h2>
                     <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-[11px] text-emerald-800 space-y-1">
-                        <p class="font-extrabold">已啟用 Google Firebase 伺服器級密碼防護</p>
+                        <p class="font-extrabold">已啟用 Google密碼防護</p>
                         <p class="break-all">目前登入帳號：<span id="settings-admin-email" class="font-bold"></span></p>
                         <p class="break-all">版主專屬 UID：<code id="settings-admin-uid" class="px-1 py-0.5 rounded bg-emerald-100 font-bold select-all"></code></p>
                     </div>
@@ -692,12 +879,17 @@
                 igHandle: '@anonymous_xihu',
                 avatar: '🌊',
                 bio: '說出你不敢說的心裡話，完全匿名・安心樹洞',
+                localNotice: '',
                 isOpen: true,
                 allowMedia: true
             };
 
             const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 圖片上限 10MB
 
+            // 彰化縣溪湖鎮地理座標（供 Open-Meteo 即時天氣與空氣品質查詢）
+            const XIHU_COORDS = { lat: 23.9625, lon: 120.4795 };
+
+            // 隨機提問靈感題庫（供前台「幫我想個問題」與後台「+ 測試提問」使用）
             const RANDOM_PROMPTS = [
                 '最近在溪湖最推薦的隱藏版美食是哪一間？',
                 '其實我一直很想謝謝某個人，但總是說不出口...',
@@ -707,6 +899,26 @@
                 '最近覺得壓力有點大，可以給我一句鼓勵的話嗎？',
                 '版主平常大概都幾點睡覺呀？經營匿名版會很累嗎？',
                 '有人也是晚上特別容易胡思亂想的嗎？'
+            ];
+
+            // 溪湖／彰化即時新聞 RSS 來源（Google News 繁體中文台灣版）
+            const NEWS_FEEDS = {
+                xihu: {
+                    label: '溪湖即時',
+                    rssUrl: 'https://news.google.com/rss/search?q=%E5%BD%B0%E5%8C%96+%E6%BA%AA%E6%B9%96+when:30d&hl=zh-TW&gl=TW&ceid=TW:zh-Hant'
+                },
+                changhua: {
+                    label: '彰化焦點',
+                    rssUrl: 'https://news.google.com/rss/search?q=%E5%BD%B0%E5%8C%96%E7%B8%A3+when:7d&hl=zh-TW&gl=TW&ceid=TW:zh-Hant'
+                }
+            };
+
+            // 溪湖在地實用生活聯絡資訊
+            const XIHU_LOCAL_CONTACTS = [
+                { emoji: '🏛️', name: '溪湖鎮公所', note: '彰化縣溪湖鎮青雅路58號', phone: '04-8852121' },
+                { emoji: '🏥', name: '溪湖鎮衛生所', note: '疫苗接種與在地衛教諮詢', phone: '04-8852014' },
+                { emoji: '🚓', name: '溪湖派出所', note: '緊急報案請直撥 110', phone: '04-8852010' },
+                { emoji: '🚒', name: '溪湖消防分隊', note: '緊急救護火警請直撥 119', phone: '04-8852119' }
             ];
 
             const LONG_TEST_QUESTION =
@@ -835,6 +1047,23 @@
                 activeDeleteMode: 'question', // 'question' | 'media'
                 isSubmitting: false,
                 pendingMedia: null, // { file, previewUrl }
+                weather: {
+                    loading: false,
+                    error: false,
+                    updatedAt: null,
+                    current: null,
+                    daily: [],
+                    air: null
+                },
+                news: {
+                    topic: 'xihu', // 'xihu' | 'changhua'
+                    loading: false,
+                    error: false,
+                    cache: {
+                        xihu: null,     // { items: [], updatedAt: number }
+                        changhua: null
+                    }
+                },
                 igShare: {
                     item: null,
                     ratio: '9:16',
@@ -991,6 +1220,497 @@
                 $('modal-media-lightbox')?.classList.add('hidden');
                 const img = $('lightbox-img');
                 if (img) img.src = '';
+            }
+
+            // 3.5 溪湖即時天氣與空氣品質（Open-Meteo 免費開放介面，免 API Key）
+            function getWeatherMeta(code) {
+                const c = Number(code);
+                if (c === 0) return { icon: '☀️', label: '晴朗無雲' };
+                if (c === 1) return { icon: '🌤️', label: '大致晴朗' };
+                if (c === 2) return { icon: '⛅', label: '多雲時晴' };
+                if (c === 3) return { icon: '☁️', label: '陰天多雲' };
+                if (c === 45 || c === 48) return { icon: '🌫️', label: '有霧' };
+                if ([51, 53, 55, 56, 57].includes(c)) return { icon: '🌦️', label: '毛毛細雨' };
+                if ([61, 63, 65, 66, 67].includes(c)) return { icon: '🌧️', label: '有雨' };
+                if ([80, 81, 82].includes(c)) return { icon: '🌦️', label: '短暫陣雨' };
+                if ([95, 96, 99].includes(c)) return { icon: '⛈️', label: '雷陣雨' };
+                return { icon: '🌤️', label: '多雲' };
+            }
+
+            function getAqiMeta(aqi) {
+                const v = Number(aqi);
+                if (!Number.isFinite(v) || aqi === null || aqi === undefined || aqi === '') {
+                    return {
+                        label: '讀取中',
+                        dotClass: 'bg-slate-400',
+                        badgeClass: 'bg-slate-100 text-slate-500 border-slate-200',
+                        tip: '正在取得最新 PM2.5 與空氣品質指標...'
+                    };
+                }
+                if (v <= 50) {
+                    return {
+                        label: '良好',
+                        dotClass: 'bg-emerald-500',
+                        badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                        tip: '空氣品質良好，非常適合戶外散步、運動與外出活動！'
+                    };
+                }
+                if (v <= 100) {
+                    return {
+                        label: '普通',
+                        dotClass: 'bg-amber-400',
+                        badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
+                        tip: '空氣品質尚可，一般民眾可正常活動；過敏族群建議多留意自身狀況。'
+                    };
+                }
+                if (v <= 150) {
+                    return {
+                        label: '對敏感族群不健康',
+                        dotClass: 'bg-orange-500',
+                        badgeClass: 'bg-orange-50 text-orange-700 border-orange-200',
+                        tip: '敏感族群（過敏、氣喘、孩童或長者）外出建議配戴口罩並減少劇烈運動。'
+                    };
+                }
+                if (v <= 200) {
+                    return {
+                        label: '不健康',
+                        dotClass: 'bg-rose-500',
+                        badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
+                        tip: '空氣品質不佳，外出建議配戴口罩，並儘量減少長時間戶外活動。'
+                    };
+                }
+                if (v <= 300) {
+                    return {
+                        label: '非常不健康',
+                        dotClass: 'bg-purple-600',
+                        badgeClass: 'bg-purple-50 text-purple-700 border-purple-200',
+                        tip: '空汙嚴重！建議減少外出並緊閉門窗，必要外出務必配戴防護口罩。'
+                    };
+                }
+                return {
+                    label: '危害',
+                    dotClass: 'bg-rose-900',
+                    badgeClass: 'bg-rose-100 text-rose-900 border-rose-300',
+                    tip: '空氣品質達危害等級，請避免一切戶外活動並開啟室內清淨設備。'
+                };
+            }
+
+            function formatForecastDay(dateStr, idx) {
+                if (idx === 0) return '今天';
+                if (idx === 1) return '明天';
+                if (idx === 2) return '後天';
+                const d = new Date(`${dateStr}T00:00:00`);
+                if (Number.isNaN(d.getTime())) return dateStr || '-';
+                const weekdays = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+                return `${d.getMonth() + 1}/${d.getDate()} ${weekdays[d.getDay()]}`;
+            }
+
+            async function fetchXihuWeatherAndAir(manual = false) {
+                state.weather.loading = true;
+                state.weather.error = false;
+                renderXihuWeatherAndLocal();
+
+                const weatherUrl =
+                    `https://api.open-meteo.com/v1/forecast?latitude=${XIHU_COORDS.lat}&longitude=${XIHU_COORDS.lon}` +
+                    `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m` +
+                    `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max` +
+                    `&timezone=Asia%2FTaipei&forecast_days=3`;
+
+                const airUrl =
+                    `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${XIHU_COORDS.lat}&longitude=${XIHU_COORDS.lon}` +
+                    `&current=us_aqi,pm2_5,pm10&timezone=Asia%2FTaipei`;
+
+                try {
+                    const [wRes, aRes] = await Promise.allSettled([
+                        fetchWithTimeout(weatherUrl, 9000),
+                        fetchWithTimeout(airUrl, 9000)
+                    ]);
+
+                    let hasAnySuccess = false;
+
+                    if (wRes.status === 'fulfilled' && wRes.value.ok) {
+                        const wData = await wRes.value.json();
+                        if (wData?.current) {
+                            state.weather.current = {
+                                temp: Math.round(Number(wData.current.temperature_2m)),
+                                feels: Math.round(Number(wData.current.apparent_temperature)),
+                                humidity: Math.round(Number(wData.current.relative_humidity_2m)),
+                                wind: Math.round(Number(wData.current.wind_speed_10m)),
+                                code: Number(wData.current.weather_code)
+                            };
+                            hasAnySuccess = true;
+                        }
+                        if (wData?.daily && Array.isArray(wData.daily.time)) {
+                            state.weather.daily = wData.daily.time.slice(0, 3).map((t, idx) => ({
+                                date: t,
+                                code: Number(wData.daily.weather_code?.[idx]),
+                                max: Math.round(Number(wData.daily.temperature_2m_max?.[idx])),
+                                min: Math.round(Number(wData.daily.temperature_2m_min?.[idx])),
+                                rainProb: Number(wData.daily.precipitation_probability_max?.[idx] ?? 0)
+                            }));
+                        }
+                    }
+
+                    if (aRes.status === 'fulfilled' && aRes.value.ok) {
+                        const aData = await aRes.value.json();
+                        if (aData?.current) {
+                            state.weather.air = {
+                                aqi: Math.round(Number(aData.current.us_aqi)),
+                                pm25: Number(aData.current.pm2_5),
+                                pm10: Number(aData.current.pm10)
+                            };
+                            hasAnySuccess = true;
+                        }
+                    }
+
+                    if (hasAnySuccess) {
+                        state.weather.updatedAt = Date.now();
+                        state.weather.error = false;
+                        if (manual) showToast('已更新溪湖即時天氣與空氣品質 🌤️', 'success');
+                    } else {
+                        state.weather.error = true;
+                        if (manual) showToast('暫時無法連線氣象服務，請稍後再試', 'error');
+                    }
+                } catch (err) {
+                    console.warn('抓取溪湖天氣與空品失敗:', err);
+                    state.weather.error = true;
+                    if (manual) showToast('氣象與空品更新失敗，請檢查網路連線', 'error');
+                } finally {
+                    state.weather.loading = false;
+                    renderXihuWeatherAndLocal();
+                }
+            }
+
+            function renderXihuWeatherAndLocal() {
+                const { current, daily, air, loading, error, updatedAt } = state.weather;
+                const wMeta = current ? getWeatherMeta(current.code) : { icon: '🌤️', label: loading ? '讀取即時氣象中...' : (error ? '氣象暫時無法連線' : '讀取中...') };
+                const aqiMeta = air ? getAqiMeta(air.aqi) : getAqiMeta(null);
+                const todayRain = daily?.[0]?.rainProb;
+
+                // 1. 更新前台頂部「溪湖即時天氣與空品」快覽卡
+                if ($('mini-weather-icon')) $('mini-weather-icon').textContent = wMeta.icon;
+                if ($('mini-weather-temp')) $('mini-weather-temp').textContent = current && Number.isFinite(current.temp) ? `${current.temp}°C` : '--°C';
+                if ($('mini-weather-desc')) $('mini-weather-desc').textContent = wMeta.label;
+                if ($('mini-rain-badge')) $('mini-rain-badge').textContent = Number.isFinite(todayRain) ? `💧 降雨 ${todayRain}%` : '💧 降雨 --%';
+
+                const miniAqiBadge = $('mini-aqi-badge');
+                const miniAqiDot = $('mini-aqi-dot');
+                const miniAqiText = $('mini-aqi-text');
+                if (miniAqiBadge && miniAqiDot && miniAqiText) {
+                    miniAqiBadge.className = `inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${aqiMeta.badgeClass}`;
+                    miniAqiDot.className = `w-1.5 h-1.5 rounded-full ${aqiMeta.dotClass}`;
+                    miniAqiText.textContent = air && Number.isFinite(air.aqi)
+                        ? `AQI ${air.aqi} ${aqiMeta.label}`
+                        : (error ? '空品暫無資料' : '空氣品質讀取中');
+                }
+
+                // 2. 更新「溪湖情報」分頁中的詳細天氣與空品儀表板
+                if ($('local-weather-updated')) {
+                    $('local-weather-updated').textContent = updatedAt
+                        ? `最後更新：${formatTime(updatedAt)} • 資料來源：Open-Meteo`
+                        : (error ? '暫時無法連線至氣象伺服器，請點擊右側重試' : '資料來源：Open-Meteo 氣象與空氣品質監測');
+                }
+                if ($('detail-weather-icon')) $('detail-weather-icon').textContent = wMeta.icon;
+                if ($('detail-weather-temp')) $('detail-weather-temp').textContent = current && Number.isFinite(current.temp) ? `${current.temp}°C` : '--°C';
+                if ($('detail-weather-desc')) $('detail-weather-desc').textContent = wMeta.label;
+                if ($('detail-weather-feels')) $('detail-weather-feels').textContent = current && Number.isFinite(current.feels) ? `${current.feels}°C` : '--°C';
+                if ($('detail-weather-humidity')) $('detail-weather-humidity').textContent = current && Number.isFinite(current.humidity) ? `${current.humidity}%` : '--%';
+                if ($('detail-weather-wind')) $('detail-weather-wind').textContent = current && Number.isFinite(current.wind) ? `${current.wind} km/h` : '-- km/h';
+
+                if ($('detail-aqi-value')) $('detail-aqi-value').textContent = air && Number.isFinite(air.aqi) ? String(air.aqi) : '--';
+                if ($('detail-aqi-label')) {
+                    $('detail-aqi-label').className = `px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${aqiMeta.badgeClass}`;
+                    $('detail-aqi-label').textContent = air && Number.isFinite(air.aqi) ? aqiMeta.label : (error ? '暫無資料' : '讀取中');
+                }
+                if ($('detail-aqi-tip')) {
+                    $('detail-aqi-tip').textContent = air && Number.isFinite(air.aqi)
+                        ? aqiMeta.tip
+                        : (error ? '暫時無法取得空氣品質指標，請稍後點擊「🔄 更新數據」重試。' : '正在取得最新 PM2.5 與空氣品質指標...');
+                }
+                if ($('detail-pm25')) $('detail-pm25').textContent = air && Number.isFinite(air.pm25) ? `${air.pm25.toFixed(1)} μg/m³` : '-- μg/m³';
+                if ($('detail-pm10')) $('detail-pm10').textContent = air && Number.isFinite(air.pm10) ? `${air.pm10.toFixed(1)} μg/m³` : '-- μg/m³';
+
+                // 3. 更新未來 3 天天氣預報
+                const forecastEl = $('detail-forecast-list');
+                if (forecastEl) {
+                    if (Array.isArray(daily) && daily.length > 0) {
+                        forecastEl.innerHTML = daily.map((d, idx) => {
+                            const meta = getWeatherMeta(d.code);
+                            return `
+                                <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 text-center space-y-1">
+                                    <p class="text-[11px] font-extrabold text-slate-600">${escapeHTML(formatForecastDay(d.date, idx))}</p>
+                                    <div class="text-2xl leading-none py-0.5">${meta.icon}</div>
+                                    <p class="text-[11px] font-bold text-slate-500 truncate">${escapeHTML(meta.label)}</p>
+                                    <p class="text-xs font-black text-slate-800">${d.min}° ~ ${d.max}°</p>
+                                    <p class="text-[10px] font-bold text-sky-600">💧 ${Number.isFinite(d.rainProb) ? d.rainProb : 0}%</p>
+                                </div>
+                            `;
+                        }).join('');
+                    } else {
+                        forecastEl.innerHTML = [0, 1, 2].map(() => `
+                            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 text-center space-y-1.5">
+                                <div class="h-3 w-10 mx-auto rounded bg-slate-200 animate-pulse"></div>
+                                <div class="text-xl opacity-40">🌤️</div>
+                                <div class="h-3 w-14 mx-auto rounded bg-slate-200 animate-pulse"></div>
+                            </div>
+                        `).join('');
+                    }
+                }
+
+                // 4. 溪湖實用聯絡電話（僅在未渲染時建立一次靜態 DOM）
+                const contactsEl = $('local-contacts-list');
+                if (contactsEl && !contactsEl.dataset.rendered) {
+                    contactsEl.dataset.rendered = '1';
+                    contactsEl.innerHTML = XIHU_LOCAL_CONTACTS.map((c) => `
+                        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 flex items-center justify-between gap-2.5">
+                            <div class="min-w-0">
+                                <p class="text-xs sm:text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+                                    <span>${c.emoji}</span>
+                                    <span class="truncate">${escapeHTML(c.name)}</span>
+                                </p>
+                                <p class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHTML(c.note)}</p>
+                            </div>
+                            <a href="tel:${escapeHTML(c.phone.replace(/[^0-9+]/g, ''))}" class="shrink-0 px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 text-emerald-700 text-xs font-extrabold transition active:scale-95">
+                                📞 ${escapeHTML(c.phone)}
+                            </a>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // 3.6 溪湖・彰化即時新聞（多線路 RSS 轉檔自動容錯，免 API Key）
+            function parseNewsTimestamp(dateStr) {
+                if (!dateStr) return 0;
+                const raw = String(dateStr).trim();
+                // rss2json 回傳的 "YYYY-MM-DD HH:MM:SS" 預設為 UTC 時間
+                const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(raw)
+                    ? raw.replace(' ', 'T') + 'Z'
+                    : raw;
+                const ts = Date.parse(normalized);
+                return Number.isNaN(ts) ? 0 : ts;
+            }
+
+            function formatRelativeNewsTime(ts) {
+                if (!ts) return '最新報導';
+                const diffSec = Math.floor((Date.now() - ts) / 1000);
+                if (diffSec < 60) return '剛剛';
+                if (diffSec < 3600) return `${Math.floor(diffSec / 60)} 分鐘前`;
+                if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} 小時前`;
+                if (diffSec < 86400 * 7) return `${Math.floor(diffSec / 86400)} 天前`;
+                return formatTime(ts);
+            }
+
+            function splitNewsTitleAndSource(rawTitle, fallbackSource = '') {
+                const clean = String(rawTitle || '').trim();
+                const idx = clean.lastIndexOf(' - ');
+                if (idx > 6 && idx < clean.length - 3) {
+                    return {
+                        title: clean.slice(0, idx).trim(),
+                        source: clean.slice(idx + 3).trim() || fallbackSource || '新聞快訊'
+                    };
+                }
+                return {
+                    title: clean || '（無標題）',
+                    source: fallbackSource || '新聞快訊'
+                };
+            }
+
+            function sanitizeNewsLink(url) {
+                const s = String(url || '').trim();
+                return /^https?:\/\//i.test(s) ? s : '';
+            }
+
+            function parseRssXmlItems(xmlText) {
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
+                if (xmlDoc.querySelector('parsererror')) return [];
+                const nodes = Array.from(xmlDoc.querySelectorAll('item'));
+                return nodes.map((node) => {
+                    const rawTitle = node.querySelector('title')?.textContent || '';
+                    const link = sanitizeNewsLink(node.querySelector('link')?.textContent || '');
+                    const pubDate = node.querySelector('pubDate')?.textContent || '';
+                    const sourceNode = node.querySelector('source')?.textContent || '';
+                    const { title, source } = splitNewsTitleAndSource(rawTitle, sourceNode);
+                    return {
+                        title,
+                        source,
+                        link,
+                        publishedAt: parseNewsTimestamp(pubDate)
+                    };
+                }).filter((item) => item.title && item.link);
+            }
+
+            async function fetchWithTimeout(url, ms = 9000) {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), ms);
+                try {
+                    return await fetch(url, { signal: ctrl.signal });
+                } finally {
+                    clearTimeout(timer);
+                }
+            }
+
+            async function fetchRssItemsWithFallback(rssUrl) {
+                const encoded = encodeURIComponent(rssUrl);
+
+                // 線路 1：rss2json（直接回傳乾淨 JSON，速度最快）
+                try {
+                    const res = await fetchWithTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encoded}`, 8000);
+                    if (res.ok) {
+                        const json = await res.json();
+                        if (json?.status === 'ok' && Array.isArray(json.items) && json.items.length > 0) {
+                            return json.items.map((it) => {
+                                const { title, source } = splitNewsTitleAndSource(it.title, it.author);
+                                return {
+                                    title,
+                                    source,
+                                    link: sanitizeNewsLink(it.link),
+                                    publishedAt: parseNewsTimestamp(it.pubDate)
+                                };
+                            }).filter((it) => it.title && it.link);
+                        }
+                    }
+                } catch (err) {
+                    console.warn('新聞線路 1 略過:', err?.message || err);
+                }
+
+                // 線路 2：allorigins 代理回傳原始 RSS XML
+                try {
+                    const res = await fetchWithTimeout(`https://api.allorigins.win/raw?url=${encoded}`, 9000);
+                    if (res.ok) {
+                        const xmlText = await res.text();
+                        const items = parseRssXmlItems(xmlText);
+                        if (items.length > 0) return items;
+                    }
+                } catch (err) {
+                    console.warn('新聞線路 2 略過:', err?.message || err);
+                }
+
+                // 線路 3：corsproxy 備援線路
+                const res3 = await fetchWithTimeout(`https://corsproxy.io/?url=${encoded}`, 9000);
+                if (res3.ok) {
+                    const xmlText = await res3.text();
+                    const items = parseRssXmlItems(xmlText);
+                    if (items.length > 0) return items;
+                }
+
+                throw new Error('所有新聞線路暫時無回應');
+            }
+
+            async function fetchXihuLocalNews(manual = false) {
+                const topic = state.news.topic || 'xihu';
+                const feed = NEWS_FEEDS[topic] || NEWS_FEEDS.xihu;
+
+                // 非手動重整且 5 分鐘內已有快取時直接顯示
+                const cached = state.news.cache[topic];
+                if (!manual && cached && (Date.now() - cached.updatedAt) < 5 * 60 * 1000) {
+                    renderXihuLocalNews();
+                    return;
+                }
+
+                state.news.loading = true;
+                state.news.error = false;
+                renderXihuLocalNews();
+
+                try {
+                    const items = await fetchRssItemsWithFallback(feed.rssUrl);
+                    items.sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0));
+                    state.news.cache[topic] = {
+                        items: items.slice(0, 8),
+                        updatedAt: Date.now()
+                    };
+                    state.news.error = false;
+                    if (manual) showToast(`已更新最新「${feed.label}」新聞 📰`, 'success');
+                } catch (err) {
+                    console.warn('載入即時新聞失敗:', err);
+                    state.news.error = true;
+                    if (manual) showToast('暫時無法連線即時新聞，請稍後再試或點下方前往 Google 新聞', 'error');
+                } finally {
+                    state.news.loading = false;
+                    renderXihuLocalNews();
+                }
+            }
+
+            function renderXihuLocalNews() {
+                const topic = state.news.topic || 'xihu';
+                const isXihu = topic === 'xihu';
+                const cached = state.news.cache[topic];
+
+                const activeBtnCls = 'py-2 px-3 rounded-xl text-xs font-extrabold transition bg-white text-rose-600 shadow-sm';
+                const idleBtnCls = 'py-2 px-3 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-800';
+                if ($('btn-news-xihu')) $('btn-news-xihu').className = isXihu ? activeBtnCls : idleBtnCls;
+                if ($('btn-news-changhua')) $('btn-news-changhua').className = !isXihu ? activeBtnCls : idleBtnCls;
+
+                const updatedEl = $('local-news-updated');
+                if (updatedEl) {
+                    if (state.news.loading && !cached) {
+                        updatedEl.textContent = '正在連線抓取最新在地新聞...';
+                    } else if (cached?.updatedAt) {
+                        updatedEl.textContent = `最後更新：${formatTime(cached.updatedAt)} • 資料來源：Google 新聞`;
+                    } else if (state.news.error) {
+                        updatedEl.textContent = '即時新聞暫時連線逾時，可點擊右側重試';
+                    } else {
+                        updatedEl.textContent = '資料來源：Google 新聞（即時彙整）';
+                    }
+                }
+
+                const listEl = $('local-news-list');
+                if (!listEl) return;
+
+                // 載入骨架畫面
+                if (state.news.loading && !cached) {
+                    listEl.innerHTML = [1, 2, 3, 4].map(() => `
+                        <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-3.5 animate-pulse space-y-2">
+                            <div class="h-3.5 bg-slate-200 rounded-full w-11/12"></div>
+                            <div class="h-3 bg-slate-200/80 rounded-full w-2/3"></div>
+                            <div class="flex items-center gap-2 pt-1">
+                                <div class="h-4 w-16 bg-slate-200 rounded-full"></div>
+                                <div class="h-3 w-12 bg-slate-200 rounded-full"></div>
+                            </div>
+                        </div>
+                    `).join('');
+                    return;
+                }
+
+                // 連線失敗且無舊快取時的友善提示
+                if (state.news.error && !cached) {
+                    listEl.innerHTML = `
+                        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-5 text-center space-y-2.5">
+                            <div class="text-2xl">📡</div>
+                            <p class="text-xs font-bold text-slate-600">暫時無法直接載入新聞列表（可能受瀏覽器擋廣告套件或線路忙碌影響）</p>
+                            <p class="text-[11px] text-slate-400">你可以點擊上方「🔄 更新新聞」重試，或直接點下方按鈕開啟 Google 新聞閱讀最新溪湖報導。</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const items = cached?.items || [];
+                if (items.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-6 text-center">
+                            <p class="text-xs font-bold text-slate-500">目前尚無最新新聞資料，請點擊右上角「🔄 更新新聞」或切換「彰化焦點」。</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                listEl.innerHTML = items.map((item, idx) => `
+                    <a href="${escapeHTML(item.link)}" target="_blank" rel="noopener noreferrer" class="block rounded-2xl bg-slate-50 hover:bg-rose-50/50 active:bg-rose-50 border border-slate-200/80 hover:border-rose-200 p-3.5 transition group">
+                        <div class="flex items-start gap-2.5">
+                            <span class="shrink-0 w-5 h-5 rounded-lg ${idx < 3 ? 'bg-rose-500 text-white' : 'bg-slate-200 text-slate-600'} text-[11px] font-black flex items-center justify-center mt-0.5">${idx + 1}</span>
+                            <div class="min-w-0 flex-1 space-y-1.5">
+                                <h3 class="text-xs sm:text-sm font-extrabold text-slate-800 group-hover:text-rose-600 leading-snug break-anywhere">${escapeHTML(item.title)}</h3>
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                                    <div class="flex items-center gap-1.5 min-w-0">
+                                        <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 font-bold truncate max-w-[140px]">${escapeHTML(item.source)}</span>
+                                        <span class="text-slate-400 font-medium shrink-0">• ${escapeHTML(formatRelativeNewsTime(item.publishedAt))}</span>
+                                    </div>
+                                    <span class="text-rose-500 font-bold shrink-0">閱讀 ↗</span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                `).join('');
             }
 
             // 4. 圖片選取、輕量化壓縮與 Cloudinary 上傳
@@ -1225,7 +1945,7 @@
                     return 'Email 格式不正確，請重新輸入。';
                 }
                 if (code === 'auth/operation-not-allowed') {
-                    return '尚未在 Firebase Console 啟用「電子郵件/密碼 (Email/Password)」登入方式。';
+                    return '尚未啟用「電子郵件/密碼 (Email/Password)」登入方式。';
                 }
                 if (code === 'auth/too-many-requests') {
                     return '嘗試登入失敗次數過多，帳戶暫時鎖定，請稍後再試。';
@@ -1289,6 +2009,7 @@
                                 igHandle: data.igHandle || DEFAULT_SETTINGS.igHandle,
                                 avatar: data.avatar || DEFAULT_SETTINGS.avatar,
                                 bio: data.bio ?? DEFAULT_SETTINGS.bio,
+                                localNotice: data.localNotice ?? DEFAULT_SETTINGS.localNotice,
                                 isOpen: data.isOpen !== false,
                                 allowMedia: data.allowMedia !== false
                             };
@@ -1608,19 +2329,24 @@
                 }
 
                 const isSubmit = state.frontTab === 'submit';
-                $('panel-front-submit')?.classList.toggle('hidden', !isSubmit);
-                $('panel-front-featured')?.classList.toggle('hidden', isSubmit);
+                const isFeatured = state.frontTab === 'featured';
+                const isLocal = state.frontTab === 'local';
 
-                const tabSubmit = $('tab-front-submit');
-                const tabFeatured = $('tab-front-featured');
-                if (tabSubmit && tabFeatured) {
-                    tabSubmit.className = isSubmit
-                        ? 'py-3 sm:py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-rose-500 text-white shadow-sm'
-                        : 'py-3 sm:py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100';
-                    tabFeatured.className = !isSubmit
-                        ? 'py-3 sm:py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-rose-500 text-white shadow-sm'
-                        : 'py-3 sm:py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100';
-                }
+                $('panel-front-submit')?.classList.toggle('hidden', !isSubmit);
+                $('panel-front-featured')?.classList.toggle('hidden', !isFeatured);
+                $('panel-front-local')?.classList.toggle('hidden', !isLocal);
+
+                const activeTabCls = 'py-3 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1 bg-rose-500 text-white shadow-sm';
+                const idleTabCls = 'py-3 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1 text-slate-600 hover:bg-slate-100';
+
+                if ($('tab-front-submit')) $('tab-front-submit').className = isSubmit ? activeTabCls : idleTabCls;
+                if ($('tab-front-featured')) $('tab-front-featured').className = isFeatured ? activeTabCls : idleTabCls;
+                if ($('tab-front-local')) $('tab-front-local').className = isLocal ? activeTabCls : idleTabCls;
+
+                // 更新溪湖在地快訊版主公告
+                const noticeText = String(s.localNotice || '').trim();
+                $('local-admin-notice-box')?.classList.toggle('hidden', !noticeText);
+                if ($('local-admin-notice-text')) $('local-admin-notice-text').textContent = noticeText;
 
                 const featuredItems = state.submissions.filter(item => item.isFeatured);
                 if ($('front-featured-count')) $('front-featured-count').textContent = String(featuredItems.length);
@@ -1823,6 +2549,7 @@
                 if ($('set-ig-handle')) $('set-ig-handle').value = s.igHandle || '@anonymous_xihu';
                 if ($('set-avatar')) $('set-avatar').value = s.avatar || '🌊';
                 if ($('set-bio')) $('set-bio').value = s.bio || '';
+                if ($('set-local-notice')) $('set-local-notice').value = s.localNotice || '';
                 if ($('set-is-open')) $('set-is-open').checked = s.isOpen !== false;
                 if ($('set-allow-media')) $('set-allow-media').checked = s.allowMedia !== false;
             }
@@ -2573,6 +3300,34 @@
                     state.frontTab = 'featured';
                     renderFrontend();
                 });
+                on('tab-front-local', 'click', () => {
+                    state.frontTab = 'local';
+                    renderFrontend();
+                    renderXihuWeatherAndLocal();
+                    fetchXihuLocalNews(false);
+                });
+
+                // 點擊頂部天氣卡快速跳轉至「溪湖情報」分頁，與手動重新整理氣象空品／即時新聞
+                on('btn-open-local-from-weather', 'click', () => {
+                    state.frontTab = 'local';
+                    renderFrontend();
+                    renderXihuWeatherAndLocal();
+                    fetchXihuLocalNews(false);
+                });
+                on('btn-refresh-weather-mini', 'click', () => fetchXihuWeatherAndAir(true));
+                on('btn-refresh-weather-detail', 'click', () => fetchXihuWeatherAndAir(true));
+
+                on('btn-news-xihu', 'click', () => {
+                    if (state.news.topic === 'xihu') return;
+                    state.news.topic = 'xihu';
+                    fetchXihuLocalNews(false);
+                });
+                on('btn-news-changhua', 'click', () => {
+                    if (state.news.topic === 'changhua') return;
+                    state.news.topic = 'changhua';
+                    fetchXihuLocalNews(false);
+                });
+                on('btn-refresh-news', 'click', () => fetchXihuLocalNews(true));
 
                 on('btn-copy-link-front', 'click', () => copyTextToClipboard(window.location.href));
                 on('btn-copy-link-admin', 'click', () => copyTextToClipboard(window.location.href));
@@ -2925,6 +3680,7 @@
                         igHandle: ($('set-ig-handle')?.value || '').trim() || '@anonymous_xihu',
                         avatar: ($('set-avatar')?.value || '').trim() || '🌊',
                         bio: ($('set-bio')?.value || '').trim(),
+                        localNotice: ($('set-local-notice')?.value || '').trim(),
                         isOpen: Boolean($('set-is-open')?.checked),
                         allowMedia: Boolean($('set-allow-media')?.checked)
                     });
@@ -3186,6 +3942,10 @@
             function boot() {
                 bindEvents();
                 renderAll();
+                renderXihuWeatherAndLocal();
+                renderXihuLocalNews();
+                fetchXihuWeatherAndAir(false);
+                fetchXihuLocalNews(false);
                 initCloud();
             }
 
